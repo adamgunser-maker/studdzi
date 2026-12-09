@@ -54,7 +54,7 @@ export function AppShell({ session, children }: AppShellProps) {
       <div className="bg-[#1E4D45] text-[#F5F2EC] text-xs py-1.5 px-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <span className="font-medium tracking-wide">
-            Studdzi · Phase 1 Technical Foundation · Synthetic Data Only
+            Studdzi · Phase 2 Synthetic Sandbox · No Real Student Data
           </span>
           <span className="text-[#CDE0DA] hidden sm:inline">
             Live AI disabled · Collective research disabled · Real child registration disabled

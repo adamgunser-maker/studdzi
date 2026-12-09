@@ -50,12 +50,44 @@ export function PrivacySettingsClient(props: PrivacyProps) {
   const [researchOptIn, setResearchOptIn] = useState(
     props.initialResearchOptIn
   );
+  const [consents, setConsents] = useState(props.consentRecords);
   const [requests, setRequests] = useState(props.governanceRequests);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{
     type: "ok" | "error";
     text: string;
   } | null>(null);
+
+  async function handleWithdrawConsent(consentRecordId: string) {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/privacy", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ consentRecordId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setNotice({ type: "error", text: data.error ?? "Withdrawal failed." });
+        return;
+      }
+      setConsents((prev) =>
+        prev.map((c) =>
+          c.id === consentRecordId ? { ...c, status: "WITHDRAWN" } : c
+        )
+      );
+      setNotice({
+        type: "ok",
+        text: "Consent record marked WITHDRAWN and logged in the audit trail.",
+      });
+      router.refresh();
+    } catch {
+      setNotice({ type: "error", text: "Network error withdrawing consent." });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function toggleResearch(nextValue: boolean) {
     setBusy(true);
@@ -262,24 +294,36 @@ export function PrivacySettingsClient(props: PrivacyProps) {
             Versioned Consent Ledger
           </h2>
           <div className="space-y-2.5">
-            {props.consentRecords.map((c) => (
+            {consents.map((c) => (
               <div
                 key={c.id}
-                className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E7E2D8] space-y-1"
+                className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E7E2D8] space-y-1.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-mono font-semibold text-[#181A19]">
                     {c.consentType}
                   </span>
-                  <span
-                    className={`text-[10px] font-mono px-2 py-0.5 rounded ${
-                      c.status === "GRANTED"
-                        ? "bg-[#EAF2EF] text-[#1E4D45]"
-                        : "bg-[#FBF3E4] text-[#8A5A20]"
-                    }`}
-                  >
-                    {c.status}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded ${
+                        c.status === "GRANTED"
+                          ? "bg-[#EAF2EF] text-[#1E4D45]"
+                          : "bg-[#FBF3E4] text-[#8A5A20]"
+                      }`}
+                    >
+                      {c.status}
+                    </span>
+                    {c.status === "GRANTED" && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleWithdrawConsent(c.id)}
+                        className="text-[11px] font-medium text-red-700 hover:underline disabled:opacity-50 cursor-pointer"
+                      >
+                        Withdraw
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <p className="text-[11px] text-[#575B58]">
                   Policy {c.policyVersion} · Recorded by {c.grantedByName}

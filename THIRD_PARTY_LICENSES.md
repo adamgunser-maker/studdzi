@@ -4,32 +4,34 @@ This document lists all direct dependencies declared in `package.json` and insta
 
 ## Summary
 
-- **Total direct packages audited:** 17
-- **License families present:** MIT, Apache-2.0, BSD-3-Clause, ISC
-- **Copyleft (GPL/LGPL/AGPL) dependencies:** None detected in direct dependencies
+- **Total direct packages audited:** 19 (9 runtime dependencies, 10 devDependencies; `prisma` CLI moved to `devDependencies` in Phase 2)
+- **License families present in direct dependencies:** MIT, Apache-2.0, BSD-3-Clause, ISC
+- **Copyleft (GPL/LGPL/AGPL) dependencies:** None in direct dependencies
 - **Paid / proprietary commercial SDK dependencies:** None
 
 ## Direct Dependency Inventory
 
-| Package | Installed Version | License | Role |
-| --- | --- | --- | --- |
-| `@prisma/client` | `6.19.3` | Apache-2.0 | PostgreSQL ORM runtime client |
-| `@tailwindcss/postcss` | `4.3.5` | MIT | Tailwind CSS PostCSS plugin |
-| `@types/bcryptjs` | `2.4.6` | MIT | TypeScript definitions for bcryptjs |
-| `@types/node` | `26.6.11` | MIT | TypeScript definitions for Node.js |
-| `@types/react` | `19.3.3` | MIT | TypeScript definitions for React |
-| `@types/react-dom` | `19.3.0` | MIT | TypeScript definitions for React DOM |
-| `bcryptjs` | `3.0.3` | BSD-3-Clause | Synthetic sandbox password hashing |
-| `lucide-react` | `1.89.0` | ISC | UI icon set |
-| `next` | `16.5.1` | MIT | Full-stack React framework |
-| `prisma` | `6.19.3` | Apache-2.0 | Prisma CLI & migration engine |
-| `react` | `19.3.1` | MIT | UI library |
-| `react-dom` | `19.3.1` | MIT | React DOM renderer |
-| `tailwindcss` | `4.3.5` | MIT | Utility-first CSS framework |
-| `tsx` | `4.23.15` | MIT | TypeScript script runner (seed) |
-| `typescript` | `7.0.2` | Apache-2.0 | TypeScript compiler |
-| `vitest` | `5.1.2` | MIT | Automated test runner |
-| `zod` | `4.6.7` | MIT | Runtime schema validation |
+| Package | Installed Version | License | Dependency Group | Role |
+| --- | --- | --- | --- | --- |
+| `@prisma/client` | `6.19.3` | Apache-2.0 | runtime | PostgreSQL ORM runtime client |
+| `bcryptjs` | `3.0.3` | BSD-3-Clause | runtime | Synthetic sandbox password hashing |
+| `lucide-react` | `1.89.0` | ISC | runtime | UI icon set |
+| `next` | `16.5.1` | MIT | runtime | Full-stack React framework |
+| `pdf-lib` | `1.17.1` | MIT | runtime | Synthetic PDF fixture generation & inspection |
+| `react` | `19.3.1` | MIT | runtime | UI library |
+| `react-dom` | `19.3.1` | MIT | runtime | React DOM renderer |
+| `unpdf` | `3.0.0` | MIT | runtime | Genuine local text extraction from text-based PDFs |
+| `zod` | `4.6.7` | MIT | runtime | Runtime schema validation |
+| `@tailwindcss/postcss` | `4.3.5` | MIT | dev | Tailwind CSS PostCSS plugin |
+| `@types/bcryptjs` | `2.4.6` | MIT | dev | TypeScript definitions for bcryptjs |
+| `@types/node` | `26.6.11` | MIT | dev | TypeScript definitions for Node.js |
+| `@types/react` | `19.3.3` | MIT | dev | TypeScript definitions for React |
+| `@types/react-dom` | `19.3.0` | MIT | dev | TypeScript definitions for React DOM |
+| `prisma` | `6.19.3` | Apache-2.0 | dev | Prisma CLI & migration engine |
+| `tailwindcss` | `4.3.5` | MIT | dev | Utility-first CSS framework |
+| `tsx` | `4.23.15` | MIT | dev | TypeScript script runner (seed & demo generator) |
+| `typescript` | `7.0.2` | Apache-2.0 | dev | TypeScript compiler |
+| `vitest` | `5.1.2` | MIT | dev | Automated test runner |
 
 ## Transitive Dependency Licence Audit (123 Installed Packages)
 

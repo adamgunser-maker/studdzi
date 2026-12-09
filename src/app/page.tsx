@@ -23,9 +23,9 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF2EF] text-[#1E4D45] text-xs font-medium border border-[#1E4D45]/15">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FBF3E4] text-[#8A5A20] text-xs font-medium border border-[#E7D3B0]">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Curriculum-Bounded · Child-Safe by Architecture
+                Phase 2 Synthetic Development Sandbox · Not for Real Student Data
               </div>
 
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-[#181A19] leading-[1.1]">
@@ -33,11 +33,14 @@ export default async function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-[#575B58] leading-relaxed max-w-2xl">
-                Studdzi is an adaptive educational platform spanning primary
-                school through university. Unlike general-purpose chatbots,
-                Studdzi enforces approved curriculum methods, server-side child
-                safety boundaries, and a three-vault privacy architecture from
-                day one.
+                Studdzi is being built as a curriculum-bounded adaptive study
+                platform from primary school through university. This sandbox
+                demonstrates Phase 1 and Phase 2 foundations—including
+                Classroom Intelligence, teacher-method constraints, and
+                assessment planning—using synthetic accounts and deterministic
+                placeholders only. Production child-safety certification,
+                verified guardian identity proofing, and live AI providers are
+                not yet enabled.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -70,7 +73,7 @@ export default async function HomePage() {
                     </h2>
                   </div>
                   <span className="px-2.5 py-1 rounded-md bg-[#FBF3E4] text-[#8A5A20] text-xs font-mono">
-                    Phase 1
+                    Phase 2 Sandbox
                   </span>
                 </div>
 
@@ -138,14 +141,14 @@ export default async function HomePage() {
           {[
             {
               stage: "Primary School",
-              age: "Ages 6–11 · Guardian-Supervised",
-              desc: "Warm, uncluttered scaffolding with clear numbered steps, visual models, and verified guardian oversight on every consent boundary.",
+              age: "Ages 6–11 · Planned Guardian-Supervised Model",
+              desc: "Designed for uncluttered scaffolding with clear numbered steps and age-appropriate guardian controls (synthetic guardian links only in this sandbox).",
               icon: Sparkles,
             },
             {
               stage: "Secondary School",
-              age: "Ages 12–17 · Curriculum & Exam Ready",
-              desc: "Aligned to national frameworks (NCEA, GCSE, IB, AP) with teacher-approved methods, misconception tracking, and structured assessment prep.",
+              age: "Ages 12–17 · Curriculum & Assessment Focus",
+              desc: "Built to anchor revision to teacher-specified methods, rubric criteria, and uploaded classroom materials (synthetic curriculum examples in this sandbox).",
               icon: BookOpen,
             },
             {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "@/lib/auth/session";
 import {
+  ConsentWithdrawalSchema,
   GovernanceRequestSchema,
   ResearchConsentUpdateSchema,
 } from "@/lib/validation/schemas";
@@ -8,6 +9,7 @@ import {
   createGovernanceRequest,
   getPrivacySnapshotForStudent,
   updateResearchParticipation,
+  withdrawConsentRecord,
 } from "@/modules/privacy-consent";
 import { handleApiError } from "@/lib/api/responses";
 
@@ -88,6 +90,36 @@ export async function POST(request: Request) {
     }
     const req = await createGovernanceRequest(session, parsed.data);
     return NextResponse.json({ request: req }, { status: 201 });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const session = await getServerSession();
+    if (!session) {
+      return NextResponse.json(
+        { error: "Authentication required.", code: "UNAUTHENTICATED" },
+        { status: 401 }
+      );
+    }
+    const body = await request.json();
+    const parsed = ConsentWithdrawalSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          error: "Invalid consent withdrawal payload.",
+          issues: parsed.error.issues.map((i) => i.message),
+        },
+        { status: 400 }
+      );
+    }
+    const updated = await withdrawConsentRecord(
+      session,
+      parsed.data.consentRecordId
+    );
+    return NextResponse.json({ consentRecord: updated });
   } catch (err) {
     return handleApiError(err);
   }

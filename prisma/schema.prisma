@@ -115,6 +115,56 @@ enum ModelLifecycleStatus {
   DEPRECATED
 }
 
+enum ProcessingStatus {
+  PENDING
+  QUARANTINED
+  EXTRACTED
+  NEEDS_REVIEW
+  APPROVED
+  FAILED
+  DELETED
+}
+
+enum ExtractionMethod {
+  GENUINE_PLAIN_TEXT
+  GENUINE_PDF_TEXT
+  SYNTHETIC_OCR_FIXTURE
+  MANUAL_ENTRY
+}
+
+enum EvidenceOrigin {
+  EXPLICIT_SOURCE
+  INFERRED_INTERPRETATION
+  USER_CONFIRMED
+  UNKNOWN
+}
+
+enum ConfirmedByKind {
+  NONE
+  STUDENT
+  GUARDIAN
+  VERIFIED_TEACHER
+}
+
+enum ScopeStatus {
+  DRAFT
+  NEEDS_CLARIFICATION
+  APPROVED
+  INVALIDATED
+  SUPERSEDED
+}
+
+enum QuestionStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum MasteryEvidenceKind {
+  ESTIMATED
+  DEMONSTRATED
+}
+
 // ============================================================================
 // VAULT 1 — PRIVATE STUDENT, GUARDIAN, AND CLASSROOM DATA
 // ============================================================================
@@ -246,6 +296,7 @@ model EducationalResource {
   id                 String             @id @default(cuid())
   studentProfileId   String
   subjectId          String
+  assessmentId       String?
   title              String
   resourceType       String
   storageKey         String             @unique
@@ -254,16 +305,28 @@ model EducationalResource {
   sha256Checksum     String
   provenance         String             @default("STUDENT_UPLOAD_SYNTHETIC")
   trustLevel         ResourceTrustLevel @default(UNTRUSTED_PENDING_SCAN)
+  processingStatus   ProcessingStatus   @default(PENDING)
+  pageCount          Int                @default(1)
+  displayOrder       Int                @default(0)
+  quarantineReason   String?
   retentionExpiresAt DateTime?
+  deletedAt          DateTime?
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
-  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
-  subject        Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  studentProfile     StudentProfile      @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  subject            Subject             @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  assessment         Assessment?         @relation(fields: [assessmentId], references: [id], onDelete: SetNull)
+  pages              ResourcePage[]
+  evidenceReferences EvidenceReference[]
+  workedExamples     WorkedExample[]
 
   @@index([studentProfileId])
   @@index([subjectId])
+  @@index([assessmentId])
   @@index([trustLevel])
+  @@index([processingStatus])
+  @@index([studentProfileId, sha256Checksum])
 }
 
 model TeacherInstruction {
@@ -300,8 +363,10 @@ model Assessment {
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 
-  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
-  subject        Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  studentProfile StudentProfile        @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  subject        Subject               @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  resources      EducationalResource[]
+  plans          AssessmentPlan[]
 
   @@index([studentProfileId])
   @@index([dueDate])
@@ -455,6 +520,236 @@ model AuditEvent {
   @@index([vaultBoundary])
   @@index([outcome])
   @@index([createdAt])
+}
+
+// ----------------------------------------------------------------------------
+// PHASE 2 — CLASSROOM INTELLIGENCE ENTITIES (VAULT 1)
+// ----------------------------------------------------------------------------
+
+model ResourcePage {
+  id               String   @id @default(cuid())
+  resourceId       String
+  studentProfileId String
+  pageNumber       Int
+  displayOrder     Int      @default(0)
+  label            String?
+  storageKey       String
+  mimeType         String
+  byteSize         Int
+  sha256Checksum   String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  resource          EducationalResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  extractedContents ExtractedContent[]
+
+  @@index([resourceId, displayOrder])
+  @@index([studentProfileId])
+}
+
+model ExtractedContent {
+  id                    String           @id @default(cuid())
+  resourcePageId        String
+  studentProfileId      String
+  extractionMethod      ExtractionMethod
+  rawExtractedText      String
+  correctedText         String?
+  headingsJson          Json             @default("[]")
+  questionNumbersJson   Json             @default("[]")
+  flaggedItemsJson      Json             @default("[]")
+  confidenceScore       Float            @default(0.0)
+  processingErrorsJson  Json             @default("[]")
+  correctionHistoryJson Json             @default("[]")
+  isManuallyCorrected   Boolean          @default(false)
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  resourcePage ResourcePage @relation(fields: [resourcePageId], references: [id], onDelete: Cascade)
+
+  @@index([resourcePageId])
+  @@index([studentProfileId])
+}
+
+model ApprovedTeachingMethod {
+  id                         String          @id @default(cuid())
+  studentProfileId           String
+  subjectId                  String
+  assessmentId               String?
+  topicName                  String
+  methodName                 String
+  methodDescription          String
+  requiredWorkingStepsJson   Json            @default("[]")
+  prohibitedAlternativesJson Json            @default("[]")
+  origin                     EvidenceOrigin  @default(EXPLICIT_SOURCE)
+  confirmedByKind            ConfirmedByKind @default(NONE)
+  confirmedByAccountId       String?
+  confidenceScore            Float           @default(0.9)
+  sourceResourceId           String?
+  sourcePageNumber           Int?
+  isActive                   Boolean         @default(true)
+  createdAt                  DateTime        @default(now())
+  updatedAt                  DateTime        @updatedAt
+
+  @@index([studentProfileId, subjectId])
+  @@index([sourceResourceId])
+}
+
+model SubjectTerminology {
+  id                 String          @id @default(cuid())
+  studentProfileId   String
+  subjectId          String
+  term               String
+  expectedDefinition String
+  usageNotes         String?
+  origin             EvidenceOrigin  @default(EXPLICIT_SOURCE)
+  confirmedByKind    ConfirmedByKind @default(NONE)
+  sourceResourceId   String?
+  sourcePageNumber   Int?
+  createdAt          DateTime        @default(now())
+
+  @@index([studentProfileId, subjectId])
+  @@index([sourceResourceId])
+}
+
+model MarkingRubric {
+  id               String          @id @default(cuid())
+  studentProfileId String
+  subjectId        String
+  assessmentId     String?
+  title            String
+  criteriaJson     Json            @default("[]")
+  totalMarks       Int?
+  origin           EvidenceOrigin  @default(EXPLICIT_SOURCE)
+  confirmedByKind  ConfirmedByKind @default(NONE)
+  sourceResourceId String?
+  sourcePageNumber Int?
+  createdAt        DateTime        @default(now())
+
+  @@index([studentProfileId, subjectId])
+  @@index([sourceResourceId])
+}
+
+model WorkedExample {
+  id               String         @id @default(cuid())
+  studentProfileId String
+  subjectId        String
+  resourceId       String?
+  pageNumber       Int?
+  topicName        String
+  problemStatement String
+  workedStepsJson  Json           @default("[]")
+  methodName       String?
+  origin           EvidenceOrigin @default(EXPLICIT_SOURCE)
+  createdAt        DateTime       @default(now())
+
+  resource EducationalResource? @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+
+  @@index([studentProfileId, subjectId])
+  @@index([resourceId])
+}
+
+model EvidenceReference {
+  id               String         @id @default(cuid())
+  studentProfileId String
+  resourceId       String
+  pageNumber       Int
+  entityType       String
+  entityId         String
+  excerpt          String
+  origin           EvidenceOrigin @default(EXPLICIT_SOURCE)
+  confidenceScore  Float          @default(0.9)
+  createdAt        DateTime       @default(now())
+
+  resource EducationalResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId, resourceId])
+  @@index([entityType, entityId])
+}
+
+model UnresolvedQuestion {
+  id                     String          @id @default(cuid())
+  studentProfileId       String
+  subjectId              String
+  assessmentId           String?
+  sourceResourceId       String?
+  sourcePageNumber       Int?
+  category               String
+  questionText           String
+  conflictingOptionsJson Json            @default("[]")
+  status                 QuestionStatus  @default(OPEN)
+  resolutionText         String?
+  resolvedByKind         ConfirmedByKind @default(NONE)
+  resolvedByAccountId    String?
+  resolvedAt             DateTime?
+  createdAt              DateTime        @default(now())
+
+  @@index([studentProfileId, subjectId, status])
+  @@index([sourceResourceId])
+}
+
+model CurriculumScopeVersion {
+  id                        String          @id @default(cuid())
+  studentProfileId          String
+  subjectId                 String
+  assessmentId              String?
+  versionNumber             Int             @default(1)
+  status                    ScopeStatus     @default(DRAFT)
+  approvedObjectiveIdsJson  Json            @default("[]")
+  approvedResourceIdsJson   Json            @default("[]")
+  requiredMethodIdsJson     Json            @default("[]")
+  requiredTerminologyIdsJson Json           @default("[]")
+  assessmentBoundariesJson  Json            @default("{}")
+  excludedMaterialJson      Json            @default("[]")
+  unresolvedQuestionIdsJson Json            @default("[]")
+  approvedByKind            ConfirmedByKind @default(NONE)
+  approvedByAccountId       String?
+  approvedAt                DateTime?
+  invalidatedReason         String?
+  createdAt                 DateTime        @default(now())
+  updatedAt                 DateTime        @updatedAt
+
+  @@index([studentProfileId, subjectId, status])
+}
+
+model AssessmentPlan {
+  id                       String   @id @default(cuid())
+  studentProfileId         String
+  subjectId                String
+  assessmentId             String
+  curriculumScopeVersionId String?
+  assessmentDate           DateTime
+  availableStudyDays       Int
+  status                   String   @default("ACTIVE")
+  rationaleSummary         String
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  assessment Assessment              @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  sessions   AssessmentPlanSession[]
+
+  @@index([studentProfileId, assessmentId])
+}
+
+model AssessmentPlanSession {
+  id                 String              @id @default(cuid())
+  assessmentPlanId   String
+  studentProfileId   String
+  scheduledDate      DateTime
+  durationMinutes    Int
+  sessionType        String
+  topicTitle         String
+  objectiveId        String?
+  requiredMethodName String?
+  priorityRank       Int
+  priorityReason     String
+  estimatedMastery   Float
+  masteryKind        MasteryEvidenceKind @default(ESTIMATED)
+  completed          Boolean             @default(false)
+
+  assessmentPlan AssessmentPlan @relation(fields: [assessmentPlanId], references: [id], onDelete: Cascade)
+
+  @@index([assessmentPlanId, scheduledDate])
+  @@index([studentProfileId])
 }
 
 // ============================================================================

@@ -74,15 +74,20 @@ export type StudentAccessScope =
   | "READ_PROFILE"
   | "WRITE_PROFILE"
   | "MANAGE_CONSENT"
-  | "MANAGE_RESOURCES";
+  | "MANAGE_RESOURCES"
+  | "SUBMIT_STUDY_TURN"
+  | "RECORD_LEARNING_OUTCOME";
 
 /**
  * Server-side cross-account access enforcement.
  * Completely independent of any AI prompt or client-side UI state.
  * - STUDENT: may ONLY access their own StudentProfile.
  * - GUARDIAN: may ONLY access StudentProfiles with an ACTIVE GuardianRelationship
- *   that explicitly grants the requested capability.
- * - ADMIN: permitted for platform governance and audit support (logged).
+ *   that explicitly grants the requested capability. Guardians are STRICTLY
+ *   PROHIBITED from submitting study turns or recording learning outcomes on
+ *   behalf of a student (prevents guardian impersonation).
+ * - ADMIN: permitted for platform governance and audit support (logged), but
+ *   cannot submit study turns or record learning outcomes as a student.
  */
 export async function assertCanAccessStudent(
   session: AuthSession | null,
@@ -90,6 +95,33 @@ export async function assertCanAccessStudent(
   scope: StudentAccessScope
 ): Promise<void> {
   assertAuthenticated(session);
+
+  // Student-exclusive actions: neither GUARDIAN nor ADMIN may impersonate a student
+  if (scope === "SUBMIT_STUDY_TURN" || scope === "RECORD_LEARNING_OUTCOME") {
+    if (
+      session.role === Role.STUDENT &&
+      session.studentProfileId === targetStudentProfileId
+    ) {
+      return;
+    }
+    await logAuditEvent({
+      actorAccountId: session.accountId,
+      actorRole: session.role,
+      targetStudentId: targetStudentProfileId,
+      vaultBoundary: VaultBoundary.VAULT_1_PRIVATE,
+      action: `${session.role}_IMPERSONATION_${scope}_DENIED`,
+      resourceType: "StudentProfile",
+      resourceId: targetStudentProfileId,
+      outcome: AuditOutcome.DENIED,
+      reason:
+        "Only the authorised student account may submit study turns or record learning outcomes",
+    });
+    throw new AuthorizationError(
+      "Access denied: only the authorised student account may submit study turns or generate learning outcomes.",
+      403,
+      "STUDENT_EXCLUSIVE_ACTION_DENIED"
+    );
+  }
 
   if (session.role === Role.ADMIN) {
     return;

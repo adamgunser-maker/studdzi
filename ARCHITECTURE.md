@@ -48,7 +48,15 @@
 - **Private Object Storage (`src/lib/storage/`):** `PrivateObjectStorage` interface implemented in Phase 1 by `LocalPrivateObjectStorage` (writes to gitignored `.studdzi-private-storage/`, enforces student-scoped key prefixing, MIME allowlist, path-traversal prevention, SHA-256 checksums). Ready to swap to S3/GCS/R2.
 - **AI Service (`src/lib/ai/`):** `AiProvider` interface implemented in Phase 1 by `DeterministicMockAiProvider` (`deterministic-mock-v1`). Strictly separated from the SLM so conversational vendors are interchangeable.
 
-## 5. Outstanding Architectural Risks
+## 5. Three-Vault Least-Privilege Database Roles & RLS (Phase 2)
 
-- Phase 1 co-locates Vault 1, Vault 2, and Vault 3 tables in a single PostgreSQL database with logical and code-level boundaries; Phase 2/3 must separate Vault 2 and Vault 3 into distinct database instances/roles with separate KMS keys.
-- Local private storage is suitable only for single-node Phase 1 development and must be replaced with encrypted cloud object storage before multi-instance deployment.
+Migration `20261209020500_three_vault_roles_and_rls` provisions three `NOBYPASSRLS` PostgreSQL roles (keeping default table ownership intact) and enables PostgreSQL Row-Level Security on Vault 1 student-scoped tables:
+
+- `studdzi_vault1_runtime` — CRUD on Vault 1 tables (enforced by RLS via `current_setting('app.current_student_profile_id', true)`), read-only `SELECT` on Vault 3 strategies/models, **zero privileges** on Vault 2 (`MinimisedResearchOutcome`).
+- `studdzi_vault2_research` — read-only `SELECT` on Vault 2 (`MinimisedResearchOutcome`) only (**zero write privileges** while research ingestion is disabled; **zero privileges** on Vault 1 or Vault 3).
+- `studdzi_vault3_ip` — `SELECT, INSERT, UPDATE` on Vault 3 (`TeachingStrategy`, `ModelVersionMetadata`) only (**zero privileges** on Vault 1 PII or Vault 2).
+
+### Infrastructure Limitations & Physical Separation Migration Plan
+- **Single-instance limitation:** Replit's built-in PostgreSQL provides one database instance. All three vaults share this PostgreSQL cluster in Phase 2, separated by distinct `NOBYPASSRLS` roles, explicit `GRANT`/`REVOKE`, zero cross-vault foreign keys, and Vault 1 RLS. Physical multi-database separation requires separate PostgreSQL clusters/encryption keys in cloud infrastructure (no paid services purchased in Phase 2).
+- **Replit Publish note:** Replit's automatic Publish schema diff does not carry custom PostgreSQL roles or `GRANT` statements to Replit-managed production; external/production deployments must run `prisma migrate deploy` against their managed PostgreSQL clusters.
+- **Local storage:** `.studdzi-private-storage/` remains single-node development storage and must be swapped to encrypted S3/GCS/R2 before multi-instance production deployment.

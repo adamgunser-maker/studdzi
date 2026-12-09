@@ -27,7 +27,11 @@ export async function runDeterministicStudyTurn(
     message: string;
   }
 ) {
-  await assertCanAccessStudent(session, input.studentProfileId, "READ_PROFILE");
+  await assertCanAccessStudent(
+    session,
+    input.studentProfileId,
+    "SUBMIT_STUDY_TURN"
+  );
 
   const profile = await prisma.studentProfile.findUnique({
     where: { id: input.studentProfileId },

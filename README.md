@@ -77,11 +77,15 @@ All seeded accounts have `isSynthetic = true` and share the sandbox password `St
 
 ## Documentation Index
 
-- `STUDDZI_MASTER_SPEC.md` — Product vision, scope, and Phase 1 vs future boundaries
-- `ARCHITECTURE.md` — System modules, three-vault architecture, and portable abstractions
-- `SAFETY_POLICY.md` — Child safety requirements, immutable rules, and Phase 1 limitations
+- `STUDDZI_MASTER_SPEC.md` — Product vision, scope, and phase boundaries
+- `ARCHITECTURE.md` — System modules, three-vault roles & RLS, and portable abstractions
+- `CLASSROOM_INTELLIGENCE.md` — Phase 2 Classroom Intelligence data model, teacher-method rules, and synthetic booklet provenance
+- `DOCUMENT_PROCESSING.md` — Untrusted file validation, local PDF/text extraction, synthetic OCR fixture disclosure, and cascading deletion
+- `CURRICULUM_SCOPE_POLICY.md` — 4-tier evidence hierarchy, fail-closed scope checks, and safety precedence
+- `EDUCATIONAL_EVALUATION.md` — Deterministic assessment preparation planner and estimated vs demonstrated mastery
+- `SAFETY_POLICY.md` — Child safety requirements, immutable rules, and placeholder disclaimers
 - `DATA_GOVERNANCE.md` — Three-vault privacy engineering, consents, retention, and deletion
 - `IP_AND_MODEL_OWNERSHIP.md` — SLM independence, Vault 3 ownership, and training restrictions
 - `DEVELOPMENT_ROADMAP.md` — Phased delivery roadmap from Phase 1 to commercial scale
-- `THIRD_PARTY_LICENSES.md` — Audited direct dependency licences
-- `TESTING.md` — Automated unit, integration, and security test documentation
+- `THIRD_PARTY_LICENSES.md` — Audited direct and transitive dependency licences & `npm audit` findings
+- `TESTING.md` — Automated unit, integration, security, and database RLS test documentation
