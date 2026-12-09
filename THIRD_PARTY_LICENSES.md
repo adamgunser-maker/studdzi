@@ -31,6 +31,20 @@ This document lists all direct dependencies declared in `package.json` and insta
 | `vitest` | `5.1.2` | MIT | Automated test runner |
 | `zod` | `4.6.7` | MIT | Runtime schema validation |
 
+## Transitive Dependency Licence Audit (123 Installed Packages)
+
+An automated scan of all direct and transitive packages in `node_modules/` identified the following licence distribution:
+
+- **Permissive licences (120 packages):** MIT (93), Apache-2.0 (16), BSD-3-Clause (3), ISC (3), 0BSD (2), BSD-2-Clause (1), CC-BY-4.0 (1), BlueOak-1.0.0 (1).
+- **Weak copyleft / reviewable transitive licences (3 packages):**
+  - `lightningcss@1.33.0` and `lightningcss-linux-x64-gnu@1.33.0` — **MPL-2.0** (file-level weak copyleft; build-time CSS toolchain pulled in by Tailwind CSS 4).
+  - `@img/sharp-libvips-linux-x64@1.3.5` — **LGPL-3.0-or-later** (dynamically linked native image library pulled in as an optional dependency for Next.js image optimisation; no source modification is performed).
+
+## Security Vulnerability Audit (`npm audit`)
+
+- **Findings:** 4 high-severity advisories reported in CLI/tooling transitive dependencies of `prisma@6.19.3` (`@prisma/config` -> `deepmerge-ts <8.0.0` [GHSA-ggr8-5vv4-36mx] and `effect <=3.22.0` [GHSA-7589-6fvf-x4pw]).
+- **Runtime Impact:** These advisories affect the `prisma` CLI configuration loader rather than `@prisma/client` runtime database queries. Moving `prisma` to `devDependencies` and evaluating a controlled migration to Prisma 7 is recommended in Phase 2 rather than forcing a breaking major upgrade during Phase 1.
+
 ## Ongoing Governance
 
 - Transitive dependency SBOM generation and automated licence compliance scanning (e.g., `license-checker` / CycloneDX in CI) should be added in Phase 2 prior to commercial release.
