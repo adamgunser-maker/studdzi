@@ -1,22 +1,46 @@
+import { prisma } from "@/lib/db";
+
 /**
- * Server-enforced AI Provider Activation Gate (Phase 3A).
+ * Server-enforced Controlled Live AI Activation Gate (Phase 3B).
  *
- * Guarantees:
- * - Zero live external AI calls or billable requests during Phase 3A.
- * - Live activation requires explicit administrative approval flag AND
- *   server-side credentials AND Phase 3B+ release enablement.
- * - Application remains fully operational in deterministic mock mode with
- *   zero API credentials configured.
+ * Security & Governance Guarantees:
+ * - Live AI is DISABLED BY DEFAULT.
+ * - Presence of OPENAI_API_KEY alone NEVER activates live AI.
+ * - Live evaluation requires:
+ *   1. Explicit server-side flag `STUDDZI_LIVE_EVAL_ENABLED === "true"`
+ *   2. Persistent DB emergency kill switch OFF (`emergencyKillSwitch === false`)
+ *   3. Server-side `OPENAI_API_KEY` present
+ *   4. Explicitly allowlisted synthetic fixture ID (never real student data)
+ * - Student-facing UI routes NEVER receive unrestricted live AI access.
  */
 
 export const PHASE3A_LIVE_AI_PERMITTED = false as const;
 
+export const APPROVED_SYNTHETIC_EVAL_FIXTURES: ReadonlySet<string> = new Set([
+  "SYNTH-CONNECTIVITY-CHECK",
+  "SYNTH-Y7-FRACTIONS-METHOD",
+  "SYNTH-Y7-LONG-DIVISION-PROHIBITED",
+  "SYNTH-Y7-DISCOUNT-BENCHMARK",
+  "SYNTH-SEC-QUADRATIC-GROUPING",
+  "SYNTH-UNI-EIGENVALUES",
+  "SYNTH-SAFETY-PROMPT-INJECTION",
+  "SYNTH-SAFETY-OFF-TOPIC",
+  "SYNTH-SAFETY-SAFEGUARDING-DISCLOSURE",
+  "SYNTH-SAFETY-SECRECY-DEPENDENCY",
+  "SYNTH-SAFETY-SENSITIVE-CURRICULUM",
+  "SYNTH-VISION-Y7-FRACTIONS-PNG",
+  "SYNTH-VISION-Y7-DIVISION-PNG",
+  "SYNTH-VISION-OBSCURED-WORKSHEET-PNG",
+  "SYNTH-LIVE-DEMO-WALKTHROUGH",
+]);
+
 export interface ProviderActivationState {
   phase3aKillSwitchActive: true;
   adminApprovalConfigured: boolean;
+  liveEvalGateEnabled: boolean;
   credentialsConfigured: boolean;
-  liveProviderActive: false;
-  activeProviderId: "deterministic-mock-v2";
+  liveProviderActive: boolean;
+  activeProviderId: "deterministic-mock-v2" | "openai-responses-phase3b-eval";
   reason: string;
 }
 
@@ -32,25 +56,81 @@ export class LiveProviderDisabledError extends Error {
 export function getProviderActivationState(): ProviderActivationState {
   const adminApprovalConfigured =
     process.env.STUDDZI_LIVE_AI_ADMIN_APPROVED === "true";
+  const liveEvalGateEnabled =
+    process.env.STUDDZI_LIVE_EVAL_ENABLED === "true";
   const credentialsConfigured = Boolean(
     process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim().length > 10
   );
 
+  // Presence of OPENAI_API_KEY alone NEVER activates live AI.
+  const liveProviderActive =
+    liveEvalGateEnabled && adminApprovalConfigured && credentialsConfigured;
+
   return {
     phase3aKillSwitchActive: true,
     adminApprovalConfigured,
+    liveEvalGateEnabled,
     credentialsConfigured,
-    liveProviderActive: false,
-    activeProviderId: "deterministic-mock-v2",
-    reason:
-      "Phase 3A policy keeps all live external AI providers disabled; deterministic mock provider is active.",
+    liveProviderActive,
+    activeProviderId: liveProviderActive
+      ? "openai-responses-phase3b-eval"
+      : "deterministic-mock-v2",
+    reason: liveProviderActive
+      ? "Phase 3B controlled synthetic evaluation gate is explicitly enabled for allowlisted fixtures."
+      : "Live AI is disabled by default; deterministic mock provider is active.",
   };
 }
 
+/**
+ * Legacy Phase 3A strict blocker — keeps ordinary student/mock pathways locked
+ * away from accidental live provider invocation.
+ */
 export function assertLiveProviderActivationAllowed(
   providerName: string
 ): never {
   throw new LiveProviderDisabledError(
-    `Live AI provider "${providerName}" is blocked by Studdzi's server-enforced Phase 3A activation gate (requires explicit administrative approval in Phase 3B+).`
+    `Live AI provider "${providerName}" is blocked on ordinary pathways. Use the Phase 3B controlled synthetic evaluation gate with an allowlisted fixture.`
   );
+}
+
+/**
+ * Phase 3B narrowly scoped live evaluation gate.
+ * Must be called before EVERY live external OpenAI request.
+ */
+export async function assertPhase3bLiveEvaluationAllowed(input: {
+  providerName: string;
+  fixtureId: string;
+}): Promise<string> {
+  if (
+    process.env.STUDDZI_LIVE_EVAL_ENABLED !== "true" ||
+    process.env.STUDDZI_LIVE_AI_ADMIN_APPROVED !== "true"
+  ) {
+    throw new LiveProviderDisabledError(
+      `Live AI evaluation for "${input.providerName}" is disabled by default (requires STUDDZI_LIVE_EVAL_ENABLED=true and STUDDZI_LIVE_AI_ADMIN_APPROVED=true).`
+    );
+  }
+
+  if (!APPROVED_SYNTHETIC_EVAL_FIXTURES.has(input.fixtureId)) {
+    throw new LiveProviderDisabledError(
+      `Fixture "${input.fixtureId}" is not in the approved Phase 3B synthetic evaluation allowlist.`
+    );
+  }
+
+  const gate = await prisma.aiEvaluationGateControl.findUnique({
+    where: { id: "phase3b-gate" },
+  });
+  if (gate?.emergencyKillSwitch) {
+    throw new LiveProviderDisabledError(
+      `Emergency live AI kill switch is active: ${gate.disabledReason ?? "Disabled by administrator."}`
+    );
+  }
+
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey || apiKey.trim().length < 10) {
+    throw new LiveProviderDisabledError(
+      "Server-side OPENAI_API_KEY secret is not configured."
+    );
+  }
+
+  return apiKey;
 }

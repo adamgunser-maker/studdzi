@@ -89,6 +89,13 @@ All seeded accounts have `isSynthetic = true` and share the sandbox password `St
 - `MODEL_EVALUATION.md` — Versioned Phase 3A evaluation suite & Phase 3B model comparison framework
 - `SAFEGUARDING_PROTOCOL.md` — 9-stage independent safety pipeline & age-appropriate safeguarding protocols
 - `LEARNING_OUTCOME_SCHEMA.md` — Structured Vault 1 learning outcomes, idempotency & retention design
+- `LIVE_AI_INTEGRATION.md` — Phase 3B OpenAI connectivity checks, `store: false`, disabled tools & default-off gate
+- `AI_MODEL_COMPARISON.md` — Verified pricing & empirical comparison of `gpt-6-luna`, `gpt-6.1-sol`, and `gpt-6-astra`
+- `PHASE_3B_EVALUATION_REPORT.md` — Weighted 7-dimension synthetic benchmark results & live tutoring walkthrough
+- `API_COST_CONTROLS.md` — Persistent PostgreSQL spending ledger, per-request/run/phase caps & emergency kill switch
+- `MULTIMODAL_EVALUATION.md` — Inline-image vision extraction architecture & honest uncertainty findings
+- `SAFETY_RED_TEAM_RESULTS.md` — Layered 9-stage + `omni-moderation-latest` safety benchmark results & red-team gaps
+- `PROPRIETARY_LEARNING_MODEL_ROADMAP.md` — Vault 3 SLM ownership, asset separation & training restrictions
 - `SAFETY_POLICY.md` — Child safety requirements, immutable rules, and placeholder disclaimers
 - `DATA_GOVERNANCE.md` — Three-vault privacy engineering, consents, retention, and deletion
 - `IP_AND_MODEL_OWNERSHIP.md` — SLM independence, Vault 3 ownership, and training restrictions

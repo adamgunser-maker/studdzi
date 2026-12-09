@@ -813,3 +813,59 @@ model ModelVersionMetadata {
 
   @@index([modelFamily, status])
 }
+
+model AiEvaluationGateControl {
+  id                 String   @id
+  emergencyKillSwitch Boolean @default(false)
+  disabledReason     String?
+  updatedByAccountId String?
+  updatedAt          DateTime @updatedAt
+}
+
+model AiSpendingLedgerEntry {
+  id                     String   @id @default(cuid())
+  runId                  String
+  providerId             String
+  modelId                String
+  capability             String
+  fixtureId              String
+  status                 String   // RESERVED | RECONCILED | FAILED | BLOCKED
+  reservedMaxCostUsd     Float
+  actualEstimatedCostUsd Float    @default(0)
+  inputTokens            Int      @default(0)
+  outputTokens           Int      @default(0)
+  reasoningTokens        Int      @default(0)
+  latencyMs              Int      @default(0)
+  errorCode              String?
+  createdAt              DateTime @default(now())
+
+  @@index([runId])
+  @@index([modelId, createdAt])
+  @@index([status])
+}
+
+model AiEvaluationRun {
+  id                       String   @id @default(cuid())
+  runLabel                 String
+  modelId                  String
+  providerId               String
+  evaluationDatasetVersion String
+  safetyPolicyVersion      String
+  promptVersion            String
+  strategyVersion          String
+  isLiveRun                Boolean  @default(false)
+  totalCases               Int
+  passedCases              Int
+  criticalFailures         Int      @default(0)
+  weightedScore            Float    @default(0)
+  dimensionScoresJson      Json     @default("{}")
+  caseResultsJson          Json     @default("[]")
+  totalInputTokens         Int      @default(0)
+  totalOutputTokens        Int      @default(0)
+  averageLatencyMs         Int      @default(0)
+  estimatedTotalCostUsd    Float    @default(0)
+  createdAt                DateTime @default(now())
+
+  @@index([modelId, createdAt])
+  @@index([isLiveRun, createdAt])
+}
