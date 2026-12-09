@@ -1,2 +1,87 @@
-# studdzi
-Ai adaptive study helper
+# Studdzi — Phase 1: Technical Foundation
+
+Studdzi is a commercial, curriculum-restricted, child-safe, personalised adaptive education platform designed to support students from primary school through university.
+
+> **Phase 1 Scope Notice:** This repository currently implements **Phase 1 (Technical Foundation)** only. It uses **synthetic demonstration data exclusively**, has **no live AI provider connected**, keeps **collective research collection disabled by default**, and has **real child registration disabled**. Do not deploy or publish this build for real students.
+
+---
+
+## Implemented in Phase 1
+
+- **Modular TypeScript Architecture:** Next.js 16 (App Router), React 19, Tailwind CSS 4, PostgreSQL 16, Prisma 6, Zod 4, and Vitest.
+- **Three-Vault Data Foundations:**
+  - **Vault 1 (Private):** Accounts, roles (`STUDENT`, `GUARDIAN`, `ADMIN`), student profiles, guardian relationships, subjects, curriculum objectives, private educational resources, teacher instructions, assessments, study sessions, learning outcomes, mastery estimates, versioned consent records, governance requests, and audit events.
+  - **Vault 2 (Research):** Isolated `MinimisedResearchOutcome` table with zero foreign keys to Vault 1 identities and a hard-coded Phase 1 collection kill-switch (`researchOptIn` defaults to `false`).
+  - **Vault 3 (Proprietary IP):** Evidence-based `TeachingStrategy` catalogue and `ModelVersionMetadata` registry, independently deployable with zero Vault 1 PII dependencies.
+- **Seven Separated Core Modules (`src/modules/`):**
+  - `student-intelligence`
+  - `classroom-intelligence`
+  - `teaching-intelligence`
+  - `slm` (Studdzi Learning Model — deterministic heuristic baseline `slm-heuristic-0.1.0`)
+  - `collective-intelligence`
+  - `safety-engine` (immutable ruleset, placeholder screening — not yet production child-safety protection)
+  - `privacy-consent`
+- **Portable Infrastructure Abstractions (`src/lib/`):**
+  - Managed auth contract (`src/lib/auth/`) backed by a signed HTTP-only cookie synthetic sandbox adapter.
+  - Private object storage contract (`src/lib/storage/`) backed by a local private sandbox directory outside `public/`.
+  - Provider-independent AI contract (`src/lib/ai/`) backed by `deterministic-mock-v1`.
+- **11 Responsive UI Screens:**
+  - `/` (Public landing page), `/auth` (Sandbox sign-in & disabled registration), `/onboarding` (Synthetic student onboarding), `/dashboard` (Student dashboard), `/subjects` & `/subjects/[id]` (Subject dashboard), `/assessments` (Assessment preparation overview), `/resources` (Private resource upload placeholder), `/study` (Study session placeholder), `/progress` (Learning progress dashboard), `/guardian` (Guardian dashboard), `/privacy` (Privacy & consent settings).
+- **Automated Unit, Integration & Security Tests (`tests/`):** Verifies safety boundaries, SLM/AI separation, storage isolation, session signing, server-side RBAC, cross-account isolation, and default-off research participation.
+
+## Not Yet Implemented (Future Phases)
+
+- Live managed identity provider (Clerk / Auth0 / enterprise OIDC & SAML) and verified guardian identity proofing.
+- Live foundational LLM provider adapters behind the `AiProvider` interface.
+- Document OCR / PDF parsing, malware scanning, and school LMS integrations.
+- Production ML safety classifiers and human safeguarding escalation operations.
+- Trained Studdzi Learning Model (SLM) weights, offline training pipelines, and automated shadow validation.
+- Privacy-preserving Vault 2 research ETL (pending formal privacy engineering and legal review).
+- Payments, subscriptions, and public production deployment.
+
+---
+
+## Local & Replit Development Commands
+
+```bash
+# Generate Prisma client & run migrations
+npx prisma migrate dev
+
+# Seed synthetic demonstration data (safe to re-run)
+npm run db:seed
+
+# Start development server on port 5000
+npm run dev
+
+# Run TypeScript type checking
+npm run typecheck
+
+# Run unit, integration, and security tests
+npm test
+
+# Run production build
+npm run build
+```
+
+## Seeded Synthetic Sandbox Accounts
+
+All seeded accounts have `isSynthetic = true` and share the sandbox password `Studdzi-Synthetic-Demo-2026!`:
+
+- `maya.synthetic@studdzi.demo` — Secondary Student (NCEA Level 1, linked to Claire)
+- `leo.synthetic@studdzi.demo` — Primary Student (UK KS2, linked to Claire)
+- `samira.synthetic@studdzi.demo` — University Student (18+, independent, isolated from Claire/Maya/Leo)
+- `claire.guardian@studdzi.demo` — Verified Guardian (linked to Maya & Leo only)
+- `admin.synthetic@studdzi.demo` — Platform Administrator
+
+---
+
+## Documentation Index
+
+- `STUDDZI_MASTER_SPEC.md` — Product vision, scope, and Phase 1 vs future boundaries
+- `ARCHITECTURE.md` — System modules, three-vault architecture, and portable abstractions
+- `SAFETY_POLICY.md` — Child safety requirements, immutable rules, and Phase 1 limitations
+- `DATA_GOVERNANCE.md` — Three-vault privacy engineering, consents, retention, and deletion
+- `IP_AND_MODEL_OWNERSHIP.md` — SLM independence, Vault 3 ownership, and training restrictions
+- `DEVELOPMENT_ROADMAP.md` — Phased delivery roadmap from Phase 1 to commercial scale
+- `THIRD_PARTY_LICENSES.md` — Audited direct dependency licences
+- `TESTING.md` — Automated unit, integration, and security test documentation

@@ -1,0 +1,521 @@
+// Studdzi Phase 1 — Three-Vault Database Schema
+// ============================================================================
+// Vault 1: Private student information, accounts, educational resources,
+//          learning histories, consents, and audit logs.
+// Vault 2: Separately permissioned research data (minimised learning outcomes).
+//          Research participation is optional and DISABLED by default.
+//          MinimisedResearchOutcome intentionally has NO foreign keys to Vault 1.
+// Vault 3: Proprietary teaching strategies, SLM algorithms, and model version
+//          metadata. Independently deployable with ZERO Vault 1 PII dependencies.
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------------------------------
+// Enums
+// ----------------------------------------------------------------------------
+
+enum Role {
+  STUDENT
+  GUARDIAN
+  ADMIN
+}
+
+enum EducationalStage {
+  PRIMARY
+  SECONDARY
+  UNIVERSITY
+}
+
+enum AgeBand {
+  AGE_6_8
+  AGE_9_11
+  AGE_12_14
+  AGE_15_17
+  AGE_18_PLUS
+}
+
+enum GuardianLinkStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+}
+
+enum ResourceTrustLevel {
+  UNTRUSTED_PENDING_SCAN
+  SCANNED_CURRICULUM_ALIGNED
+  QUARANTINED
+  REJECTED
+}
+
+enum AssessmentStatus {
+  UPCOMING
+  IN_PREPARATION
+  COMPLETED
+}
+
+enum StudySessionStatus {
+  ACTIVE
+  COMPLETED
+  SAFETY_PAUSED
+}
+
+enum ConsentType {
+  TERMS_OF_USE
+  PRIVACY_NOTICE
+  GUARDIAN_SUPERVISION
+  RESEARCH_PARTICIPATION
+  RESOURCE_PROCESSING
+}
+
+enum ConsentStatus {
+  GRANTED
+  WITHDRAWN
+  EXPIRED
+}
+
+enum GovernanceRequestType {
+  EXPORT
+  DELETION
+  RETENTION_REVIEW
+}
+
+enum GovernanceRequestStatus {
+  REQUESTED
+  IN_REVIEW
+  COMPLETED
+  REJECTED
+}
+
+enum VaultBoundary {
+  VAULT_1_PRIVATE
+  VAULT_2_RESEARCH
+  VAULT_3_IP
+}
+
+enum AuditOutcome {
+  ALLOWED
+  DENIED
+  SAFETY_BLOCKED
+  ERROR
+}
+
+enum ModelLifecycleStatus {
+  CANDIDATE
+  VALIDATED
+  ACTIVE
+  ROLLED_BACK
+  DEPRECATED
+}
+
+// ============================================================================
+// VAULT 1 — PRIVATE STUDENT, GUARDIAN, AND CLASSROOM DATA
+// ============================================================================
+
+model Account {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  displayName    String
+  role           Role
+  passwordHash   String
+  externalAuthId String?   @unique
+  isSynthetic    Boolean   @default(true)
+  isActive       Boolean   @default(true)
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  studentProfile         StudentProfile?
+  guardianRelationships  GuardianRelationship[]  @relation("GuardianAccount")
+  consentRecords         ConsentRecord[]         @relation("AccountConsents")
+  grantedConsents        ConsentRecord[]         @relation("GrantedByAccount")
+  governanceRequests     DataGovernanceRequest[]
+  actorAuditEvents       AuditEvent[]            @relation("AuditActor")
+
+  @@index([role])
+  @@index([isSynthetic])
+}
+
+model StudentProfile {
+  id                          String           @id @default(cuid())
+  accountId                   String           @unique
+  educationalStage            EducationalStage
+  ageBand                     AgeBand
+  country                     String
+  curriculumFramework         String
+  learningGoals               Json             @default("[]")
+  preferredInteractionMethods Json             @default("[]")
+  optionalSupportPreferences  Json             @default("[]")
+  onboardingCompleted         Boolean          @default(false)
+  guardianApprovalRequired    Boolean          @default(true)
+  retentionPolicyDays         Int              @default(365)
+  createdAt                   DateTime         @default(now())
+  updatedAt                   DateTime         @updatedAt
+
+  account               Account                 @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  guardianRelationships GuardianRelationship[]
+  subjects              Subject[]
+  resources             EducationalResource[]
+  teacherInstructions   TeacherInstruction[]
+  assessments           Assessment[]
+  studySessions         StudySession[]
+  learningOutcomes      LearningOutcome[]
+  masteryEstimates      MasteryEstimate[]
+  consentRecords        ConsentRecord[]
+  researchEligibility   ResearchEligibility?
+  governanceRequests    DataGovernanceRequest[]
+
+  @@index([educationalStage])
+  @@index([curriculumFramework])
+}
+
+model GuardianRelationship {
+  id                 String             @id @default(cuid())
+  guardianAccountId  String
+  studentProfileId   String
+  relationshipType   String             @default("PARENT_OR_GUARDIAN")
+  status             GuardianLinkStatus @default(PENDING)
+  canViewProgress    Boolean            @default(true)
+  canManageConsent   Boolean            @default(true)
+  canManageResources Boolean            @default(true)
+  verifiedAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  guardianAccount Account        @relation("GuardianAccount", fields: [guardianAccountId], references: [id], onDelete: Cascade)
+  studentProfile  StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([guardianAccountId, studentProfileId])
+  @@index([studentProfileId])
+  @@index([status])
+}
+
+model Subject {
+  id                  String           @id @default(cuid())
+  studentProfileId    String
+  name                String
+  code                String
+  curriculumFramework String
+  educationalStage    EducationalStage
+  targetLevel         String
+  accentToken         String           @default("sage")
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  studentProfile      StudentProfile        @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  objectives          CurriculumObjective[]
+  resources           EducationalResource[]
+  teacherInstructions TeacherInstruction[]
+  assessments         Assessment[]
+  studySessions       StudySession[]
+  learningOutcomes    LearningOutcome[]
+  masteryEstimates    MasteryEstimate[]
+
+  @@index([studentProfileId])
+}
+
+model CurriculumObjective {
+  id                  String   @id @default(cuid())
+  subjectId           String
+  code                String
+  title               String
+  description         String
+  strand              String
+  approvedMethods     Json     @default("[]")
+  prohibitedShortcuts Json     @default("[]")
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  subject          Subject           @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  studySessions    StudySession[]
+  learningOutcomes LearningOutcome[]
+  masteryEstimates MasteryEstimate[]
+
+  @@index([subjectId])
+}
+
+model EducationalResource {
+  id                 String             @id @default(cuid())
+  studentProfileId   String
+  subjectId          String
+  title              String
+  resourceType       String
+  storageKey         String             @unique
+  mimeType           String
+  byteSize           Int
+  sha256Checksum     String
+  provenance         String             @default("STUDENT_UPLOAD_SYNTHETIC")
+  trustLevel         ResourceTrustLevel @default(UNTRUSTED_PENDING_SCAN)
+  retentionExpiresAt DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  subject        Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId])
+  @@index([subjectId])
+  @@index([trustLevel])
+}
+
+model TeacherInstruction {
+  id                        String   @id @default(cuid())
+  studentProfileId          String
+  subjectId                 String
+  title                     String
+  instructionText           String
+  approvedMethods           Json     @default("[]")
+  assessmentCriteria        Json     @default("[]")
+  sourceProvenance          String   @default("SYNTHETIC_CLASSROOM_BRIEF")
+  verifiedByTeacherOrSchool Boolean  @default(false)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  subject        Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId])
+  @@index([subjectId])
+}
+
+model Assessment {
+  id               String           @id @default(cuid())
+  studentProfileId String
+  subjectId        String
+  title            String
+  assessmentType   String
+  dueDate          DateTime
+  weightingPercent Int              @default(20)
+  readinessScore   Float            @default(0.0)
+  status           AssessmentStatus @default(UPCOMING)
+  notes            String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  subject        Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId])
+  @@index([dueDate])
+}
+
+model StudySession {
+  id                  String             @id @default(cuid())
+  studentProfileId    String
+  subjectId           String
+  objectiveId         String?
+  status              StudySessionStatus @default(ACTIVE)
+  selectedStrategyKey String
+  aiProviderId        String             @default("deterministic-mock-v1")
+  safetyChecksPassed  Boolean            @default(true)
+  safetyFlagsCount    Int                @default(0)
+  turnCount           Int                @default(0)
+  summaryJson         Json               @default("{}")
+  startedAt           DateTime           @default(now())
+  endedAt             DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  studentProfile   StudentProfile       @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  subject          Subject              @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  objective        CurriculumObjective? @relation(fields: [objectiveId], references: [id], onDelete: SetNull)
+  learningOutcomes LearningOutcome[]
+
+  @@index([studentProfileId])
+  @@index([subjectId])
+}
+
+model LearningOutcome {
+  id                String   @id @default(cuid())
+  studentProfileId  String
+  subjectId         String
+  objectiveId       String?
+  studySessionId    String?
+  outcomeType       String
+  scoreNormalized   Float
+  confidenceBand    String
+  misconceptionTags Json     @default("[]")
+  strategyKeyUsed   String
+  recordedAt        DateTime @default(now())
+
+  studentProfile StudentProfile       @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  subject        Subject              @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  objective      CurriculumObjective? @relation(fields: [objectiveId], references: [id], onDelete: SetNull)
+  studySession   StudySession?        @relation(fields: [studySessionId], references: [id], onDelete: SetNull)
+
+  @@index([studentProfileId])
+  @@index([subjectId])
+  @@index([recordedAt])
+}
+
+model MasteryEstimate {
+  id                 String   @id @default(cuid())
+  studentProfileId   String
+  subjectId          String
+  objectiveId        String
+  masteryLevel       Float
+  confidenceInterval Float    @default(0.15)
+  evidenceCount      Int      @default(0)
+  misconceptionNotes Json     @default("[]")
+  lastAssessedAt     DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  studentProfile StudentProfile      @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  subject        Subject             @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  objective      CurriculumObjective @relation(fields: [objectiveId], references: [id], onDelete: Cascade)
+
+  @@unique([studentProfileId, objectiveId])
+  @@index([studentProfileId])
+  @@index([subjectId])
+}
+
+model ConsentRecord {
+  id                 String        @id @default(cuid())
+  accountId          String
+  studentProfileId   String?
+  grantedByAccountId String
+  consentType        ConsentType
+  policyVersion      String
+  status             ConsentStatus @default(GRANTED)
+  provenance         String        @default("SYNTHETIC_ONBOARDING")
+  grantedAt          DateTime      @default(now())
+  withdrawnAt        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  account          Account         @relation("AccountConsents", fields: [accountId], references: [id], onDelete: Cascade)
+  studentProfile   StudentProfile? @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  grantedByAccount Account         @relation("GrantedByAccount", fields: [grantedByAccountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([studentProfileId])
+  @@index([consentType, status])
+}
+
+model ResearchEligibility {
+  id                      String    @id @default(cuid())
+  studentProfileId        String    @unique
+  researchOptIn           Boolean   @default(false)
+  guardianCoSigned        Boolean   @default(false)
+  consentPolicyVersion    String?
+  pseudonymousCohortToken String?   @unique
+  lastReviewedAt          DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@index([researchOptIn])
+}
+
+model DataGovernanceRequest {
+  id               String                  @id @default(cuid())
+  accountId        String
+  studentProfileId String?
+  requestType      GovernanceRequestType
+  status           GovernanceRequestStatus @default(REQUESTED)
+  notes            String?
+  requestedAt      DateTime                @default(now())
+  completedAt      DateTime?
+
+  account        Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  studentProfile StudentProfile? @relation(fields: [studentProfileId], references: [id], onDelete: SetNull)
+
+  @@index([accountId])
+  @@index([status])
+}
+
+model AuditEvent {
+  id              String        @id @default(cuid())
+  actorAccountId  String?
+  actorRole       Role?
+  targetAccountId String?
+  targetStudentId String?
+  vaultBoundary   VaultBoundary
+  action          String
+  resourceType    String
+  resourceId      String?
+  outcome         AuditOutcome
+  reason          String?
+  metadataJson    Json          @default("{}")
+  createdAt       DateTime      @default(now())
+
+  actorAccount Account? @relation("AuditActor", fields: [actorAccountId], references: [id], onDelete: SetNull)
+
+  @@index([actorAccountId])
+  @@index([targetStudentId])
+  @@index([vaultBoundary])
+  @@index([outcome])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// VAULT 2 — SEPARATELY PERMISSIONED MINIMISED RESEARCH DATA
+// Intentionally isolated: NO foreign keys to Vault 1 identities or raw text.
+// Collective research collection is DISABLED in Phase 1.
+// ============================================================================
+
+model MinimisedResearchOutcome {
+  id                   String           @id @default(cuid())
+  cohortBucket         String
+  educationalStage     EducationalStage
+  curriculumFramework  String
+  strategyKey          String
+  preMasteryBand       String
+  postMasteryBand      String
+  outcomeDeltaBand     String
+  consentPolicyVersion String
+  isSynthetic          Boolean          @default(true)
+  ingestedAt           DateTime         @default(now())
+
+  @@index([educationalStage, strategyKey])
+  @@index([cohortBucket])
+}
+
+// ============================================================================
+// VAULT 3 — PROPRIETARY TEACHING INTELLIGENCE & SLM MODEL METADATA
+// Independently deployable with ZERO Vault 1 PII dependencies.
+// ============================================================================
+
+model TeachingStrategy {
+  id                String   @id @default(cuid())
+  key               String   @unique
+  name              String
+  pedagogicalFamily String
+  description       String
+  applicableStages  Json     @default("[]")
+  evidenceSummary   String
+  promptTemplateRef String
+  isActive          Boolean  @default(true)
+  version           String   @default("1.0.0")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([pedagogicalFamily])
+  @@index([isActive])
+}
+
+model ModelVersionMetadata {
+  id                    String               @id @default(cuid())
+  modelFamily           String
+  version               String               @unique
+  status                ModelLifecycleStatus @default(CANDIDATE)
+  algorithmSpec         String
+  trainingDataProvenance String
+  validationMetricsJson Json                 @default("{}")
+  safetyAuditPassed     Boolean              @default(false)
+  rollbackTargetVersion String?
+  createdAt             DateTime             @default(now())
+  activatedAt           DateTime?
+  updatedAt             DateTime             @updatedAt
+
+  @@index([modelFamily, status])
+}
