@@ -6,6 +6,7 @@ import {
   type Prisma,
 } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { withAuditWriterRole } from "@/lib/vaults/db-roles";
 import { AuthorizationError, type AuthSession } from "./types";
 
 export interface AuditLogInput {
@@ -27,20 +28,38 @@ export interface AuditLogInput {
  * Never log raw student messages, uploaded schoolwork content, passwords, or secrets.
  */
 export async function logAuditEvent(input: AuditLogInput): Promise<void> {
-  await prisma.auditEvent.create({
-    data: {
-      actorAccountId: input.actorAccountId ?? null,
-      actorRole: input.actorRole ?? null,
-      targetAccountId: input.targetAccountId ?? null,
-      targetStudentId: input.targetStudentId ?? null,
-      vaultBoundary: input.vaultBoundary,
-      action: input.action,
-      resourceType: input.resourceType,
-      resourceId: input.resourceId ?? null,
-      outcome: input.outcome,
-      reason: input.reason ?? null,
-      metadataJson: (input.metadata ?? {}) as Prisma.InputJsonValue,
-    },
+  const id = `aud_${crypto.randomUUID().replace(/-/g, "")}`;
+  const metadataStr = JSON.stringify(input.metadata ?? {});
+  await withAuditWriterRole(async (tx) => {
+    await tx.$executeRaw`
+      INSERT INTO "AuditEvent" (
+        "id",
+        "actorAccountId",
+        "actorRole",
+        "targetAccountId",
+        "targetStudentId",
+        "vaultBoundary",
+        "action",
+        "resourceType",
+        "resourceId",
+        "outcome",
+        "reason",
+        "metadataJson"
+      ) VALUES (
+        ${id},
+        ${input.actorAccountId ?? null},
+        ${input.actorRole ?? null}::"Role",
+        ${input.targetAccountId ?? null},
+        ${input.targetStudentId ?? null},
+        ${input.vaultBoundary}::"VaultBoundary",
+        ${input.action},
+        ${input.resourceType},
+        ${input.resourceId ?? null},
+        ${input.outcome}::"AuditOutcome",
+        ${input.reason ?? null},
+        ${metadataStr}::jsonb
+      )
+    `;
   });
 }
 

@@ -59,8 +59,9 @@ export default async function GuardianPage() {
           </h1>
           <p className="text-sm text-[#575B58] mt-1">
             View only students with a verified, active guardian relationship.
-            Unlinked students (such as adult university accounts) remain
-            inaccessible.
+            Progress reflects observed practice attempts and provisional
+            estimates only—Studdzi does not diagnose learning differences, rate
+            intelligence, or claim clinical educational effectiveness.
           </p>
         </div>
 

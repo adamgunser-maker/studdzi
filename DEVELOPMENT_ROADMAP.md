@@ -27,8 +27,16 @@
 - Implement automated shadow-deployment validation gates and one-click model rollback.
 - Launch institutional/school classroom management and verified teacher portals.
 
-## Phase 4 — Commercial Scale & Enterprise Licensing (Planned)
+## Phase 4A — Adaptive Learning Intelligence (Completed · Synthetic Sandbox)
 
-- Multi-region data residency (NZ, AU, UK, EU, US).
-- Subscription billing, school/district licensing, and enterprise SLM API licensing.
-- Independent SOC 2 Type II / ISO 27001 security audits.
+- Longitudinal Vault 1 Student Intelligence Engine separating observed facts from inferred mastery/uncertainty estimates (non-diagnostic, no permanent learning styles).
+- Upgraded deterministic Adaptive SLM (`slm-adaptive-deterministic-0.4.0`) with strategy switching on stalled approaches, controlled synthetic exploration, and explicit correlational disclaimers.
+- 7-state Mastery & Conservative Spaced-Repetition Retention engine (never erases prior mastery; increases uncertainty to schedule retrieval checks).
+- 10-step Adaptive Study Relays with 9-part structured reviews, optional student feedback, and Dynamic Assessment Preparation Planner (skips re-teaching freshly demonstrated independent topics).
+- Corrected 5-class Multimodal Evaluation Framework + 11 fictional image fixtures with ground-truth annotations, and 64-scenario Expanded Educational Benchmark Suite with blinded educator review packets (zero paid API calls in Phase 4A).
+- Dedicated least-privilege PostgreSQL roles (`studdzi_audit_writer` INSERT-only on `AuditEvent`, `studdzi_auth_reader` SELECT-only on auth tables, Vault 3 eval grants, Vault 1 RLS on `StrategyDecisionLog` & `StudyRelay`).
+
+## Phase 4B — Controlled Expanded Multimodal & Multi-Model Live Evaluation (Planned · Awaiting Approval)
+
+- Execute controlled, budget-capped live runs across the 11 multimodal fixtures and a representative slice of the 64-scenario benchmark with blinded human educator scoring.
+- Advance managed production identity (OIDC/SAML/Clerk), verified guardian identity proofing, physical three-vault separation, encrypted cloud object storage, production malware scanning, and legal/safeguarding sign-off before any supervised real-student pilot.

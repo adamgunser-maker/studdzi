@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { resolveActiveStudentContext } from "@/lib/ui/active-context";
 import { getStudentDashboardData } from "@/modules/student-intelligence";
+import { getLongitudinalStudentProfile } from "@/modules/student-intelligence/longitudinal-profile";
 import { AppShell, UnauthenticatedGate } from "@/components/AppShell";
 
 export default async function DashboardPage() {
@@ -23,7 +24,10 @@ export default async function DashboardPage() {
     );
   }
 
-  const profile = await getStudentDashboardData(session, studentProfileId);
+  const [profile, longitudinal] = await Promise.all([
+    getStudentDashboardData(session, studentProfileId),
+    getLongitudinalStudentProfile(session, studentProfileId),
+  ]);
   const avgMastery =
     profile.masteryEstimates.length > 0
       ? Math.round(
@@ -69,6 +73,36 @@ export default async function DashboardPage() {
             </Link>
           </div>
         </div>
+
+        {/* Adaptive Next Study Relay (jargon-free student guidance) */}
+        {longitudinal.recommendedNextObjective && (
+          <div className="bg-[#EAF2EF] border border-[#C7DDD4] rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#1E4D45]">
+                Recommended Next Short Study Relay
+              </p>
+              <h2 className="font-serif text-2xl text-[#181A19]">
+                {longitudinal.recommendedNextObjective.title} (
+                {longitudinal.recommendedNextObjective.subjectName})
+              </h2>
+              <p className="text-sm text-[#3A4742]">
+                {longitudinal.recommendedNextObjective.plainEnglishRecommendation}
+              </p>
+              <p className="text-xs text-[#4F5D57]">
+                {longitudinal.improvedObjectives.length > 0
+                  ? `Improved independently on ${longitudinal.improvedObjectives.length} topic(s) · ${longitudinal.completedRelaysCount} completed study relay(s).`
+                  : "Short, focused practice helps build lasting understanding—you can stop whenever you feel done."}
+              </p>
+            </div>
+            <Link
+              href="/study"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4D45] text-white text-sm font-medium hover:bg-[#163B35] whitespace-nowrap self-start md:self-center"
+            >
+              Start Short Relay
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        )}
 
         {/* Summary Metrics */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

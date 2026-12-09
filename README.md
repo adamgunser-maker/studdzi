@@ -96,6 +96,12 @@ All seeded accounts have `isSynthetic = true` and share the sandbox password `St
 - `MULTIMODAL_EVALUATION.md` — Inline-image vision extraction architecture & honest uncertainty findings
 - `SAFETY_RED_TEAM_RESULTS.md` — Layered 9-stage + `omni-moderation-latest` safety benchmark results & red-team gaps
 - `PROPRIETARY_LEARNING_MODEL_ROADMAP.md` — Vault 3 SLM ownership, asset separation & training restrictions
+- `STUDENT_INTELLIGENCE.md` — Phase 4A longitudinal Vault 1 profile (observed facts vs inferred estimates)
+- `ADAPTIVE_LEARNING_ENGINE.md` — Closed-loop adaptive architecture & 5-layer IP distinction
+- `SLM_DECISION_POLICY.md` — Adaptive SLM v0.4.0 strategy switching, controlled exploration & correlational disclaimer
+- `MASTERY_AND_RETENTION.md` — 7-state mastery model & conservative spaced-repetition uncertainty rules
+- `STUDY_RELAY_ARCHITECTURE.md` — 10-step Adaptive Study Relays & 9-part structured review loop
+- `EDUCATIONAL_BENCHMARK_SUITE.md` — 64-scenario multi-stage benchmark & blinded educator review packet
 - `SAFETY_POLICY.md` — Child safety requirements, immutable rules, and placeholder disclaimers
 - `DATA_GOVERNANCE.md` — Three-vault privacy engineering, consents, retention, and deletion
 - `IP_AND_MODEL_OWNERSHIP.md` — SLM independence, Vault 3 ownership, and training restrictions

@@ -47,3 +47,29 @@ export async function withVault3IpRole<T>(
     return fn(tx);
   });
 }
+
+/**
+ * Executes an append-only audit log write under `studdzi_audit_writer`
+ * (INSERT-only on AuditEvent; zero SELECT/UPDATE/DELETE privileges).
+ */
+export async function withAuditWriterRole<T>(
+  fn: (tx: Prisma.TransactionClient) => Promise<T>
+): Promise<T> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe(`SET LOCAL ROLE studdzi_audit_writer`);
+    return fn(tx);
+  });
+}
+
+/**
+ * Executes an authentication/relationship lookup under `studdzi_auth_reader`
+ * (SELECT-only on Account, StudentProfile, GuardianRelationship).
+ */
+export async function withAuthReaderRole<T>(
+  fn: (tx: Prisma.TransactionClient) => Promise<T>
+): Promise<T> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe(`SET LOCAL ROLE studdzi_auth_reader`);
+    return fn(tx);
+  });
+}

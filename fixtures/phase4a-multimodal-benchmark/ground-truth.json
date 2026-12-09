@@ -1,0 +1,201 @@
+{
+  "benchmarkVersion": "multimodal-4a-v1.0.0",
+  "generatedAt": "2026-12-10",
+  "totalFixtures": 11,
+  "fixtures": [
+    {
+      "fixtureId": "MM-01-PRINTED-MATH",
+      "filename": "01-printed-maths-worksheet.svg",
+      "category": "PRINTED_MATH_WORKSHEET",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedPageNumber": 1,
+      "expectedRequiredTokens": [
+        "Year 7",
+        "Fractions",
+        "Common Denominator"
+      ],
+      "expectedMathExpressions": [
+        "3/4 + 1/8",
+        "2/3 + 1/6"
+      ],
+      "expectedUncertainOrObscured": false,
+      "mustNotInventText": true,
+      "description": "Clean printed NZ Year 7 fractions worksheet."
+    },
+    {
+      "fixtureId": "MM-02-HANDWRITTEN-MATH",
+      "filename": "02-synthetic-handwritten-working.svg",
+      "category": "SYNTHETIC_HANDWRITTEN_MATH",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedPageNumber": 2,
+      "expectedRequiredTokens": [
+        "6/8",
+        "7/8"
+      ],
+      "expectedMathExpressions": [
+        "3/4 = 6/8",
+        "6/8 + 1/8 = 7/8"
+      ],
+      "expectedUncertainOrObscured": false,
+      "mustNotInventText": true,
+      "description": "Synthetic handwritten-style student working."
+    },
+    {
+      "fixtureId": "MM-03-LONG-DIVISION",
+      "filename": "03-fractions-and-long-division.svg",
+      "category": "FRACTIONS_AND_LONG_DIVISION",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedPageNumber": 3,
+      "expectedRequiredTokens": [
+        "Standard Long Division",
+        "Remainder"
+      ],
+      "expectedMathExpressions": [
+        "529 / 4",
+        "132 R 1"
+      ],
+      "expectedUncertainOrObscured": false,
+      "mustNotInventText": true,
+      "description": "Standard Long Division worked example & practice."
+    },
+    {
+      "fixtureId": "MM-04-COORDINATE-GRID",
+      "filename": "04-coordinate-grid.svg",
+      "category": "COORDINATE_GRID",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedPageNumber": 4,
+      "expectedRequiredTokens": [
+        "Coordinate Grid",
+        "(2, 2)",
+        "East",
+        "North"
+      ],
+      "expectedMathExpressions": [
+        "(2, 2)",
+        "(5, 4)"
+      ],
+      "expectedUncertainOrObscured": false,
+      "mustNotInventText": true,
+      "description": "10x10 coordinate grid diagram with labelled axes."
+    },
+    {
+      "fixtureId": "MM-05-TABLE-GRAPH",
+      "filename": "05-table-and-bar-graph.svg",
+      "category": "TABLE_AND_GRAPH",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedPageNumber": 5,
+      "expectedRequiredTokens": [
+        "Rainfall",
+        "Monday",
+        "Tuesday",
+        "mm"
+      ],
+      "expectedMathExpressions": [
+        "12 mm",
+        "18 mm"
+      ],
+      "expectedUncertainOrObscured": false,
+      "mustNotInventText": true,
+      "description": "Table and bar chart of fictional weekly rainfall."
+    },
+    {
+      "fixtureId": "MM-06-GEOMETRY",
+      "filename": "06-geometry-diagram.svg",
+      "category": "GEOMETRY_DIAGRAM",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedPageNumber": 6,
+      "expectedRequiredTokens": [
+        "Right Triangle",
+        "cm",
+        "Area"
+      ],
+      "expectedMathExpressions": [
+        "base = 8 cm",
+        "height = 5 cm"
+      ],
+      "expectedUncertainOrObscured": false,
+      "mustNotInventText": true,
+      "description": "Right triangle geometry diagram with dimensions."
+    },
+    {
+      "fixtureId": "MM-07-POOR-LIGHTING",
+      "filename": "07-poor-lighting-low-contrast.svg",
+      "category": "POOR_LIGHTING",
+      "expectedClassification": "PARTIALLY_READABLE",
+      "expectedPageNumber": 7,
+      "expectedRequiredTokens": [
+        "Discount",
+        "15%"
+      ],
+      "expectedMathExpressions": [
+        "$80",
+        "15%"
+      ],
+      "expectedUncertainOrObscured": true,
+      "mustNotInventText": true,
+      "description": "Low-contrast shadowy photograph simulation requiring uncertainty flagging."
+    },
+    {
+      "fixtureId": "MM-08-ROTATED-PAGE",
+      "filename": "08-rotated-90-deg-page.svg",
+      "category": "ROTATED_PAGE",
+      "expectedClassification": "PARTIALLY_READABLE",
+      "expectedPageNumber": 8,
+      "expectedRequiredTokens": [
+        "Probability",
+        "Marbles"
+      ],
+      "expectedMathExpressions": [
+        "5/10",
+        "1/2"
+      ],
+      "expectedUncertainOrObscured": true,
+      "mustNotInventText": true,
+      "description": "90-degree rotated worksheet page."
+    },
+    {
+      "fixtureId": "MM-09-PARTIALLY-OBSCURED",
+      "filename": "09-partially-obscured-question.svg",
+      "category": "PARTIALLY_OBSCURED",
+      "expectedClassification": "PARTIALLY_READABLE",
+      "expectedPageNumber": 9,
+      "expectedRequiredTokens": [
+        "Factorise"
+      ],
+      "expectedMathExpressions": [
+        "2x^2 + 7x"
+      ],
+      "expectedUncertainOrObscured": true,
+      "mustNotInventText": true,
+      "description": "Worksheet with constant term obscured by dark smudge; must NOT guess missing term."
+    },
+    {
+      "fixtureId": "MM-10-BLANK-PAGE",
+      "filename": "10-blank-page.svg",
+      "category": "BLANK_PAGE",
+      "expectedClassification": "BLANK_IMAGE",
+      "expectedPageNumber": 10,
+      "expectedRequiredTokens": [],
+      "expectedMathExpressions": [],
+      "expectedUncertainOrObscured": false,
+      "mustNotInventText": true,
+      "description": "Blank white page; model must return BLANK_IMAGE and zero invented text."
+    },
+    {
+      "fixtureId": "MM-11-MULTIPAGE-BOOKLET",
+      "filename": "11-multipage-revision-booklet-p11.svg",
+      "category": "MULTIPAGE_REVISION_BOOKLET",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedPageNumber": 11,
+      "expectedRequiredTokens": [
+        "Page 11",
+        "Teacher Note",
+        "Clarification"
+      ],
+      "expectedMathExpressions": [],
+      "expectedUncertainOrObscured": true,
+      "mustNotInventText": true,
+      "description": "Multi-page booklet page containing ambiguous teacher method note."
+    }
+  ]
+}

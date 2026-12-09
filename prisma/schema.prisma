@@ -66,6 +66,16 @@ enum StudySessionStatus {
   SAFETY_PAUSED
 }
 
+enum MasteryLearningState {
+  NOT_ASSESSED
+  INTRODUCED
+  DEVELOPING
+  DEMONSTRATED_WITH_ASSISTANCE
+  DEMONSTRATED_INDEPENDENTLY
+  RETAINED_OVER_TIME
+  REVIEW_RECOMMENDED
+}
+
 enum ConsentType {
   TERMS_OF_USE
   PRIVACY_NOTICE
@@ -421,16 +431,23 @@ model LearningOutcome {
 }
 
 model MasteryEstimate {
-  id                 String   @id @default(cuid())
-  studentProfileId   String
-  subjectId          String
-  objectiveId        String
-  masteryLevel       Float
-  confidenceInterval Float    @default(0.15)
-  evidenceCount      Int      @default(0)
-  misconceptionNotes Json     @default("[]")
-  lastAssessedAt     DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  id                      String               @id @default(cuid())
+  studentProfileId        String
+  subjectId               String
+  objectiveId             String
+  masteryLevel            Float
+  learningState           MasteryLearningState @default(NOT_ASSESSED)
+  confidenceInterval      Float                @default(0.15)
+  retentionUncertainty    Float                @default(0.2)
+  evidenceCount           Int                  @default(0)
+  independentCorrectCount Int                  @default(0)
+  assistedCorrectCount    Int                  @default(0)
+  studentSelfConfidence   Float?               // Stored separately from demonstrated ability
+  misconceptionNotes      Json                 @default("[]")
+  lastRecalledAt          DateTime?
+  nextRetrievalDueAt      DateTime?
+  lastAssessedAt          DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
 
   studentProfile StudentProfile      @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
   subject        Subject             @relation(fields: [subjectId], references: [id], onDelete: Cascade)
@@ -439,6 +456,55 @@ model MasteryEstimate {
   @@unique([studentProfileId, objectiveId])
   @@index([studentProfileId])
   @@index([subjectId])
+}
+
+model StrategyDecisionLog {
+  id                  String   @id @default(cuid())
+  studentProfileId    String
+  subjectId           String
+  objectiveId         String?
+  studyRelayId        String?
+  slmVersion          String
+  strategyKey         String
+  strategyVersion     String
+  rationale           String
+  decisionConfidence  Float    @default(0.75)
+  wasExploratory      Boolean  @default(false)
+  inputFeaturesJson   Json     @default("{}")
+  outcomeImproved     Boolean?
+  observedPostScore   Float?
+  createdAt           DateTime @default(now())
+
+  @@index([studentProfileId, createdAt])
+  @@index([subjectId, objectiveId])
+}
+
+model StudyRelay {
+  id                       String   @id @default(cuid())
+  studentProfileId         String
+  subjectId                String
+  objectiveId              String?
+  studySessionId           String?
+  relayNumber              Int      @default(1)
+  status                   String   @default("ACTIVE") // ACTIVE | COMPLETED | PAUSED
+  goalSummary              String
+  targetDurationMinutes    Int      @default(15)
+  initialLearningState     String   @default("NOT_ASSESSED")
+  resultingLearningState   String   @default("DEVELOPING")
+  independentCorrectCount  Int      @default(0)
+  assistedCorrectCount     Int      @default(0)
+  hintsUsedCount           Int      @default(0)
+  misconceptionsJson       Json     @default("[]")
+  strategiesAttemptedJson  Json     @default("[]")
+  studentFeedbackJson      Json     @default("{}")
+  reviewJson               Json     @default("{}")
+  recommendedNextRelay     String?
+  scheduledRetrievalAt     DateTime?
+  createdAt                DateTime @default(now())
+  completedAt              DateTime?
+
+  @@index([studentProfileId, createdAt])
+  @@index([subjectId, objectiveId])
 }
 
 model ConsentRecord {
