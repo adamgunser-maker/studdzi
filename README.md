@@ -83,6 +83,12 @@ All seeded accounts have `isSynthetic = true` and share the sandbox password `St
 - `DOCUMENT_PROCESSING.md` — Untrusted file validation, local PDF/text extraction, synthetic OCR fixture disclosure, and cascading deletion
 - `CURRICULUM_SCOPE_POLICY.md` — 4-tier evidence hierarchy, fail-closed scope checks, and safety precedence
 - `EDUCATIONAL_EVALUATION.md` — Deterministic assessment preparation planner and estimated vs demonstrated mastery
+- `TUTOR_ORCHESTRATION.md` — Phase 3A stateful tutoring session engine & orchestration lifecycle
+- `PEDAGOGY_LIBRARY.md` — Versioned 13-strategy Pedagogy Library (Vault 3, unreviewed pending educator review)
+- `AI_PROVIDER_INTEGRATION.md` — Multi-capability AI abstraction, inactive OpenAI Responses candidate & pre-pilot legal checklist
+- `MODEL_EVALUATION.md` — Versioned Phase 3A evaluation suite & Phase 3B model comparison framework
+- `SAFEGUARDING_PROTOCOL.md` — 9-stage independent safety pipeline & age-appropriate safeguarding protocols
+- `LEARNING_OUTCOME_SCHEMA.md` — Structured Vault 1 learning outcomes, idempotency & retention design
 - `SAFETY_POLICY.md` — Child safety requirements, immutable rules, and placeholder disclaimers
 - `DATA_GOVERNANCE.md` — Three-vault privacy engineering, consents, retention, and deletion
 - `IP_AND_MODEL_OWNERSHIP.md` — SLM independence, Vault 3 ownership, and training restrictions

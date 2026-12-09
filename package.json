@@ -1,8 +1,8 @@
 {
   "name": "studdzi",
-  "version": "0.2.0",
+  "version": "0.3.0-phase3a",
   "private": true,
-  "description": "Studdzi — Phase 2 Classroom Intelligence & Three-Vault Adaptive Education Foundation (Synthetic Sandbox)",
+  "description": "Studdzi — Phase 3A Safe AI Tutor, Teaching Intelligence & Three-Vault Adaptive Education Foundation (Synthetic Sandbox)",
   "scripts": {
     "dev": "next dev -H 0.0.0.0 -p 5000",
     "build": "next build",
@@ -16,15 +16,14 @@
     "db:reset": "prisma migrate reset --force",
     "demo:booklet": "tsx scripts/generate-nz-year7-booklet.ts"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
-    "@prisma/client": "^6.19.3",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
     "lucide-react": "^1.89.0",
     "next": "^16.5.1",
     "pdf-lib": "^1.17.1",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "unpdf": "^3.0.0",
@@ -34,9 +33,10 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "prisma": "^6.19.3",
+    "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",

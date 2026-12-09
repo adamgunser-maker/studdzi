@@ -6,6 +6,7 @@ import {
   type Prisma,
 } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { withVault1RuntimeRole } from "@/lib/vaults/db-roles";
 import {
   assertCanAccessStudent,
   logAuditEvent,
@@ -55,59 +56,65 @@ export async function getStudentDashboardData(
 ) {
   await assertCanAccessStudent(session, studentProfileId, "READ_PROFILE");
 
-  const profile = await prisma.studentProfile.findUnique({
-    where: { id: studentProfileId },
-    include: {
-      account: {
-        select: {
-          id: true,
-          displayName: true,
-          email: true,
-          role: true,
-          isSynthetic: true,
-        },
-      },
-      subjects: {
+  const profile = await withVault1RuntimeRole(
+    { studentProfileId },
+    async (tx) =>
+      tx.studentProfile.findUnique({
+        where: { id: studentProfileId },
         include: {
-          objectives: { where: { isActive: true } },
-          masteryEstimates: true,
-          assessments: { orderBy: { dueDate: "asc" } },
-          _count: {
-            select: { resources: true, studySessions: true },
+          account: {
+            select: {
+              id: true,
+              displayName: true,
+              email: true,
+              role: true,
+              isSynthetic: true,
+            },
           },
+          subjects: {
+            include: {
+              objectives: { where: { isActive: true } },
+              masteryEstimates: true,
+              assessments: { orderBy: { dueDate: "asc" } },
+              _count: {
+                select: { resources: true, studySessions: true },
+              },
+            },
+            orderBy: { name: "asc" },
+          },
+          assessments: {
+            include: { subject: { select: { id: true, name: true, code: true } } },
+            orderBy: { dueDate: "asc" },
+          },
+          studySessions: {
+            include: {
+              subject: { select: { id: true, name: true, code: true } },
+              objective: { select: { id: true, title: true, code: true } },
+            },
+            orderBy: { startedAt: "desc" },
+            take: 10,
+          },
+          learningOutcomes: {
+            include: {
+              subject: { select: { id: true, name: true, code: true } },
+              objective: { select: { id: true, title: true } },
+            },
+            orderBy: { recordedAt: "desc" },
+            take: 20,
+          },
+          masteryEstimates: {
+            include: {
+              subject: { select: { id: true, name: true, code: true } },
+              objective: {
+                select: { id: true, code: true, title: true, strand: true },
+              },
+            },
+            orderBy: { masteryLevel: "asc" },
+          },
+          researchEligibility: true,
         },
-        orderBy: { name: "asc" },
-      },
-      assessments: {
-        include: { subject: { select: { id: true, name: true, code: true } } },
-        orderBy: { dueDate: "asc" },
-      },
-      studySessions: {
-        include: {
-          subject: { select: { id: true, name: true, code: true } },
-          objective: { select: { id: true, title: true, code: true } },
-        },
-        orderBy: { startedAt: "desc" },
-        take: 10,
-      },
-      learningOutcomes: {
-        include: {
-          subject: { select: { id: true, name: true, code: true } },
-          objective: { select: { id: true, title: true } },
-        },
-        orderBy: { recordedAt: "desc" },
-        take: 20,
-      },
-      masteryEstimates: {
-        include: {
-          subject: { select: { id: true, name: true, code: true } },
-          objective: { select: { id: true, code: true, title: true, strand: true } },
-        },
-        orderBy: { masteryLevel: "asc" },
-      },
-      researchEligibility: true,
-    },
-  });
+      })
+  );
 
   if (!profile) {
     throw new AuthorizationError("Student profile not found.", 404, "NOT_FOUND");

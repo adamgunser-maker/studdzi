@@ -1,0 +1,61 @@
+name: Studdzi CI & Authenticated Playwright E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-and-e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: studdzi_ci_ephemeral_password
+          POSTGRES_DB: studdzi_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:studdzi_ci_ephemeral_password@127.0.0.1:5432/studdzi_ci
+      SESSION_SECRET: ci-ephemeral-session-signing-secret-not-for-prod
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply migrations and seed synthetic data
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+          npm run db:seed
+
+      - name: Typecheck, unit/integration/security tests & build
+        run: |
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Install Playwright Chromium & run authenticated E2E suite
+        run: |
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+          npm run start &
+          SERVER_PID=$!
+          npx wait-on http://127.0.0.1:5000/api/health
+          npx playwright test
+          kill $SERVER_PID
