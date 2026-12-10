@@ -19,7 +19,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U postgres -d studdzi_ci"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -27,16 +27,18 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:studdzi_ci_ephemeral_password@127.0.0.1:5432/studdzi_ci
       SESSION_SECRET: ci-ephemeral-session-signing-secret-not-for-prod
+      STUDDZI_LIVE_EVAL_ENABLED: "false"
+      STUDDZI_LIVE_AI_ADMIN_APPROVED: "false"
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --registry=https://registry.npmjs.org/
 
       - name: Apply migrations and seed synthetic data
         run: |
@@ -52,10 +54,10 @@ jobs:
 
       - name: Install Playwright Chromium & run authenticated E2E suite
         run: |
-          npm install --no-save @playwright/test
+          npm install --no-save --registry=https://registry.npmjs.org/ @playwright/test
           npx playwright install --with-deps chromium
           npm run start &
           SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
           npx wait-on http://127.0.0.1:5000/api/health
           npx playwright test
-          kill $SERVER_PID
