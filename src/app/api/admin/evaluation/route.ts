@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
+import { withVault3IpRole } from "@/lib/vaults/db-roles";
 import { getServerSession } from "@/lib/auth/session";
 import { assertRole } from "@/lib/auth/authorization";
 import { AuthorizationError } from "@/lib/auth/types";
@@ -24,10 +24,12 @@ export async function GET() {
 
     const [spending, runs] = await Promise.all([
       getPersistentSpendingSummary(),
-      prisma.aiEvaluationRun.findMany({
-        orderBy: { createdAt: "desc" },
-        take: 15,
-      }),
+      withVault3IpRole((tx) =>
+        tx.aiEvaluationRun.findMany({
+          orderBy: { createdAt: "desc" },
+          take: 15,
+        })
+      ),
     ]);
 
     return NextResponse.json({

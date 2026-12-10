@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/db";
+import { withAuthReaderRole } from "@/lib/vaults/db-roles";
 import type { AuthProvider, AuthSession } from "./types";
 import { createSessionTimestamps } from "./session";
 
@@ -18,10 +18,12 @@ export class SyntheticSandboxAuthProvider implements AuthProvider {
     email: string,
     password: string
   ): Promise<AuthSession | null> {
-    const account = await prisma.account.findUnique({
-      where: { email: email.toLowerCase().trim() },
-      include: { studentProfile: { select: { id: true } } },
-    });
+    const account = await withAuthReaderRole((tx) =>
+      tx.account.findUnique({
+        where: { email: email.toLowerCase().trim() },
+        include: { studentProfile: { select: { id: true } } },
+      })
+    );
 
     if (!account || !account.isActive || account.deletedAt) {
       return null;
@@ -49,10 +51,12 @@ export class SyntheticSandboxAuthProvider implements AuthProvider {
   }
 
   async getSessionByAccountId(accountId: string): Promise<AuthSession | null> {
-    const account = await prisma.account.findUnique({
-      where: { id: accountId },
-      include: { studentProfile: { select: { id: true } } },
-    });
+    const account = await withAuthReaderRole((tx) =>
+      tx.account.findUnique({
+        where: { id: accountId },
+        include: { studentProfile: { select: { id: true } } },
+      })
+    );
 
     if (!account || !account.isActive || account.deletedAt || !account.isSynthetic) {
       return null;

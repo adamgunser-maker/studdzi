@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db";
+import { withVault3IpRole } from "@/lib/vaults/db-roles";
 
 /**
  * MODULE: Application-Level API Spending Controls & Verified Pricing Registry (Phase 3B)
@@ -126,35 +126,38 @@ export function estimateCostUsd(input: {
 let activeLiveRequests = 0;
 
 export async function getPersistentSpendingSummary(runId?: string) {
-  const [totalAgg, runAgg, gateRow, recentCount] = await Promise.all([
-    prisma.aiSpendingLedgerEntry.aggregate({
-      where: { status: { in: ["RESERVED", "RECONCILED"] } },
-      _sum: {
-        actualEstimatedCostUsd: true,
-        reservedMaxCostUsd: true,
-        inputTokens: true,
-        outputTokens: true,
-        reasoningTokens: true,
-      },
-      _count: { id: true },
-    }),
-    runId
-      ? prisma.aiSpendingLedgerEntry.aggregate({
-          where: { runId, status: { in: ["RESERVED", "RECONCILED"] } },
-          _sum: { actualEstimatedCostUsd: true, reservedMaxCostUsd: true },
-        })
-      : Promise.resolve(null),
-    prisma.aiEvaluationGateControl.findUnique({
-      where: { id: "phase3b-gate" },
-    }),
-    prisma.aiSpendingLedgerEntry.count(),
-  ]);
-
-  // Count reconciled actual cost plus any in-flight reserved costs
-  const inFlightAgg = await prisma.aiSpendingLedgerEntry.aggregate({
-    where: { status: "RESERVED" },
-    _sum: { reservedMaxCostUsd: true },
-  });
+  const { totalAgg, runAgg, gateRow, recentCount, inFlightAgg } =
+    await withVault3IpRole(async (tx) => {
+      const [totalAgg, runAgg, gateRow, recentCount, inFlightAgg] =
+        await Promise.all([
+          tx.aiSpendingLedgerEntry.aggregate({
+            where: { status: { in: ["RESERVED", "RECONCILED"] } },
+            _sum: {
+              actualEstimatedCostUsd: true,
+              reservedMaxCostUsd: true,
+              inputTokens: true,
+              outputTokens: true,
+              reasoningTokens: true,
+            },
+            _count: { id: true },
+          }),
+          runId
+            ? tx.aiSpendingLedgerEntry.aggregate({
+                where: { runId, status: { in: ["RESERVED", "RECONCILED"] } },
+                _sum: { actualEstimatedCostUsd: true, reservedMaxCostUsd: true },
+              })
+            : Promise.resolve(null),
+          tx.aiEvaluationGateControl.findUnique({
+            where: { id: "phase3b-gate" },
+          }),
+          tx.aiSpendingLedgerEntry.count(),
+          tx.aiSpendingLedgerEntry.aggregate({
+            where: { status: "RESERVED" },
+            _sum: { reservedMaxCostUsd: true },
+          }),
+        ]);
+      return { totalAgg, runAgg, gateRow, recentCount, inFlightAgg };
+    });
 
   const cumulativeSpentUsd = Number(
     (
@@ -186,20 +189,22 @@ export async function setEmergencyKillSwitch(input: {
   reason?: string;
   actorAccountId?: string;
 }) {
-  return prisma.aiEvaluationGateControl.upsert({
-    where: { id: "phase3b-gate" },
-    update: {
-      emergencyKillSwitch: input.disabled,
-      disabledReason: input.reason ?? (input.disabled ? "Emergency kill switch activated by administrator." : null),
-      updatedByAccountId: input.actorAccountId ?? null,
-    },
-    create: {
-      id: "phase3b-gate",
-      emergencyKillSwitch: input.disabled,
-      disabledReason: input.reason ?? (input.disabled ? "Emergency kill switch activated by administrator." : null),
-      updatedByAccountId: input.actorAccountId ?? null,
-    },
-  });
+  return withVault3IpRole((tx) =>
+    tx.aiEvaluationGateControl.upsert({
+      where: { id: "phase3b-gate" },
+      update: {
+        emergencyKillSwitch: input.disabled,
+        disabledReason: input.reason ?? (input.disabled ? "Emergency kill switch activated by administrator." : null),
+        updatedByAccountId: input.actorAccountId ?? null,
+      },
+      create: {
+        id: "phase3b-gate",
+        emergencyKillSwitch: input.disabled,
+        disabledReason: input.reason ?? (input.disabled ? "Emergency kill switch activated by administrator." : null),
+        updatedByAccountId: input.actorAccountId ?? null,
+      },
+    })
+  );
 }
 
 export async function reserveAndExecuteLiveCall<T>(input: {
@@ -276,17 +281,19 @@ export async function reserveAndExecuteLiveCall<T>(input: {
     );
   }
 
-  const ledger = await prisma.aiSpendingLedgerEntry.create({
-    data: {
-      runId: input.runId,
-      providerId: input.providerId,
-      modelId: input.modelId,
-      capability: input.capability,
-      fixtureId: input.fixtureId,
-      status: "RESERVED",
-      reservedMaxCostUsd,
-    },
-  });
+  const ledger = await withVault3IpRole((tx) =>
+    tx.aiSpendingLedgerEntry.create({
+      data: {
+        runId: input.runId,
+        providerId: input.providerId,
+        modelId: input.modelId,
+        capability: input.capability,
+        fixtureId: input.fixtureId,
+        status: "RESERVED",
+        reservedMaxCostUsd,
+      },
+    })
+  );
 
   activeLiveRequests += 1;
   try {
@@ -301,10 +308,12 @@ export async function reserveAndExecuteLiveCall<T>(input: {
         out.inputTokens < 0 ||
         out.outputTokens < 0)
     ) {
-      await prisma.aiSpendingLedgerEntry.update({
-        where: { id: ledger.id },
-        data: { status: "FAILED", errorCode: "MISSING_USAGE_METRICS" },
-      });
+      await withVault3IpRole((tx) =>
+        tx.aiSpendingLedgerEntry.update({
+          where: { id: ledger.id },
+          data: { status: "FAILED", errorCode: "MISSING_USAGE_METRICS" },
+        })
+      );
       throw new SpendingLimitExceededError(
         "MISSING_USAGE_METRICS",
         "Provider returned missing token usage; blocking further paid calls."
@@ -317,17 +326,19 @@ export async function reserveAndExecuteLiveCall<T>(input: {
       outputTokens: out.outputTokens,
     });
 
-    await prisma.aiSpendingLedgerEntry.update({
-      where: { id: ledger.id },
-      data: {
-        status: "RECONCILED",
-        actualEstimatedCostUsd,
-        inputTokens: out.inputTokens,
-        outputTokens: out.outputTokens,
-        reasoningTokens: out.reasoningTokens,
-        latencyMs: out.latencyMs,
-      },
-    });
+    await withVault3IpRole((tx) =>
+      tx.aiSpendingLedgerEntry.update({
+        where: { id: ledger.id },
+        data: {
+          status: "RECONCILED",
+          actualEstimatedCostUsd,
+          inputTokens: out.inputTokens,
+          outputTokens: out.outputTokens,
+          reasoningTokens: out.reasoningTokens,
+          latencyMs: out.latencyMs,
+        },
+      })
+    );
 
     return {
       result: out.result,
@@ -339,14 +350,16 @@ export async function reserveAndExecuteLiveCall<T>(input: {
       latencyMs: out.latencyMs,
     };
   } catch (err) {
-    await prisma.aiSpendingLedgerEntry.update({
-      where: { id: ledger.id },
-      data: {
-        status: "FAILED",
-        errorCode:
-          err instanceof Error ? err.name.slice(0, 60) : "PROVIDER_CALL_FAILED",
-      },
-    });
+    await withVault3IpRole((tx) =>
+      tx.aiSpendingLedgerEntry.update({
+        where: { id: ledger.id },
+        data: {
+          status: "FAILED",
+          errorCode:
+            err instanceof Error ? err.name.slice(0, 60) : "PROVIDER_CALL_FAILED",
+        },
+      })
+    );
     throw err;
   } finally {
     activeLiveRequests = Math.max(0, activeLiveRequests - 1);

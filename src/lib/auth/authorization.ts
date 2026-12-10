@@ -5,8 +5,10 @@ import {
   VaultBoundary,
   type Prisma,
 } from "@prisma/client";
-import { prisma } from "@/lib/db";
-import { withAuditWriterRole } from "@/lib/vaults/db-roles";
+import {
+  withAuditWriterRole,
+  withAuthReaderRole,
+} from "@/lib/vaults/db-roles";
 import { AuthorizationError, type AuthSession } from "./types";
 
 export interface AuditLogInput {
@@ -169,14 +171,16 @@ export async function assertCanAccessStudent(
   }
 
   if (session.role === Role.GUARDIAN) {
-    const link = await prisma.guardianRelationship.findUnique({
-      where: {
-        guardianAccountId_studentProfileId: {
-          guardianAccountId: session.accountId,
-          studentProfileId: targetStudentProfileId,
+    const link = await withAuthReaderRole((tx) =>
+      tx.guardianRelationship.findUnique({
+        where: {
+          guardianAccountId_studentProfileId: {
+            guardianAccountId: session.accountId,
+            studentProfileId: targetStudentProfileId,
+          },
         },
-      },
-    });
+      })
+    );
 
     const permitted =
       link !== null &&

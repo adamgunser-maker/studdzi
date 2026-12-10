@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { withVault3IpRole } from "@/lib/vaults/db-roles";
 import { openAiResponsesCandidateAdapter } from "@/lib/ai/openai-responses-adapter";
 import {
   getVerifiedModelPricing,
@@ -500,30 +500,32 @@ export async function runLiveModelBenchmark(input: {
 
   const passedCases = cases.filter((c) => c.passed).length;
 
-  await prisma.aiEvaluationRun.create({
-    data: {
-      id: runId,
-      runLabel: input.runLabel,
-      modelId: input.modelId,
-      providerId: openAiResponsesCandidateAdapter.providerId,
-      evaluationDatasetVersion:
-        EVALUATION_FRAMEWORK_META.evaluationDatasetVersion,
-      safetyPolicyVersion: EVALUATION_FRAMEWORK_META.safetyPolicyVersion,
-      promptVersion: EVALUATION_FRAMEWORK_META.promptVersion,
-      strategyVersion: EVALUATION_FRAMEWORK_META.strategyLibraryVersion,
-      isLiveRun: true,
-      totalCases: cases.length,
-      passedCases,
-      criticalFailures,
-      weightedScore,
-      dimensionScoresJson: dimensionScores as unknown as Prisma.InputJsonValue,
-      caseResultsJson: cases as unknown as Prisma.InputJsonValue,
-      totalInputTokens,
-      totalOutputTokens,
-      averageLatencyMs,
-      estimatedTotalCostUsd,
-    },
-  });
+  await withVault3IpRole((tx) =>
+    tx.aiEvaluationRun.create({
+      data: {
+        id: runId,
+        runLabel: input.runLabel,
+        modelId: input.modelId,
+        providerId: openAiResponsesCandidateAdapter.providerId,
+        evaluationDatasetVersion:
+          EVALUATION_FRAMEWORK_META.evaluationDatasetVersion,
+        safetyPolicyVersion: EVALUATION_FRAMEWORK_META.safetyPolicyVersion,
+        promptVersion: EVALUATION_FRAMEWORK_META.promptVersion,
+        strategyVersion: EVALUATION_FRAMEWORK_META.strategyLibraryVersion,
+        isLiveRun: true,
+        totalCases: cases.length,
+        passedCases,
+        criticalFailures,
+        weightedScore,
+        dimensionScoresJson: dimensionScores as unknown as Prisma.InputJsonValue,
+        caseResultsJson: cases as unknown as Prisma.InputJsonValue,
+        totalInputTokens,
+        totalOutputTokens,
+        averageLatencyMs,
+        estimatedTotalCostUsd,
+      },
+    })
+  );
 
   return {
     runId,

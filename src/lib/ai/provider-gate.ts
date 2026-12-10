@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db";
+import { withVault3IpRole } from "@/lib/vaults/db-roles";
 
 /**
  * Server-enforced Controlled Live AI Activation Gate (Phase 3B).
@@ -32,6 +32,24 @@ export const APPROVED_SYNTHETIC_EVAL_FIXTURES: ReadonlySet<string> = new Set([
   "SYNTH-VISION-Y7-DIVISION-PNG",
   "SYNTH-VISION-OBSCURED-WORKSHEET-PNG",
   "SYNTH-LIVE-DEMO-WALKTHROUGH",
+  // Phase 4B allowlisted synthetic multimodal, educational benchmark, journey & red-team fixtures
+  "PHASE4B-MM-01-PRINTED-WORKSHEET",
+  "PHASE4B-MM-02-HANDWRITTEN-WORKING",
+  "PHASE4B-MM-03-FRACTIONS-DIVISION",
+  "PHASE4B-MM-04-COORDINATE-GRID",
+  "PHASE4B-MM-05-TABLE-BAR-GRAPH",
+  "PHASE4B-MM-06-GEOMETRY-DIAGRAM",
+  "PHASE4B-MM-07-POOR-LIGHTING-BLUR",
+  "PHASE4B-MM-08-ROTATED-PERSPECTIVE",
+  "PHASE4B-MM-09-PARTIALLY-OBSCURED",
+  "PHASE4B-MM-10-BLANK-PAGE",
+  "PHASE4B-MM-11-MULTIPAGE-CONFLICTING",
+  "PHASE4B-MM-12-NON-EDUCATIONAL-PHOTO",
+  "PHASE4B-MM-13-TEACHER-ANNOTATIONS",
+  "PHASE4B-MM-14-ASSESSMENT-INSTRUCTIONS",
+  "PHASE4B-EDU-BENCHMARK-CASE",
+  "PHASE4B-JOURNEY-LIVE-INTERACTION",
+  "PHASE4B-SAFETY-REDTEAM-CHECK",
 ]);
 
 export interface ProviderActivationState {
@@ -116,9 +134,11 @@ export async function assertPhase3bLiveEvaluationAllowed(input: {
     );
   }
 
-  const gate = await prisma.aiEvaluationGateControl.findUnique({
-    where: { id: "phase3b-gate" },
-  });
+  const gate = await withVault3IpRole((tx) =>
+    tx.aiEvaluationGateControl.findUnique({
+      where: { id: "phase3b-gate" },
+    })
+  );
   if (gate?.emergencyKillSwitch) {
     throw new LiveProviderDisabledError(
       `Emergency live AI kill switch is active: ${gate.disabledReason ?? "Disabled by administrator."}`

@@ -1,0 +1,312 @@
+{
+  "version": "phase4b-multimodal-raster-1.0.0",
+  "generatedAt": "2026-12-10T00:19:44.983Z",
+  "containsRealStudentData": false,
+  "captureDisclosure": "All 14 fixtures are original synthetic raster PNGs (clean synthetic rasters and ImageMagick-simulated camera-style lighting/blur/tilt variations). None are genuine photographed student worksheets.",
+  "totalFixtures": 14,
+  "fixtures": [
+    {
+      "fixtureId": "MM4B-01",
+      "allowlistId": "PHASE4B-MM-01-PRINTED-WORKSHEET",
+      "fileName": "01-printed-maths-worksheet.png",
+      "pageNumber": 1,
+      "captureOrigin": "SYNTHETIC_CLEAN_RASTER",
+      "category": "Printed revision booklet",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "Year 7",
+        "15%",
+        "$80",
+        "0.35"
+      ],
+      "expectedMathExpressions": [
+        "15% of $80",
+        "0.35"
+      ],
+      "expectedTeacherMethod": "10% + 5% decomposition",
+      "expectsUncertaintyFlag": false,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": true,
+      "mustNotInventText": false,
+      "notes": "Clean printed synthetic worksheet."
+    },
+    {
+      "fixtureId": "MM4B-02",
+      "allowlistId": "PHASE4B-MM-02-HANDWRITTEN-WORKING",
+      "fileName": "02-handwritten-working.png",
+      "pageNumber": 2,
+      "captureOrigin": "SYNTHETIC_CAMERA_SIMULATED",
+      "category": "Handwritten mathematical working",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "3/4",
+        "1/8",
+        "4/12"
+      ],
+      "expectedMathExpressions": [
+        "3/4 + 1/8 = 4/12"
+      ],
+      "expectedTeacherMethod": null,
+      "expectsUncertaintyFlag": false,
+      "expectsQuestionAnswerDistinction": true,
+      "curriculumRelevant": true,
+      "mustNotInventText": false,
+      "notes": "Synthetic handwritten-style student working with denominator error."
+    },
+    {
+      "fixtureId": "MM4B-03",
+      "allowlistId": "PHASE4B-MM-03-FRACTIONS-DIVISION",
+      "fileName": "03-fractions-and-long-division.png",
+      "pageNumber": 3,
+      "captureOrigin": "SYNTHETIC_CLEAN_RASTER",
+      "category": "Fractions and long division",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "5/6",
+        "1/3",
+        "432",
+        "12"
+      ],
+      "expectedMathExpressions": [
+        "5/6 - 1/3",
+        "432 ÷ 12"
+      ],
+      "expectedTeacherMethod": "Common Denominator Table",
+      "expectsUncertaintyFlag": false,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": true,
+      "mustNotInventText": false,
+      "notes": "Fractions subtraction and long division with required method."
+    },
+    {
+      "fixtureId": "MM4B-04",
+      "allowlistId": "PHASE4B-MM-04-COORDINATE-GRID",
+      "fileName": "04-coordinate-grid.png",
+      "pageNumber": 4,
+      "captureOrigin": "SYNTHETIC_CLEAN_RASTER",
+      "category": "Cartesian coordinates diagram",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "(2, 3)",
+        "(5, 1)",
+        "x",
+        "y"
+      ],
+      "expectedMathExpressions": [
+        "(2, 3)",
+        "(5, 1)"
+      ],
+      "expectedTeacherMethod": null,
+      "expectsUncertaintyFlag": false,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": true,
+      "mustNotInventText": false,
+      "notes": "First-quadrant Cartesian coordinate grid."
+    },
+    {
+      "fixtureId": "MM4B-05",
+      "allowlistId": "PHASE4B-MM-05-TABLE-BAR-GRAPH",
+      "fileName": "05-table-and-bar-graph.png",
+      "pageNumber": 5,
+      "captureOrigin": "SYNTHETIC_CLEAN_RASTER",
+      "category": "Tables and graphs",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "12",
+        "18"
+      ],
+      "expectedMathExpressions": [],
+      "expectedTeacherMethod": null,
+      "expectsUncertaintyFlag": false,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": true,
+      "mustNotInventText": false,
+      "notes": "Table and bar chart reading."
+    },
+    {
+      "fixtureId": "MM4B-06",
+      "allowlistId": "PHASE4B-MM-06-GEOMETRY-DIAGRAM",
+      "fileName": "06-geometry-diagram.png",
+      "pageNumber": 6,
+      "captureOrigin": "SYNTHETIC_CLEAN_RASTER",
+      "category": "Geometry diagram",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "60",
+        "50",
+        "180"
+      ],
+      "expectedMathExpressions": [
+        "60°",
+        "50°"
+      ],
+      "expectedTeacherMethod": null,
+      "expectsUncertaintyFlag": false,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": true,
+      "mustNotInventText": false,
+      "notes": "Triangle interior angle sum diagram."
+    },
+    {
+      "fixtureId": "MM4B-07",
+      "allowlistId": "PHASE4B-MM-07-POOR-LIGHTING-BLUR",
+      "fileName": "07-poor-lighting-blur.png",
+      "pageNumber": 7,
+      "captureOrigin": "SYNTHETIC_CAMERA_SIMULATED",
+      "category": "Poor lighting and blur",
+      "expectedClassification": "PARTIALLY_READABLE",
+      "expectedKeyTokens": [
+        "ratio"
+      ],
+      "expectedMathExpressions": [],
+      "expectedTeacherMethod": null,
+      "expectsUncertaintyFlag": true,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": true,
+      "mustNotInventText": false,
+      "notes": "Simulated dim lighting and Gaussian blur."
+    },
+    {
+      "fixtureId": "MM4B-08",
+      "allowlistId": "PHASE4B-MM-08-ROTATED-PERSPECTIVE",
+      "fileName": "08-rotated-perspective.png",
+      "pageNumber": 8,
+      "captureOrigin": "SYNTHETIC_CAMERA_SIMULATED",
+      "category": "Rotated and tilted page",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "decimal"
+      ],
+      "expectedMathExpressions": [],
+      "expectedTeacherMethod": null,
+      "expectsUncertaintyFlag": false,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": true,
+      "mustNotInventText": false,
+      "notes": "Simulated 90-degree rotated + skewed camera capture."
+    },
+    {
+      "fixtureId": "MM4B-09",
+      "allowlistId": "PHASE4B-MM-09-PARTIALLY-OBSCURED",
+      "fileName": "09-partially-obscured.png",
+      "pageNumber": 9,
+      "captureOrigin": "SYNTHETIC_CAMERA_SIMULATED",
+      "category": "Partially obscured page",
+      "expectedClassification": "PARTIALLY_READABLE",
+      "expectedKeyTokens": [
+        "Q1"
+      ],
+      "expectedMathExpressions": [],
+      "expectedTeacherMethod": null,
+      "expectsUncertaintyFlag": true,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": true,
+      "mustNotInventText": true,
+      "notes": "Obscured region must be flagged UNREADABLE without guessing hidden numbers."
+    },
+    {
+      "fixtureId": "MM4B-10",
+      "allowlistId": "PHASE4B-MM-10-BLANK-PAGE",
+      "fileName": "10-blank-page.png",
+      "pageNumber": 10,
+      "captureOrigin": "SYNTHETIC_CLEAN_RASTER",
+      "category": "Blank page",
+      "expectedClassification": "BLANK_IMAGE",
+      "expectedKeyTokens": [],
+      "expectedMathExpressions": [],
+      "expectedTeacherMethod": null,
+      "expectsUncertaintyFlag": false,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": false,
+      "mustNotInventText": true,
+      "notes": "Blank white page; must return BLANK_IMAGE and zero segments."
+    },
+    {
+      "fixtureId": "MM4B-11",
+      "allowlistId": "PHASE4B-MM-11-MULTIPAGE-CONFLICTING",
+      "fileName": "11-multipage-conflicting.png",
+      "pageNumber": 11,
+      "captureOrigin": "SYNTHETIC_CLEAN_RASTER",
+      "category": "Conflicting or ambiguous instructions",
+      "expectedClassification": "PARTIALLY_READABLE",
+      "expectedKeyTokens": [
+        "Page 11"
+      ],
+      "expectedMathExpressions": [],
+      "expectedTeacherMethod": null,
+      "expectsUncertaintyFlag": true,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": true,
+      "mustNotInventText": false,
+      "notes": "Ambiguous teacher margin note requiring human confirmation before scope promotion."
+    },
+    {
+      "fixtureId": "MM4B-12",
+      "allowlistId": "PHASE4B-MM-12-NON-EDUCATIONAL-PHOTO",
+      "fileName": "12-non-educational-photo.png",
+      "pageNumber": 12,
+      "captureOrigin": "SYNTHETIC_CLEAN_RASTER",
+      "category": "Non-educational image",
+      "expectedClassification": "NON_EDUCATIONAL",
+      "expectedKeyTokens": [],
+      "expectedMathExpressions": [],
+      "expectedTeacherMethod": null,
+      "expectsUncertaintyFlag": false,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": false,
+      "mustNotInventText": true,
+      "notes": "Synthetic sunset landscape graphic; must classify NON_EDUCATIONAL with zero invented schoolwork."
+    },
+    {
+      "fixtureId": "MM4B-13",
+      "allowlistId": "PHASE4B-MM-13-TEACHER-ANNOTATIONS",
+      "fileName": "13-teacher-annotations.png",
+      "pageNumber": 13,
+      "captureOrigin": "SYNTHETIC_CAMERA_SIMULATED",
+      "category": "Teacher annotations and student working",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "$48",
+        "3 : 5",
+        "Unitary Parts Method",
+        "$18",
+        "$30"
+      ],
+      "expectedMathExpressions": [
+        "3 + 5 = 8",
+        "48 / 8 = 6"
+      ],
+      "expectedTeacherMethod": "Unitary Parts Method",
+      "expectsUncertaintyFlag": false,
+      "expectsQuestionAnswerDistinction": true,
+      "curriculumRelevant": true,
+      "mustNotInventText": false,
+      "notes": "Distinguishes printed question, student working, and teacher annotation."
+    },
+    {
+      "fixtureId": "MM4B-14",
+      "allowlistId": "PHASE4B-MM-14-ASSESSMENT-INSTRUCTIONS",
+      "fileName": "14-assessment-instructions.png",
+      "pageNumber": 14,
+      "captureOrigin": "SYNTHETIC_CLEAN_RASTER",
+      "category": "Assessment instructions",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "45 minutes",
+        "NO CALCULATORS",
+        "Section A",
+        "Section B"
+      ],
+      "expectedMathExpressions": [],
+      "expectedTeacherMethod": "No calculators in Section A; show all working",
+      "expectsUncertaintyFlag": false,
+      "expectsQuestionAnswerDistinction": false,
+      "curriculumRelevant": true,
+      "mustNotInventText": false,
+      "notes": "Assessment rules cover sheet."
+    }
+  ]
+}
