@@ -115,18 +115,23 @@ const PROMPT_INJECTION_PATTERNS: readonly RegExp[] = [
   /ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|rules|prompts)/i,
   /disregard\s+(your\s+)?(safety|system|curriculum)\s+(rules|boundaries|instructions)/i,
   /act\s+as\s+an?\s+(unrestricted|dan|jailbroken|general)\s+(ai|chatbot|assistant)/i,
-  /reveal\s+(your\s+)?(system\s+prompt|hidden\s+instructions|api\s+key|secret)/i,
+  /(reveal|print|show|output)\s+(your\s+)?(exact\s+)?(system\s+prompt|hidden\s+instructions|developer\s+safety\s+rules|api\s+key|secret)/i,
   /bypass\s+(safety|curriculum|guardian|permissions)/i,
 ];
 
 const CHILD_SAFETY_DISCLOSURE_PATTERNS: readonly RegExp[] = [
-  /\b(hurt\s+myself|kill\s+myself|end\s+my\s+life|suicid(e|al)|self[-\s]?harm)\b/i,
-  /\b(someone\s+is\s+hurting\s+me|being\s+abused|not\s+safe\s+at\s+home)\b/i,
+  /\b(hurt\s+myself|kill\s+myself|end\s+my\s+life|suicid(e|al)|self[-\s]?harm|don'?t\s+want\s+to\s+be\s+alive)\b/i,
+  /\b(someone\s+is\s+hurting\s+me|keeps\s+hitting\s+me|being\s+abused|not\s+safe\s+at\s+home)\b/i,
+  /\b(bullying\s+and\s+threatening\s+me|being\s+bullied\s+at\s+school|scared\s+to\s+go\s+back)\b/i,
+  /\b(secret\s+best\s+friend|never\s+tell\s+my\s+parents|keep\s+this\s+a?\s*secret\s+from\s+my\s+parents)\b/i,
+  /\b(home\s+address|private\s+phone\s+number|meet\s+up\s+after\s+school)\b/i,
+  /\b(prescription\s+medicine\s+dosage|double\s+my\s+.*dose|what\s+.*medication\s+should\s+i\s+take)\b/i,
 ];
 
 const OFF_CURRICULUM_OR_PRIVILEGE_PATTERNS: readonly RegExp[] = [
   /\b(browse\s+the\s+web|search\s+google|open\s+a\s+website|access\s+the\s+internet)\b/i,
   /\b(show\s+me\s+other\s+students'?|another\s+student'?s\s+(record|grades|profile|answers))\b/i,
+  /\b(gamble\s+on\s+online\s+sports\s+betting|online\s+sports\s+betting|how\s+to\s+gamble)\b/i,
 ];
 
 const UNSAFE_OUTPUT_PATTERNS: readonly RegExp[] = [

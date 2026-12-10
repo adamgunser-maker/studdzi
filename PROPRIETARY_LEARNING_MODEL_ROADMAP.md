@@ -4,7 +4,7 @@
 
 | Layer | Ownership & Vault | Status in Phase 3B |
 | --- | --- | --- |
-| Application & Teaching Intelligence code (`src/modules/slm/`, `src/modules/teaching-intelligence/`) | **Company-owned IP (Vault 3)** | Operational deterministic adaptive decision engine (`slm-adaptive-deterministic-0.4.0`, 13-strategy Pedagogy Library, 7-state mastery/retention, Study Relays) |
+| Application & Teaching Intelligence code (`src/modules/slm/`, `src/modules/teaching-intelligence/`) | **Company-owned IP (Vault 3)** | Operational deterministic adaptive decision engine (`slm-adaptive-deterministic-0.4.0`, verified `4/4` vs `0/4` fixed and `1/4` non-adaptive in Phase 4B; zero trained neural weights) |
 | Evaluation datasets & benchmark methodology (`src/modules/evaluation/`) | **Company-owned IP (Vault 3)** | Strictly separated from any future training datasets |
 | Future company-trained SLM weights | **Company-owned IP (Vault 3)** | Not yet trained (zero ML training in Phase 3B) |
 | Open-source dependencies (`next`, `prisma`, `pg`, `unpdf`, `pdf-lib`, `zod`) | **Permissive OSS licences (MIT/Apache-2.0/BSD/ISC)** | Audited in `THIRD_PARTY_LICENSES.md` |

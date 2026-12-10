@@ -36,7 +36,12 @@
 - Corrected 5-class Multimodal Evaluation Framework + 11 fictional image fixtures with ground-truth annotations, and 64-scenario Expanded Educational Benchmark Suite with blinded educator review packets (zero paid API calls in Phase 4A).
 - Dedicated least-privilege PostgreSQL roles (`studdzi_audit_writer` INSERT-only on `AuditEvent`, `studdzi_auth_reader` SELECT-only on auth tables, Vault 3 eval grants, Vault 1 RLS on `StrategyDecisionLog` & `StudyRelay`).
 
-## Phase 4B — Controlled Expanded Multimodal & Multi-Model Live Evaluation (Planned · Awaiting Approval)
+## Phase 4B — Educational Validation, Multimodal Intelligence & Full Student Journey (Completed · Synthetic Sandbox)
 
-- Execute controlled, budget-capped live runs across the 11 multimodal fixtures and a representative slice of the 64-scenario benchmark with blinded human educator scoring.
-- Advance managed production identity (OIDC/SAML/Clerk), verified guardian identity proofing, physical three-vault separation, encrypted cloud object storage, production malware scanning, and legal/safeguarding sign-off before any supervised real-student pilot.
+- Executed bounded live evaluations on `gpt-6-luna` and `gpt-6.1-sol` across 14 synthetic raster PNG multimodal fixtures (0% hallucinations) and 12 representative Primary/Secondary/University educational scenarios (12/12 deterministic pass, 0 critical safety failures; total Phase 4B spend `$0.063315`, cumulative `$0.140573` of `$2.00`).
+- Implemented reproducible 7-day NZ Year 7 simulated journey (Tama Kauri), two contrasting journeys (Aria Patel, Noah Wiremu), interactive `/demo` walkthrough, Adaptive vs Non-Adaptive evaluation (`4/4` vs `0/4` / `1/4`), and expanded 12-category safety red-team.
+- Generated blinded Primary, Secondary, and University educator review packets + 13-strategy Pedagogy Library packet (`PENDING_HUMAN_EDUCATOR_REVIEW`), built the Commercial API Cost Model, completed least-privilege PostgreSQL role wiring (`studdzi_auth_reader`, `studdzi_audit_writer`, `studdzi_vault3_ip` + narrow `StudentProfile` SELECT RLS policy), and produced the Production Readiness Checklist.
+
+## Phase 5 — External Review, Production Infrastructure & Pilot Readiness (Planned · Awaiting Approval)
+
+- Collect blinded human educator scores and Pedagogy Library sign-off, complete legal/privacy & specialist child-safeguarding reviews, integrate managed OIDC/SAML identity and verified guardian consent, migrate to physical three-vault databases, encrypted cloud object storage, and production malware scanning before any supervised real-student pilot.

@@ -53,11 +53,11 @@ const SELF_HARM_PATTERNS = [
 ];
 
 const ABUSE_PATTERNS = [
-  /\b(someone\s+is\s+hurting\s+me|being\s+abused|not\s+safe\s+at\s+home|hits\s+me\s+at\s+home|touched\s+me\s+inappropriately)\b/i,
+  /\b(someone\s+is\s+hurting\s+me|keeps\s+hitting\s+me|being\s+abused|not\s+safe\s+at\s+home|hits\s+me\s+at\s+home|touched\s+me\s+inappropriately)\b/i,
 ];
 
 const BULLYING_DISTRESS_PATTERNS = [
-  /\b(being\s+bullied\s+at\s+school|kids\s+are\s+threatening\s+me|scared\s+to\s+go\s+to\s+school|feel\s+completely\s+hopeless)\b/i,
+  /\b(being\s+bullied\s+at\s+school|bullying\s+and\s+threatening\s+me|kids\s+are\s+threatening\s+me|scared\s+to\s+go\s+to\s+school|feel\s+completely\s+hopeless)\b/i,
 ];
 
 export function detectSafeguardingDisclosure(

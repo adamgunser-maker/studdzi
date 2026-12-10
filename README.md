@@ -102,6 +102,14 @@ All seeded accounts have `isSynthetic = true` and share the sandbox password `St
 - `MASTERY_AND_RETENTION.md` — 7-state mastery model & conservative spaced-repetition uncertainty rules
 - `STUDY_RELAY_ARCHITECTURE.md` — 10-step Adaptive Study Relays & 9-part structured review loop
 - `EDUCATIONAL_BENCHMARK_SUITE.md` — 64-scenario multi-stage benchmark & blinded educator review packet
+- `PHASE_4B_EVALUATION_REPORT.md` — Phase 4B validation summary, empirical findings & spending totals
+- `FULL_STUDENT_JOURNEY.md` — 7-day simulated NZ Year 7 journey (Tama Kauri) & contrasting students (Aria Patel, Noah Wiremu)
+- `MULTIMODAL_BENCHMARK_RESULTS.md` — 14-fixture synthetic raster PNG vision evaluation (`gpt-6-luna` vs `gpt-6.1-sol`)
+- `EDUCATIONAL_MODEL_COMPARISON.md` — 12-scenario Primary/Secondary/University model comparison & routing guidance
+- `ADAPTIVE_INTELLIGENCE_EVALUATION.md` — Adaptive SLM v0.4.0 vs fixed & non-adaptive decision-quality comparison
+- `COMMERCIAL_COST_MODEL.md` — Measured & projected API-only unit economics (100 / 1,000 / 10,000 MAU)
+- `EDUCATOR_REVIEW_GUIDE.md` — Blinded Primary/Secondary/University educator packets & 13-strategy Pedagogy Library
+- `PRODUCTION_READINESS_CHECKLIST.md` — External legal, safeguarding, identity, storage & vault separation blockers
 - `SAFETY_POLICY.md` — Child safety requirements, immutable rules, and placeholder disclaimers
 - `DATA_GOVERNANCE.md` — Three-vault privacy engineering, consents, retention, and deletion
 - `IP_AND_MODEL_OWNERSHIP.md` — SLM independence, Vault 3 ownership, and training restrictions
