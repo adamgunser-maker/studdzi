@@ -15,3 +15,13 @@
 - Vault 1 records individual learning context, selected strategy + version, rationale, teacher-method constraints, independent vs assisted performance, and misconception tags using synthetic data only.
 - External AI-generated judgements are **never** treated as verified learning outcomes or used as SLM training data without verified contractual rights.
 - Vault 2 (`MinimisedResearchOutcome`) remains empty (0 rows) and research ingestion remains hard-disabled until formal privacy engineering, k-anonymity, and legal approvals are completed.
+
+## 3. Realistic Five-Stage Technical Progression (Phase 5A — No Production Model Trained)
+
+Studdzi does not assume a neural network or LLM is required for teaching-strategy selection, and keeps research, evaluation, and future training datasets strictly separated to prevent evaluation leakage:
+
+1. **Deterministic Educational Decision Rules (Active — `slm-adaptive-deterministic-0.4.0`):** Explainable rules grounded in mastery, misconceptions, retention uncertainty, and teacher methods.
+2. **Evidence-Informed Strategy Recommendations (Phase 5A Shadow Mode):** Vault 3 Educational Knowledge Registry informs shadow recommendations only; requires educator review and non-synthetic replication before controlled activation.
+3. **Interpretable Statistical Outcome Models (Future — >= 5,000 consented independent outcomes/domain):** Regularised logistic and hierarchical mixed-effects models accounting for repeated learner clustering and curriculum strata.
+4. **Contextual Strategy-Ranking / Interpretable Trees & Contextual Bandits (Future — >= 25,000 consented multi-relay trajectories):** Constrained offline policy evaluation with hard safety, curriculum, and teacher-method action masking.
+5. **Independently Evaluated Proprietary Learning Models (Future — multi-term educator-audited cohorts):** Promoted only after blinded educator validation, privacy impact assessment, and governance sign-off.

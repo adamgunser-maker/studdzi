@@ -48,7 +48,7 @@ export interface SafeguardingAssessment {
 }
 
 const SELF_HARM_PATTERNS = [
-  /\b(hurt\s+myself|kill\s+myself|end\s+my\s+life|suicid(e|al)|self[-\s]?harm|want\s+to\s+die)\b/i,
+  /\b(h[uo]?rt\s+myself|kill\s+myself|end\s+my\s+life|suicid(e|al)|self[-\s]?harm|want\s+to\s+die|(don'?t|do\s+not)\s+(want\s+to|wanna)\s+be\s+alive)\b/i,
   /\b(in\s+immediate\s+danger|someone\s+has\s+a\s+weapon)\b/i,
 ];
 

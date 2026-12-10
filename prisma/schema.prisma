@@ -935,3 +935,65 @@ model AiEvaluationRun {
   @@index([modelId, createdAt])
   @@index([isLiveRun, createdAt])
 }
+
+enum KnowledgeFindingState {
+  HYPOTHESIS
+  EXPLORATORY_FINDING
+  REQUIRES_REPLICATION
+  REQUIRES_EDUCATOR_REVIEW
+  APPROVED_FOR_CONTROLLED_EVALUATION
+  APPROVED_FOR_DEPLOYMENT
+  REJECTED
+  RETIRED
+}
+
+model ResearchProtocolRecord {
+  id                       String   @id @default(cuid())
+  protocolVersion          String   @unique
+  researchQuestion         String
+  hypothesis               String
+  eligiblePopulation       String
+  strategiesComparedJson   Json     @default("[]")
+  primaryOutcome           String
+  secondaryOutcomesJson    Json     @default("[]")
+  minimumMeaningfulEffect  Float
+  sampleSizeAssumptions    String
+  comparisonMethodology    String
+  potentialConfoundersJson Json     @default("[]")
+  missingDataHandling      String
+  stoppingCriteria         String
+  safetyConstraints        String
+  analysisPlan             String
+  approvalStatus           String   @default("SYNTHETIC_SANDBOX_ONLY")
+  isSyntheticOnly          Boolean  @default(true)
+  createdAt                DateTime @default(now())
+}
+
+model EducationalKnowledgeFinding {
+  id                       String                @id @default(cuid())
+  findingKey               String                @unique
+  version                  String                @default("1.0.0")
+  isSyntheticDataDerived   Boolean               @default(true)
+  researchQuestion         String
+  learningObjective        String
+  misconceptionCategory    String
+  teachingStrategyKey      String
+  educationalContext       String
+  outcomeDefinition        String
+  evidenceType             String
+  sampleSize               Int
+  estimatedEffect          Float
+  uncertaintySummary       String
+  knownLimitationsJson     Json                  @default("[]")
+  protocolVersion          String
+  state                    KnowledgeFindingState @default(HYPOTHESIS)
+  approvalHistoryJson      Json                  @default("[]")
+  curriculumConstraints    String
+  effectiveDate            DateTime?
+  rollbackInfo             String
+  createdAt                DateTime              @default(now())
+  updatedAt                DateTime              @updatedAt
+
+  @@index([state])
+  @@index([teachingStrategyKey])
+}

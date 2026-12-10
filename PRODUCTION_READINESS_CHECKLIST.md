@@ -16,3 +16,5 @@
 | Independent child-safeguarding review & escalation protocol | **Deterministic + moderation prototype only** | Specialist child-safeguarding advisor |
 | Security incident response runbook & breach notification | **Drafting required** | Security & legal counsel |
 | Independent educator approval of Pedagogy Library & rubrics | **Packets staged (`PENDING_HUMAN_EDUCATOR_REVIEW`)** | Qualified Primary/Secondary/University educators |
+| Formal Privacy Impact Assessment & Differential Privacy for Vault 2 research | **Synthetic sandbox only (Production Vault 2 hard-disabled)** | Independent privacy engineer + legal counsel |
+| Ethics & educator review board for real-student educational research protocols | **Not established** (`SYNTHETIC_SANDBOX_ONLY`) | Independent ethics & education review board |

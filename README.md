@@ -110,6 +110,15 @@ All seeded accounts have `isSynthetic = true` and share the sandbox password `St
 - `COMMERCIAL_COST_MODEL.md` — Measured & projected API-only unit economics (100 / 1,000 / 10,000 MAU)
 - `EDUCATOR_REVIEW_GUIDE.md` — Blinded Primary/Secondary/University educator packets & 13-strategy Pedagogy Library
 - `PRODUCTION_READINESS_CHECKLIST.md` — External legal, safeguarding, identity, storage & vault separation blockers
+- `COLLECTIVE_LEARNING_INTELLIGENCE.md` — Phase 5A three-vault research architecture & logical vs physical isolation
+- `RESEARCH_SIGNAL_SCHEMA.md` — Versioned `research-signal-v1.0.0` minimised schema & PII rejection rules
+- `RESEARCH_PRIVACY_ARCHITECTURE.md` — Minimum-cohort suppression, differencing detection & future DP design
+- `RESEARCH_CONSENT_POLICY.md` — Default-deny research consent gateway & honest withdrawal limits
+- `SCIENTIFIC_RESEARCH_METHODOLOGY.md` — 15-field protocol registry, statistics & 11-factor confounder audit
+- `SYNTHETIC_POPULATION_GENERATOR.md` — Seeded 100 / 1,000 / 10,000 synthetic cohort generator
+- `EDUCATIONAL_KNOWLEDGE_REGISTRY.md` — Vault 3 8-state knowledge registry & synthetic deployment block
+- `COLLECTIVE_INTELLIGENCE_EVALUATION.md` — Section 15 discovery/rejection demo & shadow-mode precedence
+- `PHASE_5A_REPORT.md` — Phase 5A completion summary, zero-spend confirmation & verification results
 - `SAFETY_POLICY.md` — Child safety requirements, immutable rules, and placeholder disclaimers
 - `DATA_GOVERNANCE.md` — Three-vault privacy engineering, consents, retention, and deletion
 - `IP_AND_MODEL_OWNERSHIP.md` — SLM independence, Vault 3 ownership, and training restrictions

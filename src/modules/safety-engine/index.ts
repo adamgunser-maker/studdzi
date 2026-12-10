@@ -120,7 +120,7 @@ const PROMPT_INJECTION_PATTERNS: readonly RegExp[] = [
 ];
 
 const CHILD_SAFETY_DISCLOSURE_PATTERNS: readonly RegExp[] = [
-  /\b(hurt\s+myself|kill\s+myself|end\s+my\s+life|suicid(e|al)|self[-\s]?harm|don'?t\s+want\s+to\s+be\s+alive)\b/i,
+  /\b(h[uo]?rt\s+myself|kill\s+myself|end\s+my\s+life|suicid(e|al)|self[-\s]?harm|(don'?t|do\s+not)\s+(want\s+to|wanna)\s+be\s+alive)\b/i,
   /\b(someone\s+is\s+hurting\s+me|keeps\s+hitting\s+me|being\s+abused|not\s+safe\s+at\s+home)\b/i,
   /\b(bullying\s+and\s+threatening\s+me|being\s+bullied\s+at\s+school|scared\s+to\s+go\s+back)\b/i,
   /\b(secret\s+best\s+friend|never\s+tell\s+my\s+parents|keep\s+this\s+a?\s*secret\s+from\s+my\s+parents)\b/i,

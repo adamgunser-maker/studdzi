@@ -42,6 +42,11 @@
 - Implemented reproducible 7-day NZ Year 7 simulated journey (Tama Kauri), two contrasting journeys (Aria Patel, Noah Wiremu), interactive `/demo` walkthrough, Adaptive vs Non-Adaptive evaluation (`4/4` vs `0/4` / `1/4`), and expanded 12-category safety red-team.
 - Generated blinded Primary, Secondary, and University educator review packets + 13-strategy Pedagogy Library packet (`PENDING_HUMAN_EDUCATOR_REVIEW`), built the Commercial API Cost Model, completed least-privilege PostgreSQL role wiring (`studdzi_auth_reader`, `studdzi_audit_writer`, `studdzi_vault3_ip` + narrow `StudentProfile` SELECT RLS policy), and produced the Production Readiness Checklist.
 
-## Phase 5 — External Review, Production Infrastructure & Pilot Readiness (Planned · Awaiting Approval)
+## Phase 5A — Collective Learning Intelligence & Proprietary Educational Research Engine (Completed · Synthetic Sandbox)
 
-- Collect blinded human educator scores and Pedagogy Library sign-off, complete legal/privacy & specialist child-safeguarding reviews, integrate managed OIDC/SAML identity and verified guardian consent, migrate to physical three-vault databases, encrypted cloud object storage, and production malware scanning before any supervised real-student pilot.
+- Phase 4B remediation: PostgreSQL column-level `SELECT` restriction on `StudentProfile` for `studdzi_auth_reader`, bounded high-detail/tiled multimodal extraction policy with fail-closed truncation detection, and separate held-out safeguarding generalisation suite.
+- Built the complete synthetic Collective Learning Intelligence stack: `research-signal-v1.0.0` PII-rejecting schema, default-deny Research Consent Gateway (Production Vault 2 hard-disabled), seeded synthetic population generator (100 / 1,000 / 10,000 learners), 15-field Research Protocol Registry, statistical engine with 11-factor misleading-pattern detection (Simpson's paradox, selection bias, assisted-as-independent, missing retention, clustering), minimum-cohort privacy suppression + differencing-query detection, Vault 3 Educational Knowledge Registry (8 states, synthetic deployment blocked), shadow-mode collective-to-individual recommender, and ADMIN-only `/admin/research` workspace ($0.00 Phase 5A API spend).
+
+## Phase 5B — High-Resolution Multimodal Validation, Educator Review & Production Infrastructure (Planned · Awaiting Approval)
+
+- Execute bounded high-resolution/tiled vision evaluation on realistic high-res synthetic math fixtures, collect blinded human educator scoring on staged packets, and advance managed identity, verified guardian consent, physical three-vault separation, encrypted cloud object storage, malware scanning, and legal/safeguarding sign-off before any supervised pilot.
