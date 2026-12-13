@@ -1,0 +1,44 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "dImUnup-eXHTrOnC-ohio"
+uri = "file://screenshots/phase6b-home-desktop.jpg"
+type = "image"
+title = "Studdzi Phase 6B — Desktop Preview (1280×800)"
+description = "Full-page desktop preview of the provisional Intelligent Playfulness brand identity, equal Maths & English flagship blocks, and Three-Vault trust strip."
+logical_id = "c9298640-be06-4778-9c3d-cd5e092c946c"
+content_hash = "sha256:5ce47006824410a8096501ddc6aa144db92c6ab5ce0cb904c93155c7db8ac05c"
+size = 246873
+mtime_ms = 1797204281730
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/c9298640-be06-4778-9c3d-cd5e092c946c/42616a27-764c-4403-9d04-e16fe3b55ce0"
+storage_version_token = "1797204819962610"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "ZAFHqAswy7fN9n60xfHKc"
+uri = "file://screenshots/phase6b-home-tablet.jpg"
+type = "image"
+title = "Studdzi Phase 6B — Tablet Preview (834×1112)"
+description = "Tablet viewport preview verifying responsive editorial typography, touch controls, and zero horizontal overflow."
+logical_id = "a66cd7e3-ab3c-4353-9b2c-46b5eea332bb"
+content_hash = "sha256:19ee1b510dce2c9dcb6ca60da4eda13abac50c56fd2fcb35161eb905fbe6d7b4"
+size = 88612
+mtime_ms = 1797204283570
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/a66cd7e3-ab3c-4353-9b2c-46b5eea332bb/d95d216b-3d2e-4cae-8781-7842c5e081a0"
+storage_version_token = "1797204820445178"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "OMx8qSRvEhnYsGltiCbKB"
+uri = "file://screenshots/phase6b-home-mobile.jpg"
+type = "image"
+title = "Studdzi Phase 6B — Mobile Preview (390×844)"
+description = "Mobile viewport preview verifying readable editorial scaling, accessible header drawer, and zero horizontal clipping."
+logical_id = "e1d76ef0-e56a-43c6-a933-dd0aafe17ee5"
+content_hash = "sha256:9f54197bbcf621e56b1bca6f59b3778abefa93ca8e85d5809014b0f9f583c48c"
+size = 52575
+mtime_ms = 1797204285350
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/e1d76ef0-e56a-43c6-a933-dd0aafe17ee5/e2149a96-283b-4a8f-a0ec-fac2f78fd9eb"
+storage_version_token = "1797204820934850"
+content_type = "image/jpeg"
