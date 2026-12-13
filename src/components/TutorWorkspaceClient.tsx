@@ -199,9 +199,9 @@ export function TutorWorkspaceClient({
               ? "Guided Study Session · 15 min suggested"
               : `${educationalStage} Study Workspace · Synthetic Mock Tutor`}
           </p>
-          <h1 className="mt-1 font-serif text-3xl text-stone-900">
+          <h2 className="mt-1 font-serif text-3xl text-stone-900">
             {isPrimary ? `Ready to practise, ${studentName}?` : "Guided Study Session"}
-          </h1>
+          </h2>
           <p className="mt-1 text-sm text-stone-600">
             {isPrimary
               ? "One question at a time. Ask for a hint or stop whenever you want."
