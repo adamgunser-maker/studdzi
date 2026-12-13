@@ -1,21 +1,10 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  CalendarCheck,
-  FileUp,
-  Mic,
-  MessageSquareText,
-  Play,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, FileUp, MessageSquareText, Mic } from "lucide-react";
 import { resolveActiveStudentContext } from "@/lib/ui/active-context";
 import { getStudentDashboardData } from "@/modules/student-intelligence";
 import { getLongitudinalStudentProfile } from "@/modules/student-intelligence/longitudinal-profile";
 import { AppShell, UnauthenticatedGate } from "@/components/AppShell";
-import {
-  ConceptualStillLife,
-  TutorIdentityVisual,
-} from "@/components/brand/ConceptualArtworks";
+import { FounderPhotoSlot } from "@/components/brand/FounderPhotoSlot";
 
 export default async function DashboardPage() {
   const { session, studentProfileId } = await resolveActiveStudentContext();
@@ -36,246 +25,210 @@ export default async function DashboardPage() {
   const firstName = profile.account.displayName.split(" ")[0];
   const nextObjective = longitudinal.recommendedNextObjective;
 
-  // Factual continuity line grounded strictly in approved Vault 1 evidence (never invented)
-  const continuityLine =
-    longitudinal.improvedObjectives.length > 0 && nextObjective
-      ? `You've shown independent progress on ${longitudinal.improvedObjectives.length} topic(s) so far. Ready to spend a little time on ${nextObjective.title} in ${nextObjective.subjectName} today?`
-      : nextObjective
-      ? `I've lined up a short, calm session on ${nextObjective.title} (${nextObjective.subjectName}) based on your classwork. Sound good?`
-      : "Pick Mathematics or English below, or upload a photo of today's class sheet to get started.";
+  // Evidence-driven personalised line in calm, plain human language (zero developer jargon)
+  const supportingCopy = nextObjective
+    ? `A little Maths. A little English. Today's suggestion: ${nextObjective.title}.`
+    : "A little Maths. A little English. A lot of figuring things out.";
+
+  const mathsSubject = profile.subjects.find((s) =>
+    s.name.toLowerCase().includes("math")
+  );
+  const englishSubject = profile.subjects.find((s) =>
+    s.name.toLowerCase().includes("english")
+  );
+
+  const mathsHeadline =
+    nextObjective && nextObjective.subjectName.toLowerCase().includes("math")
+      ? nextObjective.title
+      : "Making fractions click.";
+
+  const englishHeadline =
+    nextObjective && nextObjective.subjectName.toLowerCase().includes("english")
+      ? nextObjective.title
+      : "Between the lines.";
+
+  const independentCount = profile.masteryEstimates.filter(
+    (m) => m.masteryLevel >= 0.72
+  ).length;
+  const practisingCount = profile.masteryEstimates.filter(
+    (m) => m.masteryLevel < 0.72
+  ).length;
 
   return (
-    <AppShell session={session}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
-        {/* Editorial Greeting & Recognisable Tutor Presence */}
-        <section className="grid lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-8 border-2 border-[#171717] bg-[#FFFDF8] p-6 sm:p-8 flex flex-col justify-between gap-6">
-            <div className="space-y-3">
-              <p className="text-xs font-mono uppercase tracking-wider text-[#4A4A46]">
-                {profile.educationalStage} · {profile.curriculumFramework} ·{" "}
-                {profile.country}
-              </p>
-              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl text-[#171717] leading-[1.02]">
-                Welcome back, {firstName}
-              </h1>
-              <p className="text-base sm:text-lg text-[#171717]/85 leading-relaxed max-w-2xl">
-                &ldquo;{continuityLine}&rdquo;
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/study"
-                className="inline-flex items-center gap-2 px-5 py-3 border-2 border-[#171717] bg-[#FBE34D] text-[#171717] text-sm font-graphic font-bold hover:bg-[#079CF5] transition-colors min-h-[48px]"
-              >
-                <Mic className="w-4 h-4" />
-                Talk with Tutor (Simulated Voice)
-              </Link>
-              <Link
-                href="/study"
-                className="inline-flex items-center gap-2 px-5 py-3 border-2 border-[#171717] bg-[#171717] text-[#F5F1E8] text-sm font-graphic font-bold hover:bg-[#FF382C] transition-colors min-h-[48px]"
-              >
-                <MessageSquareText className="w-4 h-4" />
-                Type Instead
-              </Link>
-              <Link
-                href="/resources"
-                className="inline-flex items-center gap-2 px-5 py-3 border-2 border-[#171717] bg-[#FFFDF8] text-[#171717] text-sm font-graphic font-semibold hover:bg-[#F5F1E8] transition-colors min-h-[48px]"
-              >
-                <FileUp className="w-4 h-4" />
-                Upload Schoolwork
-              </Link>
-            </div>
+    <AppShell session={session} headerBg="#079CF5">
+      {/* 1. ELECTRIC BLUE PERSONALISED GREETING POSTER */}
+      <section className="w-full bg-[#079CF5] text-[#171717]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-8 pb-14 sm:pt-12 sm:pb-20 space-y-8">
+          <div className="space-y-4 max-w-4xl">
+            <h1 className="font-editorial text-[3.25rem] sm:text-[5rem] lg:text-[6.25rem] text-[#171717] leading-[0.94] tracking-[-0.025em]">
+              Hello, {firstName}.
+              <br />
+              <span className="italic">What&apos;s next?</span>
+            </h1>
+            <p className="text-lg sm:text-2xl text-[#171717]/90 leading-snug max-w-2xl">
+              {supportingCopy}
+            </p>
           </div>
 
-          <div className="lg:col-span-4 flex flex-col gap-4">
-            <TutorIdentityVisual
-              approach="evolving_visual_identity"
-              state="waiting"
-              subject="mathematics"
-              tutorName="Pip"
-            />
-            <div className="flex-1 border-2 border-[#171717] bg-[#C4D98B] p-5 flex flex-col justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-mono uppercase font-bold text-[#171717]">
-                  Today&apos;s Adaptive Plan
-                </p>
-                <h2 className="font-editorial text-2xl text-[#171717] mt-1">
-                  {nextObjective
-                    ? nextObjective.title
-                    : "Choose a Maths or English step"}
-                </h2>
-                <p className="text-xs text-[#171717]/85 mt-1 leading-relaxed">
-                  {nextObjective
-                    ? nextObjective.plainEnglishRecommendation
-                    : "Short, focused practice — stop or take a break whenever you like."}
-                </p>
-              </div>
+          {/* Prominent Voice Interaction + Clear Text Alternative + Schoolwork Upload */}
+          <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <Link
+              href="/study"
+              className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#171717] text-[#F5F1E8] text-sm sm:text-base font-graphic font-bold hover:opacity-85 transition-opacity min-h-[52px]"
+            >
+              <Mic className="w-4 h-4" />
+              Talk with your AI tutor
+            </Link>
+            <Link
+              href="/study"
+              className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#FFFDF8] text-[#171717] text-sm sm:text-base font-graphic font-bold hover:bg-[#FBE34D] transition-colors min-h-[52px]"
+            >
+              <MessageSquareText className="w-4 h-4" />
+              Type instead
+            </Link>
+            <Link
+              href="/resources"
+              className="inline-flex items-center gap-2 px-5 py-4 text-sm sm:text-base font-graphic font-semibold text-[#171717] underline underline-offset-8 decoration-2 hover:opacity-75 transition-opacity min-h-[52px]"
+            >
+              <FileUp className="w-4 h-4" />
+              Upload schoolwork
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. TWO LARGE ADJACENT SUBJECT SECTIONS (Lemon Yellow Maths | Bubblegum Pink English) */}
+      <section className="w-full grid lg:grid-cols-2">
+        {/* Mathematics — Lemon Yellow (#FBE34D) */}
+        <Link
+          href="/study?subject=mathematics"
+          className="group bg-[#FBE34D] text-[#171717] px-6 sm:px-10 lg:px-14 py-14 sm:py-16 flex flex-col justify-between gap-8 transition-opacity"
+        >
+          <div className="space-y-3">
+            <p className="text-xs font-graphic font-bold uppercase tracking-widest text-[#171717]/70">
+              Mathematics
+            </p>
+            <h2 className="font-graphic font-extrabold text-4xl sm:text-5xl lg:text-[3.5rem] leading-[0.96] tracking-[-0.035em]">
+              {mathsHeadline}
+            </h2>
+            <p className="text-base text-[#171717]/80 max-w-md">
+              {mathsSubject
+                ? `${mathsSubject.objectives.length} topics from your classwork ready to explore.`
+                : "Interactive fraction bars, number lines, division, and algebra."}
+            </p>
+          </div>
+
+          <FounderPhotoSlot
+            slotId="student-maths"
+            className="aspect-[16/10]"
+          />
+
+          <span className="inline-flex items-center gap-2 font-graphic font-bold text-sm sm:text-base group-hover:translate-x-1 transition-transform">
+            Open Maths
+            <ArrowRight className="w-4 h-4" />
+          </span>
+        </Link>
+
+        {/* English — Bubblegum Pink (#F5B9D3) */}
+        <Link
+          href="/study?subject=english"
+          className="group bg-[#F5B9D3] text-[#171717] px-6 sm:px-10 lg:px-14 py-14 sm:py-16 flex flex-col justify-between gap-8 transition-opacity"
+        >
+          <div className="space-y-3">
+            <p className="text-xs font-graphic font-bold uppercase tracking-widest text-[#171717]/70">
+              English
+            </p>
+            <h2 className="font-editorial text-5xl sm:text-6xl lg:text-[4rem] leading-[0.95] tracking-[-0.02em]">
+              {englishHeadline}
+            </h2>
+            <p className="text-base text-[#171717]/80 max-w-md">
+              {englishSubject
+                ? `${englishSubject.objectives.length} reading and writing topics ready to explore.`
+                : "Reading clues, strong paragraphs, and constructive feedback."}
+            </p>
+          </div>
+
+          <FounderPhotoSlot
+            slotId="student-english"
+            className="aspect-[16/10]"
+          />
+
+          <span className="inline-flex items-center gap-2 font-graphic font-bold text-sm sm:text-base group-hover:translate-x-1 transition-transform">
+            Open English
+            <ArrowRight className="w-4 h-4" />
+          </span>
+        </Link>
+      </section>
+
+      {/* 3. RESTRAINED INDIVIDUAL PROGRESS & UPCOMING ASSESSMENTS (Calm Neutral Surface) */}
+      <section className="w-full bg-[#F5F1E8] text-[#171717]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-16 grid md:grid-cols-12 gap-10">
+          <div className="md:col-span-6 space-y-4">
+            <h2 className="font-editorial text-3xl sm:text-4xl text-[#171717]">
+              How things are going
+            </h2>
+            <p className="text-sm sm:text-base text-[#4A4A46] leading-relaxed">
+              {independentCount > 0
+                ? `You've shown independent understanding on ${independentCount} topic${independentCount === 1 ? "" : "s"}, with ${practisingCount} more currently in practice.`
+                : "Short, calm sessions help ideas stick — take a break whenever you need one."}
+            </p>
+            <div className="flex flex-wrap gap-6 pt-1">
               <Link
-                href="/study"
-                className="inline-flex items-center justify-between px-4 py-2.5 border-2 border-[#171717] bg-[#FFFDF8] text-xs font-graphic font-bold hover:bg-[#171717] hover:text-[#F5F1E8] transition-colors"
+                href="/progress"
+                className="inline-flex items-center gap-1.5 text-sm font-graphic font-bold text-[#171717] underline underline-offset-4"
               >
-                <span className="inline-flex items-center gap-1.5">
-                  <Play className="w-3.5 h-3.5" />
-                  Resume or Start Short Relay
-                </span>
+                See full progress
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Equal Flagship Workspaces: Mathematics & English */}
-        <section className="grid md:grid-cols-2 gap-6">
-          <Link
-            href="/study?subject=mathematics"
-            className="group border-2 border-[#171717] bg-[#079CF5] text-[#171717] p-6 flex flex-col justify-between gap-4 hover:translate-y-[-2px] transition-transform"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="text-[11px] font-mono uppercase font-bold px-2 py-0.5 bg-[#171717] text-[#F5F1E8]">
-                  Mathematics Workspace
-                </span>
-                <h2 className="font-editorial text-3xl sm:text-4xl mt-2">
-                  Fractions, Division &amp; Algebra
-                </h2>
-                <p className="text-xs sm:text-sm mt-1">
-                  Interactive visual tools + working canvas following your
-                  teacher&apos;s exact method.
-                </p>
-              </div>
-              <ArrowRight className="w-6 h-6 shrink-0 group-hover:translate-x-1 transition-transform" />
-            </div>
-            <ConceptualStillLife
-              concept="fraction-citrus"
-              className="aspect-[16/9] w-full"
-              showPlaceholderBadge={false}
-            />
-          </Link>
-
-          <Link
-            href="/study?subject=english"
-            className="group border-2 border-[#171717] bg-[#FF382C] text-[#F5F1E8] p-6 flex flex-col justify-between gap-4 hover:translate-y-[-2px] transition-transform"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="text-[11px] font-mono uppercase font-bold px-2 py-0.5 bg-[#171717] text-[#F5F1E8]">
-                  English Workspace
-                </span>
-                <h2 className="font-editorial text-3xl sm:text-4xl mt-2">
-                  Reading Evidence &amp; Writing Studio
-                </h2>
-                <p className="text-xs sm:text-sm mt-1 text-[#F5F1E8]/95">
-                  Highlight text clues, draft paragraphs in your own words, and
-                  get constructive rubric feedback.
-                </p>
-              </div>
-              <ArrowRight className="w-6 h-6 shrink-0 group-hover:translate-x-1 transition-transform" />
-            </div>
-            <ConceptualStillLife
-              concept="folded-book"
-              className="aspect-[16/9] w-full"
-              showPlaceholderBadge={false}
-            />
-          </Link>
-        </section>
-
-        {/* Your Subjects + Upcoming Assessments + Clear Progress Summary */}
-        <section className="grid lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 border-2 border-[#171717] bg-[#FFFDF8] p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#DDD6C7] pb-3">
-              <h2 className="font-editorial text-2xl text-[#171717]">
-                Your Enrolled Subjects
-              </h2>
               <Link
                 href="/subjects"
-                className="text-xs font-graphic font-bold underline"
+                className="inline-flex items-center gap-1.5 text-sm font-graphic font-semibold text-[#4A4A46] hover:text-[#171717]"
               >
-                All subjects
+                All subjects ({profile.subjects.length})
               </Link>
             </div>
-            <div className="divide-y divide-[#DDD6C7]">
-              {profile.subjects.map((subject) => (
-                <Link
-                  key={subject.id}
-                  href={`/subjects/${subject.id}`}
-                  className="py-3.5 flex items-center justify-between gap-4 hover:bg-[#F5F1E8] px-2 -mx-2 transition-colors"
-                >
-                  <div>
-                    <span className="text-[11px] font-mono text-[#4A4A46]">
-                      {subject.code} · {subject.targetLevel}
-                    </span>
-                    <h3 className="font-graphic font-bold text-base text-[#171717]">
-                      {subject.name}
-                    </h3>
-                  </div>
-                  <span className="text-xs font-mono px-2.5 py-1 border border-[#171717] bg-[#F5F1E8]">
-                    {subject.objectives.length} topics
-                  </span>
-                </Link>
-              ))}
-            </div>
           </div>
 
-          <div className="lg:col-span-5 space-y-6">
-            <div className="border-2 border-[#171717] bg-[#FFFDF8] p-6 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="font-editorial text-2xl text-[#171717] flex items-center gap-2">
-                  <CalendarCheck className="w-5 h-5" />
-                  Upcoming Assessments
-                </h2>
-                <Link
-                  href="/assessments"
-                  className="text-xs font-graphic font-bold underline"
-                >
-                  Plan
-                </Link>
-              </div>
-              {profile.assessments.length === 0 ? (
-                <p className="text-xs text-[#4A4A46]">
-                  No upcoming assessments added yet.
-                </p>
-              ) : (
-                <div className="space-y-2.5">
-                  {profile.assessments.slice(0, 3).map((a) => (
-                    <div
-                      key={a.id}
-                      className="p-3 border border-[#171717] bg-[#F5F1E8]"
-                    >
-                      <p className="text-sm font-graphic font-bold text-[#171717]">
-                        {a.title}
-                      </p>
-                      <p className="text-xs text-[#4A4A46] mt-0.5">
-                        {a.subject.name} · Due{" "}
-                        {new Date(a.dueDate).toLocaleDateString("en-NZ", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
+          <div className="md:col-span-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-editorial text-3xl sm:text-4xl text-[#171717]">
+                Coming up
+              </h2>
+              <Link
+                href="/assessments"
+                className="text-sm font-graphic font-semibold text-[#4A4A46] hover:text-[#171717]"
+              >
+                View all
+              </Link>
             </div>
-
-            <div className="border-2 border-[#171717] bg-[#F5B9D3] p-5 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-graphic font-bold text-[#171717]">
-                <ShieldCheck className="w-4 h-4" />
-                Calm, Private Learning Space
-              </div>
-              <p className="text-xs text-[#171717]/90 leading-relaxed">
-                No leaderboards, no streak pressure, and your work stays private
-                in Vault 1. Check your{" "}
-                <Link href="/progress" className="underline font-bold">
-                  learning progress
-                </Link>{" "}
-                anytime.
+            {profile.assessments.length === 0 ? (
+              <p className="text-sm text-[#4A4A46]">
+                No upcoming assessments added yet. Upload a class sheet to add
+                dates automatically.
               </p>
-            </div>
+            ) : (
+              <ul className="space-y-3">
+                {profile.assessments.slice(0, 3).map((a) => (
+                  <li
+                    key={a.id}
+                    className="flex items-baseline justify-between gap-4 border-b border-[#171717]/15 pb-2.5"
+                  >
+                    <span className="font-graphic font-semibold text-sm sm:text-base text-[#171717]">
+                      {a.title}
+                    </span>
+                    <span className="text-xs text-[#4A4A46] shrink-0">
+                      {new Date(a.dueDate).toLocaleDateString("en-NZ", {
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </AppShell>
   );
 }

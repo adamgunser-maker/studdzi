@@ -3,25 +3,26 @@
 import React from "react";
 
 export type WordmarkVariant =
+  | "working-bold-sans"
   | "editorial-lowercase"
   | "graphic-bold"
   | "conceptual-object";
 
 interface StuddziWordmarkProps {
   variant?: WordmarkVariant;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   inkColor?: string;
   accentColor?: string;
   className?: string;
 }
 
 /**
- * Three provisional Studdzi wordmark explorations for founder review.
- * Lowercase, confident typographic construction, legible at small sizes,
- * compatible with light, dark, and saturated colour fields.
+ * Working Studdzi wordmark (Phase 6B.1: bold lowercase sans serif "studdzi.")
+ * plus the three prior Phase 6B exploratory variants preserved for comparison
+ * inside /founder-demo. Not final until approved by the founder.
  */
 export function StuddziWordmark({
-  variant = "editorial-lowercase",
+  variant = "working-bold-sans",
   size = "md",
   inkColor = "#171717",
   accentColor = "#FF382C",
@@ -32,7 +33,21 @@ export function StuddziWordmark({
       ? "text-xl"
       : size === "lg"
       ? "text-4xl sm:text-5xl"
-      : "text-2xl sm:text-[26px]";
+      : size === "xl"
+      ? "text-5xl sm:text-6xl"
+      : "text-3xl sm:text-[34px]";
+
+  if (variant === "working-bold-sans") {
+    return (
+      <span
+        className={`inline-flex items-baseline font-graphic font-extrabold tracking-[-0.055em] leading-none select-none ${sizeClass} ${className}`}
+        style={{ color: inkColor }}
+        aria-label="studdzi."
+      >
+        <span>studdzi.</span>
+      </span>
+    );
+  }
 
   if (variant === "graphic-bold") {
     return (
@@ -73,7 +88,6 @@ export function StuddziWordmark({
           aria-hidden="true"
           className="shrink-0"
         >
-          {/* Minimal segmented circle + dot: proportion + curiosity */}
           <path d="M12 2A10 10 0 0 1 22 12H12V2Z" fill={accentColor} />
           <path d="M10 4A10 10 0 1 0 20 14H10V4Z" fill={inkColor} />
         </svg>
@@ -82,7 +96,7 @@ export function StuddziWordmark({
     );
   }
 
-  // Default: Exploration A — Editorial Lowercase
+  // Preserved Exploration A — Editorial Lowercase
   return (
     <span
       className={`inline-flex items-baseline font-editorial font-normal tracking-[-0.02em] leading-none select-none ${sizeClass} ${className}`}

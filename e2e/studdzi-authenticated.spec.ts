@@ -3,7 +3,8 @@
  *
  * Signs in through the real /auth UI using seeded synthetic demonstration
  * accounts (no authentication bypasses, no real student data, no secrets).
- * Covers desktop, tablet, and mobile viewports plus Phase 6B Founder Demo RBAC.
+ * Covers desktop, tablet, and mobile viewports plus Phase 6B.1 poster homepage,
+ * authenticated Student Home, Maths/English studios, and Founder Demo RBAC.
  */
 
 import { test, expect } from "@playwright/test";
@@ -15,19 +16,19 @@ const PERSONAS = [
     name: "Secondary Student (Maya)",
     email: "maya.synthetic@studdzi.demo",
     expectedPath: "/dashboard",
-    expectedHeading: /Welcome back, Maya/i,
+    expectedHeading: /(Hello|Welcome back), Maya/i,
   },
   {
     name: "Primary Student (Leo)",
     email: "leo.synthetic@studdzi.demo",
     expectedPath: "/dashboard",
-    expectedHeading: /Welcome back, Leo/i,
+    expectedHeading: /(Hello|Welcome back), Leo/i,
   },
   {
     name: "University Student (Samira)",
     email: "samira.synthetic@studdzi.demo",
     expectedPath: "/dashboard",
-    expectedHeading: /Welcome back, Samira/i,
+    expectedHeading: /(Hello|Welcome back), Samira/i,
   },
   {
     name: "Guardian (Claire)",
@@ -54,7 +55,7 @@ for (const persona of PERSONAS) {
   });
 }
 
-test("student completes synthetic tutoring turn and views interactive Maths & English studios", async ({
+test("student completes synthetic tutoring turn and views responsive Maths & English studios", async ({
   page,
 }) => {
   await page.goto("/auth");
@@ -63,6 +64,21 @@ test("student completes synthetic tutoring turn and views interactive Maths & En
   await page.click('button[type="submit"]');
   await page.waitForURL("**/dashboard");
 
+  // Verify Phase 6B.1 Student Home across desktop, tablet, and mobile viewports
+  for (const vp of [
+    { width: 1280, height: 800 },
+    { width: 834, height: 1112 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(vp);
+    await expect(page.locator("h1")).toContainText(/Hello, Maya/i);
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2
+    );
+    expect(hasOverflow).toBe(false);
+  }
+
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/study?subject=mathematics");
   await expect(page.locator("h1")).toContainText(/Mathematics Tutor Session/i);
 
@@ -91,7 +107,6 @@ test("admin accesses private Founder Design Review across desktop, tablet, and m
     await page.setViewportSize(vp);
     await page.goto("/founder-demo");
     await expect(page.locator("h1")).toContainText(/Founder Design Review/i);
-    // Verify no horizontal overflow on responsive viewports
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2
     );

@@ -1,15 +1,22 @@
-# Studdzi Brand Asset Register (Phase 6B)
+# Studdzi Brand Asset Register (Updated — Phase 6B.1 Founder-Led Art Direction)
 
-> **Spending & IP Rule:** Zero stock photography purchased, zero paid image generation activated, zero copyrighted reference artworks used. All Phase 6B visuals are original Studdzi-authored SVG placeholders pending founder creative direction.
+> **Phase 6B.1 Asset Rule:** Cartoon-style SVG illustrations have been retired from the marketing and student homepages. Reusable borderless photographic slots (`FounderPhotoSlot` backed by `src/lib/design/photo-slots.ts`) accept founder-supplied `.webp`, `.jpg`, `.jpeg`, or `.png` assets placed in `public/brand-assets/`. Zero stock photography purchased, zero paid image generation activated, zero copyrighted artworks used.
 
-| Asset ID | Concept | Usage | Dimensions / Aspect | Provenance | Approval Status |
-| --- | --- | --- | --- | --- | --- |
-| `ASSET-WM-A/B/C` | 3 Lowercase `studdzi` Wordmarks | Header, footer, Founder Review | Vector / responsive | Studdzi-authored (`StuddziWordmark.tsx`) | `PROVISIONAL_AWAITING_FOUNDER` |
-| `ASSET-IMG-MATH-01` | Segmented Citrus (3/4 + 1/4) on `#079CF5` | Mathematics subject identity | `400×280` / `16:10` | Original SVG placeholder | `PLACEHOLDER_FOR_ORIGINAL_PHOTO` |
-| `ASSET-IMG-ENG-01` | Folded Book Bridge & Letter Blocks on `#FF382C` | English subject identity | `400×280` / `16:10` | Original SVG placeholder | `PLACEHOLDER_FOR_ORIGINAL_PHOTO` |
-| `ASSET-IMG-HERO-01` | Knotted Pencil on `#FBE34D` | Landing hero / curiosity metaphor | `400×280` / `4:3` | Original SVG placeholder | `PLACEHOLDER_FOR_ORIGINAL_PHOTO` |
-| `ASSET-IMG-DISC-01` | Brass Compass & Sliced Apple on `#43C8C6` | Future Science / Discovery | `400×280` / `4:3` | Original SVG placeholder | `PLACEHOLDER_FOR_ORIGINAL_PHOTO` |
-| `ASSET-TUTOR-A` | Physical Character Sculpture (Wooden/Brass Plinth) | Optional Tutor Approach A | `64×64` vector | Original SVG placeholder | `PROVISIONAL_AWAITING_FOUNDER` |
-| `ASSET-TUTOR-B` | Evolving Subject Object Identity | Optional Tutor Approach B | `64×64` vector | Original SVG placeholder | `PROVISIONAL_AWAITING_FOUNDER` |
-| `ASSET-FONTS-OFL` | Instrument Serif, Bodoni Moda, Bricolage Grotesque, Space Grotesk, Plus Jakarta Sans, JetBrains Mono | Web typography | WOFF2 via `next/font/google` | Open-source SIL OFL 1.1 | `LICENSE_VERIFIED_FREE` |
-| `ASSET-ICONS-ISC` | `lucide-react` icon set | Functional UI controls | Vector | Open-source ISC | `LICENSE_VERIFIED_FREE` |
+## Reusable Founder-Supplied Photography Slots (`public/brand-assets/`)
+
+| Slot ID | Expected Path (`.webp` / `.jpg` / `.png`) | Colour Field | Recommended Aspect | Provenance Status |
+| --- | --- | --- | --- | --- |
+| `marketing-hero` | `/brand-assets/hero-object.webp` | Electric Blue `#079CF5` | `4:5` or `1:1` (min 1400px) | `AWAITING_FOUNDER_ORIGINAL_PHOTOGRAPHY` |
+| `marketing-maths` | `/brand-assets/maths-object.webp` | Lemon Yellow `#FBE34D` | `4:3` (min 1400px) | `AWAITING_FOUNDER_ORIGINAL_PHOTOGRAPHY` |
+| `marketing-english` | `/brand-assets/english-object.webp` | Bubblegum Pink `#F5B9D3` | `4:3` (min 1400px) | `AWAITING_FOUNDER_ORIGINAL_PHOTOGRAPHY` |
+| `student-maths` | `/brand-assets/student-maths.webp` | Lemon Yellow `#FBE34D` | `16:10` (min 1200px) | `AWAITING_FOUNDER_ORIGINAL_PHOTOGRAPHY` |
+| `student-english` | `/brand-assets/student-english.webp` | Bubblegum Pink `#F5B9D3` | `16:10` (min 1200px) | `AWAITING_FOUNDER_ORIGINAL_PHOTOGRAPHY` |
+
+## Typography, Wordmarks & Preserved Comparison Assets
+
+| Asset ID | Description | Provenance | Approval Status |
+| --- | --- | --- | --- |
+| `ASSET-WM-WORKING` | Bold lowercase sans-serif `studdzi.` (`Bricolage Grotesque` ExtraBold) | Studdzi-authored (`StuddziWordmark.tsx`) | `WORKING_WORDMARK_NOT_FINAL` |
+| `ASSET-WM-A/B/C` | 3 earlier Phase 6B wordmark explorations (preserved in `/founder-demo`) | Studdzi-authored | `PRESERVED_FOR_COMPARISON` |
+| `ASSET-FONTS-OFL` | `Instrument Serif`, `Bodoni Moda`, `Bricolage Grotesque`, `Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono` | Open-source SIL OFL 1.1 (`next/font/google`) | `LICENSE_VERIFIED_FREE` |
+| `ASSET-ICONS-ISC` | `lucide-react` icon set | Open-source ISC | `LICENSE_VERIFIED_FREE` |
