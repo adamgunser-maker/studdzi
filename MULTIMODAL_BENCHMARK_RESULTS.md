@@ -21,3 +21,10 @@
 ## Engineering Conclusions
 1. The Phase 4A 5-class schema completely eliminated blank-image false penalties and produced **0% hallucinations** across both models.
 2. `detail: "low"` is insufficient for dense mathematical diagrams and small rotated text; production classroom ingestion should prefer local PDF text extraction (`unpdf`) whenever a text layer exists and route scanned/photographed mathematical diagrams to `gpt-6.1-sol` with `detail: "high"` and `maxOutputTokens >= 900`.
+
+## Phase 5B High-Resolution & Bounded Tiling Evaluation (`gpt-6.1-sol`, `detail: "high"`, `maxOutputTokens: 1200`)
+- **Capture Limitation Disclosure:** Physical worksheet photography is unavailable in this sandbox; all fixtures remain synthetic raster PNGs (never real student worksheets).
+- **Spend:** `$0.037652 USD` total across 8 full-page high-detail calls + 6 bounded overlapping ImageMagick tile crops (`MM4B-03`, `MM4B-06`, `MM4B-08`) + 14 `omni-moderation-latest` calls (`$0.00`).
+- **Resolved Truncation (`MM4B-13`):** Achieved **1.00 token recall** (`$48`, `3 : 5`, `Unitary Parts Method`, `$18`, `$30`) with **0 JSON truncations** (`truncationDetected: false`) at `maxOutputTokens: 1200`.
+- **Uncertainty Handling (`MM4B-07`, `MM4B-09`, `MM4B-11`):** **3 / 3** honest `uncertaintyFlagged: true` with zero invented text; `MM4B-11` achieved **1.00 recall** and detected the clipped margin instruction.
+- **Root-Cause Diagnosis on `MM4B-03`, `MM4B-06`, `MM4B-08`:** High-detail + tiled extraction accurately read `"Standard Long Division (Show Subtraction & Remainder)"` on `MM4B-03` and `"Simplifying the fraction 5/10 to 1/2"` on `MM4B-08`, revealing that the Phase 4B raster generator drew different example numbers onto those 3 PNGs than the expected tokens listed in `ground-truth.json`. Improved token recall alone is never treated as proof of mathematical understanding; fixture ground-truth alignment and genuine photographed fictional worksheets remain required before Phase 6.

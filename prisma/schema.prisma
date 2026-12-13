@@ -997,3 +997,37 @@ model EducationalKnowledgeFinding {
   @@index([state])
   @@index([teachingStrategyKey])
 }
+
+enum ModelDeploymentEligibility {
+  SYNTHETIC_EXPERIMENTAL_ONLY
+  SHADOW_EVALUATION_ONLY
+  PENDING_EDUCATOR_AND_SAFETY_REVIEW
+  APPROVED_FOR_CONTROLLED_PILOT
+  RETIRED
+}
+
+model ExperimentalModelRecord {
+  id                          String                     @id @default(cuid())
+  modelName                   String
+  modelVersion                String                     @unique
+  architecture                String
+  trainingCodeVersion         String
+  datasetProvenance           String
+  isTrainedExclusivelySynthetic Boolean                  @default(true)
+  featureSchemaJson           Json                       @default("{}")
+  parametersArtifactPath      String
+  artifactSha256              String
+  evaluationResultsJson       Json                       @default("{}")
+  dependencyLicencesJson      Json                       @default("[]")
+  ownershipAndRightsNotes     String
+  deploymentEligibility       ModelDeploymentEligibility @default(SYNTHETIC_EXPERIMENTAL_ONLY)
+  approvalHistoryJson         Json                       @default("[]")
+  rollbackInfo                String
+  knownLimitationsJson        Json                       @default("[]")
+  createdAt                   DateTime                   @default(now())
+  updatedAt                   DateTime                   @updatedAt
+
+  @@index([deploymentEligibility])
+  @@index([modelName])
+}
+

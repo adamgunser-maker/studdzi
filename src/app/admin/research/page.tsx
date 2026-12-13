@@ -6,6 +6,12 @@ import { AppShell, UnauthenticatedGate } from "@/components/AppShell";
 import { AdminResearchWorkspace } from "@/components/AdminResearchWorkspace";
 import { DEFAULT_SYNTHETIC_PROTOCOLS } from "@/modules/collective-intelligence/research-engine";
 import { runSection15EducationalResearchDemo } from "@/modules/collective-intelligence/shadow-mode";
+import {
+  listVault3ExperimentalModels,
+  syncStatisticalPrototypeToVault3Registry,
+} from "@/modules/slm/model-registry";
+import { runFourWayStrategyBenchmark } from "@/modules/evaluation/phase5b-strategy-benchmark";
+import { runMultiSeedScientificValidation } from "@/modules/collective-intelligence/scientific-validation";
 
 export default async function AdminResearchPage() {
   const session = await getServerSession();
@@ -47,21 +53,28 @@ export default async function AdminResearchPage() {
   }
 
   const demo = runSection15EducationalResearchDemo();
+  await syncStatisticalPrototypeToVault3Registry();
+  const models = await listVault3ExperimentalModels();
+  const benchmark = runFourWayStrategyBenchmark();
+  const validation = runMultiSeedScientificValidation({
+    repetitions: 3,
+    cohortSizes: [100, 1000],
+  });
 
   return (
     <AppShell session={session}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
         <div>
           <p className="text-xs font-mono uppercase tracking-wider text-[#1E4D45]">
-            ADMIN-Only · Vault 2 / Vault 3 Synthetic Research Sandbox
+            ADMIN-Only · Vault 2 / Vault 3 Synthetic Research &amp; Model Sandbox
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl font-medium text-[#181A19] mt-1">
-            Collective Learning Intelligence Workspace
+            Collective Learning Intelligence &amp; Model Registry
           </h1>
           <p className="text-sm text-[#575B58] mt-1">
-            Scientifically evaluate synthetic teaching strategies with
-            privacy-protected aggregation, confounding checks, shadow-mode
-            comparison, and the Vault 3 Educational Knowledge Registry.
+            Scientifically validate synthetic teaching strategies, compare
+            deterministic vs experimental statistical models in shadow mode, and
+            audit Vault 3 governance restrictions.
           </p>
         </div>
 
@@ -69,6 +82,16 @@ export default async function AdminResearchPage() {
           initialValid={demo.validDiscovery}
           initialConfounded={demo.confoundedRejection}
           protocolsCount={DEFAULT_SYNTHETIC_PROTOCOLS.length}
+          experimentalModels={models.map((m) => ({
+            modelName: m.modelName,
+            modelVersion: m.modelVersion,
+            architecture: m.architecture,
+            datasetProvenance: m.datasetProvenance,
+            artifactSha256: m.artifactSha256,
+            deploymentEligibility: m.deploymentEligibility,
+          }))}
+          strategyBenchmark={benchmark}
+          scientificValidation={validation.aggregateMetrics}
         />
       </div>
     </AppShell>

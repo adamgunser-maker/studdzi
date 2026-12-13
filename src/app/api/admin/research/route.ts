@@ -15,6 +15,12 @@ import {
   upsertSyntheticKnowledgeFinding,
 } from "@/modules/collective-intelligence/knowledge-registry";
 import { PRODUCTION_VAULT2_INGESTION_ENABLED } from "@/modules/collective-intelligence/consent-gateway";
+import {
+  listVault3ExperimentalModels,
+  syncStatisticalPrototypeToVault3Registry,
+} from "@/modules/slm/model-registry";
+import { runFourWayStrategyBenchmark } from "@/modules/evaluation/phase5b-strategy-benchmark";
+import { runMultiSeedScientificValidation } from "@/modules/collective-intelligence/scientific-validation";
 
 const runResearchSchema = z.object({
   cohortSize: z.union([z.literal(100), z.literal(1000), z.literal(10000)]),
@@ -34,6 +40,13 @@ export async function GET() {
 
     const demo = runSection15EducationalResearchDemo();
     const findings = await listVault3KnowledgeFindings();
+    await syncStatisticalPrototypeToVault3Registry();
+    const experimentalModels = await listVault3ExperimentalModels();
+    const strategyBenchmark = runFourWayStrategyBenchmark();
+    const scientificValidation = runMultiSeedScientificValidation({
+      repetitions: 3,
+      cohortSizes: [100, 1000],
+    });
 
     await logAuditEvent({
       actorAccountId: session.accountId,
@@ -47,11 +60,14 @@ export async function GET() {
 
     return NextResponse.json({
       banner:
-        "SYNTHETIC RESEARCH ENVIRONMENT ONLY — ZERO REAL STUDENT DATA · PRODUCTION VAULT 2 DISABLED",
+        "SYNTHETIC RESEARCH ENVIRONMENT ONLY — ZERO REAL STUDENT DATA · PRODUCTION VAULT 2 DISABLED · EXPERIMENTAL MODELS BARRED FROM ACTIVE TUTORING",
       productionVault2Enabled: PRODUCTION_VAULT2_INGESTION_ENABLED,
       protocols: DEFAULT_SYNTHETIC_PROTOCOLS,
       demo,
       findings,
+      experimentalModels,
+      strategyBenchmark,
+      scientificValidation,
     });
   } catch (err) {
     if (err instanceof AuthorizationError) {

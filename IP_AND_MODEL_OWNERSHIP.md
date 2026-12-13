@@ -26,3 +26,13 @@ Studdzi separates two distinct intelligence layers so the business builds defens
 - **No model training is performed in Phase 1.**
 - Future model training will only ever consume legally approved, separately permissioned Vault 2 minimised research cohorts and synthetic pedagogical benchmarks—never raw student conversations, uploaded schoolwork, PII, or medical data.
 - All third-party dependencies are audited in `THIRD_PARTY_LICENSES.md` to ensure permissive commercial licensing with no copyleft contamination of proprietary code.
+
+## 4. Phase 5B Technical Asset Inventory & Ownership Separation
+| Asset Category | Location | Status & Rights Boundary |
+| --- | --- | --- |
+| Studdzi-authored source code | `src/`, `training/train_slm_v050.py` | Company-authored code; pending formal IP counsel review |
+| Third-party OSS libraries | `package.json`, Python 3 stdlib (PSF) | Permissive licences (MIT/Apache-2.0/BSD/ISC/PSF); Studdzi does NOT claim ownership of third-party OSS |
+| External AI provider models | `OpenAI Responses API` (`gpt-6.1-sol`, `gpt-6-luna`, `omni-moderation-latest`) | Vendor-owned; isolated behind `MultiCapabilityAiProvider`; Studdzi claims zero ownership of vendor weights or unreviewed AI outputs |
+| Studdzi-trained synthetic prototype parameters | `models/slm-statistical-prototype-0.5.0/model-artifact.json` (SHA-256 `c51ad6608eb8dd669abc96a0a5db3bed01d36b2b4dafe74dec5e03f04ca93db3`) | Trained offline on 100% synthetic data; Vault 3 `ExperimentalModelRecord` (`SYNTHETIC_EXPERIMENTAL_ONLY`) |
+| Synthetic training & evaluation datasets | `training/train_slm_v050.py`, `fixtures/` | 100% synthetic; never mixed with real student data |
+| Future approved research datasets | Vault 2 (`MinimisedResearchOutcome`, currently 0 rows) | Hard-disabled; requires legal, PIA, ethics & consent sign-off |

@@ -18,3 +18,4 @@
 | Independent educator approval of Pedagogy Library & rubrics | **Packets staged (`PENDING_HUMAN_EDUCATOR_REVIEW`)** | Qualified Primary/Secondary/University educators |
 | Formal Privacy Impact Assessment & Differential Privacy for Vault 2 research | **Synthetic sandbox only (Production Vault 2 hard-disabled)** | Independent privacy engineer + legal counsel |
 | Ethics & educator review board for real-student educational research protocols | **Not established** (`SYNTHETIC_SANDBOX_ONLY`) | Independent ethics & education review board |
+| Independent validation of statistical SLM on consented real-student cohorts | **Synthetic prototype only (`slm-statistical-prototype-0.5.0`, barred from active tutoring)** | Educators + statistician + safeguarding reviewer |

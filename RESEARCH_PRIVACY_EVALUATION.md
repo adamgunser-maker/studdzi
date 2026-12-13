@@ -1,0 +1,7 @@
+# Studdzi Research Privacy & Security Evaluation (Phase 5B Section 9)
+
+Verified across `tests/unit/phase5a-collective-and-remediation.test.ts`, `tests/unit/phase5b-model-and-validation.test.ts`, and `tests/security/phase5b-privacy-and-model-security.integration.test.ts`:
+
+- **Verified Controls:** Small-cohort suppression (`minCohortSize = 25`), sparse attribute combination suppression, overlapping/repeated-query differencing attack detection (`detectDifferencingQueryRisk`), research export/RBAC restrictions (`401`/`403`), consent withdrawal immediate exclusion + honest irreversible-aggregate disclosure, synthetic provenance spoofing rejection (`isSynthetic: false`), cross-vault isolation across Vault 1/2/3/Auth roles, research approval bypass blocking, and synthetic model deployment blocking.
+- **Explicit Non-Claim:** Minimum cohort size alone is **NOT** proof of anonymity, and **formal differential privacy (DP) is NOT yet implemented**.
+- **Realistic Future Formal DP Plan & Utility/Privacy Trade-Off:** Before any real-student Vault 2 release, implement per-protocol `(epsilon, delta)` privacy budget ledger (e.g. `epsilon <= 1.0` per protocol release) with calibrated Laplace/Gaussian noise on bounded sensitivity queries (`Delta = 1/n`). At `n = 100`, `epsilon = 1.0` adds `~1.4pp` standard deviation noise (degrading small-effect detection); at `n >= 1,000`, noise drops to `~0.14pp`, preserving scientific utility while formally bounding individual membership inference.

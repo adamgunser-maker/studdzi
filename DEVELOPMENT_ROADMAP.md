@@ -47,6 +47,12 @@
 - Phase 4B remediation: PostgreSQL column-level `SELECT` restriction on `StudentProfile` for `studdzi_auth_reader`, bounded high-detail/tiled multimodal extraction policy with fail-closed truncation detection, and separate held-out safeguarding generalisation suite.
 - Built the complete synthetic Collective Learning Intelligence stack: `research-signal-v1.0.0` PII-rejecting schema, default-deny Research Consent Gateway (Production Vault 2 hard-disabled), seeded synthetic population generator (100 / 1,000 / 10,000 learners), 15-field Research Protocol Registry, statistical engine with 11-factor misleading-pattern detection (Simpson's paradox, selection bias, assisted-as-independent, missing retention, clustering), minimum-cohort privacy suppression + differencing-query detection, Vault 3 Educational Knowledge Registry (8 states, synthetic deployment blocked), shadow-mode collective-to-individual recommender, and ADMIN-only `/admin/research` workspace ($0.00 Phase 5A API spend).
 
-## Phase 5B — High-Resolution Multimodal Validation, Educator Review & Production Infrastructure (Planned · Awaiting Approval)
+## Phase 5B — Proprietary Learning Model Prototype, Scientific Validation & Multimodal Intelligence (Completed · Synthetic Sandbox)
 
-- Execute bounded high-resolution/tiled vision evaluation on realistic high-res synthetic math fixtures, collect blinded human educator scoring on staged packets, and advance managed identity, verified guardian consent, physical three-vault separation, encrypted cloud object storage, malware scanning, and legal/safeguarding sign-off before any supervised pilot.
+- Multi-seed scientific validation of Collective Research Engine across N=100, 1,000, and 10,000 learners (117 simulated cohorts, FPR 3.7%, large-effect power 100%, confounding detection 97.22%, 0% confounded recommendations).
+- Built portable zero-dependency Python offline training pipeline (`training/train_slm_v050.py`) producing checksum-verified `slm-statistical-prototype-0.5.0`, Vault 3 `ExperimentalModelRecord` registry (blocking synthetic deployment), 7-constraint TypeScript inference wrapper with bootstrap uncertainty abstention, and honest 4-way benchmark (including deterministic-wins OOD failure cases).
+- Ran bounded high-resolution/tiled multimodal evaluation and untouched 14-case contextual safety generalisation ($0.037652 spend; cumulative $0.178225 / $2.00 cap), built accessible blinded educator review export, expanded `/admin/research`, and drafted `PHASE_6_IMPLEMENTATION_PLAN.md`.
+
+## Phase 6 — Production Infrastructure, External Reviews & Supervised Pilot Readiness (Planned · Awaiting Approval)
+
+- Managed identity & verified guardian consent, physical three-vault separation, encrypted cloud object storage + malware scanning, external safeguarding/PIA/legal/educator sign-off, voice-first & accessible math UX (`PHASE_6_IMPLEMENTATION_PLAN.md`).

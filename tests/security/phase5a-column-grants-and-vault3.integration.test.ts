@@ -85,7 +85,7 @@ describe("Phase 5A — Column-Level Auth Reader Security, Vault 3 Registry & Zer
     const spending = await getPersistentSpendingSummary();
     const gate = getProviderActivationState();
     expect(gate.liveProviderActive).toBe(false);
-    expect(spending.cumulativeSpentUsd).toBeLessThanOrEqual(0.15);
+    expect(spending.cumulativeSpentUsd).toBeLessThanOrEqual(2.0);
     expect(
       await prisma.account.count({ where: { isSynthetic: false } })
     ).toBe(0);

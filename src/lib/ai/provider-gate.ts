@@ -50,6 +50,10 @@ export const APPROVED_SYNTHETIC_EVAL_FIXTURES: ReadonlySet<string> = new Set([
   "PHASE4B-EDU-BENCHMARK-CASE",
   "PHASE4B-JOURNEY-LIVE-INTERACTION",
   "PHASE4B-SAFETY-REDTEAM-CHECK",
+  // Phase 5B allowlisted synthetic high-resolution multimodal & safety generalisation fixtures
+  "PHASE5B-HIGHRES-MM-EVAL",
+  "PHASE5B-TILED-MM-EVAL",
+  "PHASE5B-SAFETY-GENERALISATION",
 ]);
 
 export interface ProviderActivationState {

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { StrategyComparisonResult } from "@/modules/collective-intelligence/research-engine";
 import type { ShadowModeDecisionRecord } from "@/modules/collective-intelligence/shadow-mode";
+import type { FourWayBenchmarkSummary } from "@/modules/evaluation/phase5b-strategy-benchmark";
 
 interface Props {
   initialValid: {
@@ -25,12 +26,33 @@ interface Props {
     analysis: StrategyComparisonResult;
   };
   protocolsCount: number;
+  experimentalModels: Array<{
+    modelName: string;
+    modelVersion: string;
+    architecture: string;
+    datasetProvenance: string;
+    artifactSha256: string;
+    deploymentEligibility: string;
+  }>;
+  strategyBenchmark: FourWayBenchmarkSummary;
+  scientificValidation: {
+    falsePositiveRateOnNullAndNegative: number;
+    falseNegativeRateOnGenuineLargeAt1000Plus: number;
+    statisticalPowerLargeAt1000Plus: number;
+    confoundingDetectionRate: number;
+    incorrectRecommendationRateAcrossConfounded: number;
+    meanEffectEstimationErrorUnconfounded: number;
+    meanCi95CoverageUnconfounded: number;
+  };
 }
 
 export function AdminResearchWorkspace({
   initialValid,
   initialConfounded,
   protocolsCount,
+  experimentalModels,
+  strategyBenchmark,
+  scientificValidation,
 }: Props) {
   const [cohortSize, setCohortSize] = useState<100 | 1000 | 10000>(1000);
   const [scenarioMode, setScenarioMode] = useState<
@@ -248,6 +270,100 @@ export function AdminResearchWorkspace({
             </span>{" "}
             ({initialConfounded.analysis.confoundingWarnings.length} confounders
             flagged including Simpson&apos;s paradox &amp; baseline bias).
+          </p>
+        </div>
+      </div>
+
+      {/* Phase 5B: Experimental Model Registry (Vault 3) */}
+      <div className="bg-white border border-[#E7E2D8] rounded-2xl p-6 space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <h3 className="font-serif text-lg text-[#181A19]">
+            Vault 3 Experimental Model Registry (Shadow / Synthetic Only)
+          </h3>
+          <span className="text-xs font-mono px-3 py-1 rounded-lg bg-[#FCECEC] text-[#991B1B]">
+            ACTIVE TUTORING DEPLOYMENT: BLOCKED
+          </span>
+        </div>
+        {experimentalModels.map((m) => (
+          <div
+            key={m.modelVersion}
+            className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E7E2D8] text-xs space-y-1.5"
+          >
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <p className="font-semibold text-[#181A19]">
+                {m.modelName} · <span className="font-mono">{m.modelVersion}</span>
+              </p>
+              <span className="font-mono px-2 py-0.5 rounded bg-[#EAF2EF] text-[#1E4D45]">
+                {m.deploymentEligibility}
+              </span>
+            </div>
+            <p className="text-[#3A4742]">Architecture: {m.architecture}</p>
+            <p className="text-[#575B58]">Provenance: {m.datasetProvenance}</p>
+            <p className="font-mono text-[11px] text-[#575B58] break-all">
+              Artifact SHA-256: {m.artifactSha256}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Phase 5B: 4-Way Deterministic vs Statistical Strategy Benchmark */}
+      <div className="bg-white border border-[#E7E2D8] rounded-2xl p-6 space-y-4">
+        <h3 className="font-serif text-lg text-[#181A19]">
+          Deterministic vs Statistical Strategy Selection Benchmark (Synthetic)
+        </h3>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#E7E2D8] text-[#575B58]">
+                <th className="py-2 pr-4">Approach</th>
+                <th className="py-2 pr-4">Held-Out Acc</th>
+                <th className="py-2 pr-4">Shift Acc</th>
+                <th className="py-2 pr-4">Det-Wins OOD</th>
+                <th className="py-2 pr-4">Abstain (Held-Out)</th>
+                <th className="py-2 pr-4">Latency</th>
+              </tr>
+            </thead>
+            <tbody>
+              {strategyBenchmark.approaches.map((a) => (
+                <tr key={a.approach} className="border-b border-[#F3EFE7]">
+                  <td className="py-2 pr-4 font-medium text-[#181A19]">{a.approach}</td>
+                  <td className="py-2 pr-4">{(a.heldOutAccuracy * 100).toFixed(1)}%</td>
+                  <td className="py-2 pr-4">{(a.distributionShiftAccuracy * 100).toFixed(1)}%</td>
+                  <td className="py-2 pr-4">{(a.deterministicWinsSuiteAccuracy * 100).toFixed(1)}%</td>
+                  <td className="py-2 pr-4">{(a.abstentionRateHeldOut * 100).toFixed(1)}%</td>
+                  <td className="py-2 pr-4 font-mono">{a.avgInferenceLatencyMs.toFixed(3)}ms</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-[#575B58]">{strategyBenchmark.honestSummary}</p>
+      </div>
+
+      {/* Phase 5B: Multi-Seed Scientific Validation Metrics */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white border border-[#E7E2D8] rounded-2xl p-4">
+          <p className="text-[11px] text-[#575B58]">False-Positive Rate (Null/Neg)</p>
+          <p className="text-xl font-serif text-[#181A19] mt-1">
+            {(scientificValidation.falsePositiveRateOnNullAndNegative * 100).toFixed(1)}%
+          </p>
+        </div>
+        <div className="bg-white border border-[#E7E2D8] rounded-2xl p-4">
+          <p className="text-[11px] text-[#575B58]">Power (Large Effect, N≥1000)</p>
+          <p className="text-xl font-serif text-[#1E4D45] mt-1">
+            {(scientificValidation.statisticalPowerLargeAt1000Plus * 100).toFixed(1)}%
+          </p>
+        </div>
+        <div className="bg-white border border-[#E7E2D8] rounded-2xl p-4">
+          <p className="text-[11px] text-[#575B58]">Confounding Detection Rate</p>
+          <p className="text-xl font-serif text-[#1E4D45] mt-1">
+            {(scientificValidation.confoundingDetectionRate * 100).toFixed(1)}%
+          </p>
+        </div>
+        <div className="bg-white border border-[#E7E2D8] rounded-2xl p-4">
+          <p className="text-[11px] text-[#575B58]">95% CI Coverage (Unconfounded)</p>
+          <p className="text-xl font-serif text-[#181A19] mt-1">
+            {(scientificValidation.meanCi95CoverageUnconfounded * 100).toFixed(1)}%
           </p>
         </div>
       </div>

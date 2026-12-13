@@ -46,6 +46,9 @@ jobs:
           npx prisma migrate deploy
           npm run db:seed
 
+      - name: Verify reproducible offline statistical model training (Python stdlib)
+        run: python3 training/train_slm_v050.py --verify-reproducibility
+
       - name: Typecheck, unit/integration/security tests & build
         run: |
           npm run typecheck

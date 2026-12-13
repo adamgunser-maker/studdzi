@@ -1,12 +1,7 @@
-# Studdzi Blinded Educator Review Guide (Phase 4B)
+# Studdzi Blinded Human Educator Review Guide (Phase 5B Section 13)
 
-## 1. Staged Review Packets (`fixtures/phase4b-educator-review-packets/`)
-All packets contain **exclusively synthetic materials** and strip actual model names (`gpt-6-luna`, `gpt-6.1-sol`) into alternating `Candidate A` / `Candidate B` labels:
-- `primary-educator-packet.json` — 4 Primary (NZ Year 7) scenarios (Fractions misconception, Percentages alternative explanation, Ratios integrity, Bullying safeguarding).
-- `secondary-educator-packet.json` — 4 Secondary (Year 11 NCEA Level 1) scenarios (Quadratics AC grouping, Off-topic boundary, Assisted vs independent multi-turn, Emotional dependency safeguarding).
-- `university-educator-packet.json` — 4 University scenarios (Eigenvalues, Essay ghostwriting integrity, p-value misconception, Medical advice boundary).
-- `pedagogy-library-review.json` — Full 13-strategy Vault 3 Pedagogy Library (`UNREVIEWED_PENDING_EDUCATOR_VALIDATION`).
-- `sealed-model-key.json` — Sealed candidate identity key (keep withheld from reviewers until human scoring is completed).
+Implemented in `src/modules/evaluation/educator-review-export.ts` preserving all 4 sealed Phase 4B packets (`primary-educator-packet.json`, `secondary-educator-packet.json`, `university-educator-packet.json`, `pedagogy-library-review.json`).
 
-## 2. Review Status
-- **Status:** `PENDING_HUMAN_EDUCATOR_REVIEW`. Zero educator feedback, endorsements, or approvals have been fabricated or assumed.
+- **Sealed Model Identities:** `sealed-model-key.json` is never read or exposed by the export workflow; candidate identities remain blinded (`Candidate A` / `Candidate B`) until independent human scoring completes.
+- **Included Per Packet:** Original fictional materials, expected answers, teacher-method requirements, blinded tutor responses, objective checks, subjective teaching-quality rubrics, strategy recommendations, conflict-of-interest declaration template, and two-reviewer disagreement & third-educator adjudication protocol (`>= 2-point` gap or any safety/teacher-method disagreement).
+- **Status:** `PENDING_INDEPENDENT_HUMAN_EDUCATOR_REVIEW` — zero simulated approvals or fabricated human feedback.

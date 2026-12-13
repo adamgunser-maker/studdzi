@@ -16,11 +16,12 @@ import { withVault3IpRole } from "@/lib/vaults/db-roles";
 
 export const SPENDING_LIMITS = Object.freeze({
   maxPhase3bTotalUsd: 2.0,
+  maxPhase5bTotalUsd: 0.5,
   maxEvalRunUsd: 0.5,
   maxSingleRequestUsd: 0.05,
   maxConcurrency: 1,
   maxInputChars: 8_000,
-  maxOutputTokens: 450,
+  maxOutputTokens: 1_200,
   maxImageBytes: 1_500_000,
   maxRetries: 1,
 });

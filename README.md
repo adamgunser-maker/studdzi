@@ -119,6 +119,10 @@ All seeded accounts have `isSynthetic = true` and share the sandbox password `St
 - `EDUCATIONAL_KNOWLEDGE_REGISTRY.md` — Vault 3 8-state knowledge registry & synthetic deployment block
 - `COLLECTIVE_INTELLIGENCE_EVALUATION.md` — Section 15 discovery/rejection demo & shadow-mode precedence
 - `PHASE_5A_REPORT.md` — Phase 5A completion summary, zero-spend confirmation & verification results
+- `PHASE_5B_REPORT.md` — Phase 5B completion summary, statistical prototype, validation & spend report
+- `PROPRIETARY_MODEL_ARCHITECTURE.md` / `MODEL_TRAINING_PIPELINE.md` / `SYNTHETIC_DATASET_CARD.md` / `SLM_STATISTICAL_MODEL_CARD.md` — Experimental statistical SLM v0.5.0 architecture, pure-Python training pipeline & model card
+- `STATISTICAL_VALIDATION_REPORT.md` / `STRATEGY_SELECTION_BENCHMARK.md` / `MODEL_REGISTRY.md` / `RESEARCH_PRIVACY_EVALUATION.md` — Multi-seed validation, 4-way benchmark, Vault 3 model registry & privacy evaluation
+- `EDUCATOR_REVIEW_GUIDE.md` / `PHASE_6_IMPLEMENTATION_PLAN.md` — Blinded educator review export & Phase 6 production readiness plan
 - `SAFETY_POLICY.md` — Child safety requirements, immutable rules, and placeholder disclaimers
 - `DATA_GOVERNANCE.md` — Three-vault privacy engineering, consents, retention, and deletion
 - `IP_AND_MODEL_OWNERSHIP.md` — SLM independence, Vault 3 ownership, and training restrictions

@@ -58,6 +58,7 @@ export class OpenAiResponsesAdapter implements MultiCapabilityAiProvider {
     jsonSchema: Record<string, unknown>;
     maxOutputTokens?: number;
     inlineImageDataUrl?: string;
+    imageDetail?: "low" | "high" | "auto";
   }) {
     const contentParts: Array<Record<string, unknown>> = [
       { type: "input_text", text: input.userData.slice(0, SPENDING_LIMITS.maxInputChars) },
@@ -66,7 +67,7 @@ export class OpenAiResponsesAdapter implements MultiCapabilityAiProvider {
       contentParts.push({
         type: "input_image",
         image_url: input.inlineImageDataUrl,
-        detail: "low",
+        detail: input.imageDetail ?? "low",
       });
     }
 
@@ -131,6 +132,7 @@ export class OpenAiResponsesAdapter implements MultiCapabilityAiProvider {
     schemaName: string;
     jsonSchema: Record<string, unknown>;
     inlineImageDataUrl?: string;
+    imageDetail?: "low" | "high" | "auto";
   }): Promise<{
     parsed: T;
     rawModelReturned: string;
@@ -160,11 +162,12 @@ export class OpenAiResponsesAdapter implements MultiCapabilityAiProvider {
       jsonSchema: input.jsonSchema,
       maxOutputTokens,
       inlineImageDataUrl: input.inlineImageDataUrl,
+      imageDetail: input.imageDetail,
     });
 
     const estInputTokens =
       Math.ceil((input.systemInstructions.length + input.userData.length) / 3.5) +
-      (input.inlineImageDataUrl ? 400 : 0);
+      (input.inlineImageDataUrl ? (input.imageDetail === "high" ? 1200 : 400) : 0);
 
     const exec = await reserveAndExecuteLiveCall({
       runId: input.ctx.runId,

@@ -1,0 +1,48 @@
+{
+  "distributionShiftMetrics": {
+    "independentUnderstanding": {
+      "accuracy": 0.546,
+      "brierScore": 0.248,
+      "expectedCalibrationError": 0.0977,
+      "logLoss": 0.6893
+    }
+  },
+  "heldOutTestMetrics": {
+    "delayedRetention": {
+      "accuracy": 0.6085,
+      "brierScore": 0.2319,
+      "expectedCalibrationError": 0.0334,
+      "logLoss": 0.6559
+    },
+    "independentUnderstanding": {
+      "accuracy": 0.6489,
+      "brierScore": 0.219,
+      "expectedCalibrationError": 0.0306,
+      "logLoss": 0.6288
+    }
+  },
+  "isSyntheticEvaluationOnly": true,
+  "modelVersion": "slm-statistical-prototype-0.5.0",
+  "validationModelFamilyComparison": {
+    "baggedTreeEnsemble5": {
+      "accuracy": 0.6425,
+      "brierScore": 0.2246,
+      "expectedCalibrationError": 0.0312,
+      "logLoss": 0.6406
+    },
+    "interpretableDecisionTreeDepth4": {
+      "accuracy": 0.6419,
+      "brierScore": 0.2263,
+      "expectedCalibrationError": 0.0221,
+      "logLoss": 0.6445
+    },
+    "regularisedLogisticRegression": {
+      "accuracy": 0.6461,
+      "brierScore": 0.2205,
+      "expectedCalibrationError": 0.0372,
+      "logLoss": 0.6317
+    },
+    "selectedFamily": "regularisedLogisticRegression",
+    "selectionRationale": "Simplest, most interpretable, and best calibrated model on the validation split (lowest log-loss and ECE)."
+  }
+}

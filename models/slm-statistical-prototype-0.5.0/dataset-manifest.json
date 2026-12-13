@@ -1,0 +1,13 @@
+{
+  "containsRealStudentData": false,
+  "distributionShiftLearners": 500,
+  "distributionShiftObservations": 1185,
+  "heldOutTestLearners": 700,
+  "heldOutTestObservations": 1655,
+  "seed": 20260520,
+  "splitMethod": "Strict synthetic-learner-level split (zero learner overlap across splits)",
+  "trainLearners": 3200,
+  "trainObservations": 7485,
+  "validationLearners": 700,
+  "validationObservations": 1667
+}

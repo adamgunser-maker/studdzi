@@ -1,0 +1,7 @@
+# Studdzi Proprietary Learning Model Architecture (`slm-statistical-prototype-0.5.0`)
+
+- **Status:** Experimental synthetic-trained prototype — **shadow mode and synthetic evaluation ONLY** (`appliedToLiveTutoring: false`).
+- **Selected Architecture:** L2-Regularised Contextual Multi-Outcome Logistic/Linear Strategy Ranker (`training/train_slm_v050.py` -> `models/slm-statistical-prototype-0.5.0/model-artifact.json` -> `src/modules/slm/statistical-prototype.ts`).
+- **Inputs (39 features):** Educational stage, standardised objective, misconception category, mastery state, independent/assisted performance history, prior strategy failure, prior explanation clarity, hint requirements, retention uncertainty, assessment proximity, teacher-method compatibility, candidate strategy, and 12 interpretable context×strategy interactions. Zero PII, diagnostic labels, medical info, protected characteristics, or raw conversations.
+- **5 Predicted Outcomes:** `P(independent_understanding)`, `P(delayed_retention)`, `P(misconception_resolved)`, `E[assistance]`, `E[attempts]` combined via educational utility `0.45*P(indep) + 0.35*P(ret) + 0.20*P(res) - 0.05*E[assist]`.
+- **Hard Guardrails:** Deterministic pre-ranking eligibility filter enforces all 7 hard constraints (child safety, curriculum scope, teacher methods, accessibility, individual student history, explicit `UNCLEAR` feedback, research/deployment restrictions), followed by bootstrap uncertainty + margin abstention to `slm-adaptive-deterministic-0.4.0`, and independent post-selection validation.

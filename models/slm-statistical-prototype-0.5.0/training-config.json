@@ -1,0 +1,20 @@
+{
+  "externalApiCalls": 0,
+  "hyperparameters": {
+    "abstentionMaxBootstrapStd": 0.06,
+    "abstentionMinUtilityMargin": 0.035,
+    "epochs": 220,
+    "l2Regularisation": 0.001,
+    "learningRate": 0.35
+  },
+  "modelVersion": "slm-statistical-prototype-0.5.0",
+  "pythonDependencies": "Python 3 standard library only (PSF License)",
+  "seed": 20260520,
+  "trainingCodeVersion": "train_slm_v050.py@1.0.0",
+  "utilityWeights": {
+    "assistancePenalty": -0.05,
+    "delayedRetention": 0.35,
+    "independentUnderstanding": 0.45,
+    "misconceptionResolution": 0.2
+  }
+}
