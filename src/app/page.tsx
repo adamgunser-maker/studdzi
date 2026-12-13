@@ -1,229 +1,183 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  Cpu,
-  Database,
-  GraduationCap,
-  Lock,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Lock, Palette, ShieldCheck } from "lucide-react";
 import { getServerSession } from "@/lib/auth/session";
 import { AppShell } from "@/components/AppShell";
-import { CORE_PRODUCT_MODULES } from "@/modules";
+import { ConceptualStillLife } from "@/components/brand/ConceptualArtworks";
+import { PROVISIONAL_BRAND_LINES } from "@/lib/design/tokens";
 
 export default async function HomePage() {
   const session = await getServerSession();
 
   return (
     <AppShell session={session}>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-[#E7E2D8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
+      {/* Editorial Hero — Intelligent Playfulness */}
+      <section className="border-b-2 border-[#171717] bg-[#F5F1E8]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FBF3E4] text-[#8A5A20] text-xs font-medium border border-[#E7D3B0]">
+              <div className="inline-flex items-center gap-2 px-3 py-1 border-2 border-[#171717] bg-[#FBE34D] text-[#171717] text-xs font-mono font-bold uppercase tracking-wider">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Phase 2 Synthetic Development Sandbox · Not for Real Student Data
+                Phase 6B Synthetic Sandbox · NZ Ages 8–13 Pilot Scope
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-[#181A19] leading-[1.1]">
-                Personalised study guidance built on curriculum rigour and trust.
+              <h1 className="font-editorial text-5xl sm:text-6xl lg:text-7xl tracking-tight text-[#171717] leading-[0.98]">
+                Different brains.
+                <br />
+                <span className="italic">Different ways.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-[#575B58] leading-relaxed max-w-2xl">
-                Studdzi is being built as a curriculum-bounded adaptive study
-                platform from primary school through university. This sandbox
-                demonstrates Phase 1 and Phase 2 foundations—including
-                Classroom Intelligence, teacher-method constraints, and
-                assessment planning—using synthetic accounts and deterministic
-                placeholders only. Production child-safety certification,
-                verified guardian identity proofing, and live AI providers are
-                not yet enabled.
+              <p className="text-base sm:text-lg text-[#171717]/80 leading-relaxed max-w-xl">
+                A personal AI tutor for New Zealand Mathematics and English
+                (Years 4–9) that respects how your teacher wants work shown,
+                adapts to how you figure things out, and keeps private student
+                records strictly separated in Vault 1.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href={session ? "/dashboard" : "/auth"}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#1E4D45] text-white text-sm font-medium hover:bg-[#163B35] transition-colors shadow-sm"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 border-2 border-[#171717] bg-[#171717] text-[#F5F1E8] text-sm font-graphic font-bold hover:bg-[#079CF5] hover:text-[#171717] transition-colors min-h-[48px]"
                 >
-                  {session ? "Open Student Dashboard" : "Enter Synthetic Sandbox"}
+                  {session ? "Open Student Home" : "Enter Synthetic Sandbox"}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                <Link
-                  href="/onboarding"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-[#E7E2D8] text-[#181A19] text-sm font-medium hover:bg-[#F3EFE7] transition-colors"
-                >
-                  Preview Onboarding Flow
-                </Link>
+                {session?.role === "ADMIN" && (
+                  <Link
+                    href="/founder-demo"
+                    className="inline-flex items-center gap-2 px-5 py-3.5 border-2 border-[#171717] bg-[#FBE34D] text-[#171717] text-sm font-graphic font-bold hover:bg-[#F5B9D3] transition-colors min-h-[48px]"
+                  >
+                    <Palette className="w-4 h-4" />
+                    Founder Design Review
+                  </Link>
+                )}
+              </div>
+
+              {/* Provisional Brand Voice Strip */}
+              <div className="pt-4 border-t border-[#171717]/20 flex flex-wrap gap-x-5 gap-y-1.5 text-xs font-mono text-[#4A4A46]">
+                {PROVISIONAL_BRAND_LINES.slice(1).map((line) => (
+                  <span key={line}>— {line}</span>
+                ))}
               </div>
             </div>
 
-            {/* Structured Architecture Preview Card */}
-            <div className="lg:col-span-5">
-              <div className="bg-white border border-[#E7E2D8] rounded-2xl p-6 sm:p-7 shadow-sm space-y-5">
-                <div className="flex items-center justify-between border-b border-[#E7E2D8] pb-4">
-                  <div>
-                    <p className="text-xs font-mono uppercase tracking-wider text-[#575B58]">
-                      Three-Vault Architecture
-                    </p>
-                    <h2 className="font-serif text-xl font-medium text-[#181A19] mt-0.5">
-                      Separation by Design
-                    </h2>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-md bg-[#FBF3E4] text-[#8A5A20] text-xs font-mono">
-                    Phase 2 Sandbox
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E7E2D8]">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-semibold text-[#1E4D45]">
-                        VAULT 1 · PRIVATE
-                      </span>
-                      <Lock className="w-3.5 h-3.5 text-[#1E4D45]" />
-                    </div>
-                    <p className="text-xs text-[#575B58] mt-1 leading-relaxed">
-                      Student profiles, guardian links, private uploads, mastery
-                      estimates, versioned consents, and audit logs. Strictly
-                      server-isolated per account.
-                    </p>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E7E2D8]">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-semibold text-[#B87A3D]">
-                        VAULT 2 · RESEARCH (DISABLED)
-                      </span>
-                      <Database className="w-3.5 h-3.5 text-[#B87A3D]" />
-                    </div>
-                    <p className="text-xs text-[#575B58] mt-1 leading-relaxed">
-                      Separately permissioned minimised outcomes. Opt-in
-                      disabled by default; zero raw messages, schoolwork, or
-                      identifiable records.
-                    </p>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E7E2D8]">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-semibold text-[#181A19]">
-                        VAULT 3 · PROPRIETARY IP
-                      </span>
-                      <Cpu className="w-3.5 h-3.5 text-[#181A19]" />
-                    </div>
-                    <p className="text-xs text-[#575B58] mt-1 leading-relaxed">
-                      Evidence-based teaching strategies and Studdzi Learning
-                      Model (SLM) interfaces. Independently deployable with zero
-                      student PII.
-                    </p>
-                  </div>
-                </div>
-              </div>
+            <div className="lg:col-span-5 space-y-4">
+              <ConceptualStillLife
+                concept="knotted-pencil"
+                className="aspect-[4/3] w-full"
+              />
+              <p className="text-xs font-mono text-[#4A4A46]">
+                Provisional Creative Direction: bold solid colour fields,
+                tangible everyday objects, and calm reading surfaces inside
+                active workspaces.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Educational Stages */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="max-w-2xl mb-10">
-          <p className="text-xs font-mono uppercase tracking-wider text-[#1E4D45] mb-2">
-            Built to Grow With Every Learner
+      {/* Equal Flagship Subject Identities: Mathematics & English */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider text-[#4A4A46]">
+              Initial Pilot Subjects · Equal Product Craft
+            </p>
+            <h2 className="font-editorial text-4xl text-[#171717] mt-1">
+              Mathematics &amp; English, built to think aloud.
+            </h2>
+          </div>
+          <p className="text-xs text-[#4A4A46] max-w-sm">
+            Architected to expand cleanly to Science, History, Geography, Art,
+            and older students from primary through university.
           </p>
-          <h2 className="font-serif text-3xl font-medium text-[#181A19]">
-            One coherent platform from primary foundations to university proofs.
-          </h2>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="border-2 border-[#171717] bg-[#079CF5] text-[#171717] flex flex-col justify-between">
+            <div className="p-6 space-y-3">
+              <span className="inline-block px-2.5 py-0.5 bg-[#171717] text-[#F5F1E8] text-[11px] font-mono uppercase">
+                Mathematics · NZ Years 4–9
+              </span>
+              <h3 className="font-editorial text-4xl leading-none">
+                See the structure before the shortcut.
+              </h3>
+              <p className="text-sm leading-relaxed">
+                Manipulable fraction bars, number lines, step-by-step long
+                division, geometry, introductory algebra, and a digital working
+                canvas — all schema-validated and faithful to your teacher&apos;s
+                method.
+              </p>
+            </div>
+            <div className="px-6 pb-6">
+              <ConceptualStillLife
+                concept="fraction-citrus"
+                className="aspect-[16/10] w-full"
+              />
+            </div>
+          </div>
+
+          <div className="border-2 border-[#171717] bg-[#FF382C] text-[#F5F1E8] flex flex-col justify-between">
+            <div className="p-6 space-y-3">
+              <span className="inline-block px-2.5 py-0.5 bg-[#171717] text-[#F5F1E8] text-[11px] font-mono uppercase">
+                English · NZ Years 4–9
+              </span>
+              <h3 className="font-editorial text-4xl leading-none">
+                Evidence, voice, and room for real ideas.
+              </h3>
+              <p className="text-sm leading-relaxed text-[#F5F1E8]/95">
+                Interactive reading-evidence highlighting, vocabulary in
+                context, PEEL paragraph drafting, and constructive rubric
+                feedback that respects multiple valid answers and never writes
+                assessed work for the student.
+              </p>
+            </div>
+            <div className="px-6 pb-6">
+              <ConceptualStillLife
+                concept="folded-book"
+                className="aspect-[16/10] w-full"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Three-Vault Trust Strip */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+        <div className="border-2 border-[#171717] bg-[#FFFDF8] p-6 sm:p-8 grid md:grid-cols-3 gap-6">
           {[
             {
-              stage: "Primary School",
-              age: "Ages 6–11 · Planned Guardian-Supervised Model",
-              desc: "Designed for uncluttered scaffolding with clear numbered steps and age-appropriate guardian controls (synthetic guardian links only in this sandbox).",
-              icon: Sparkles,
+              tag: "VAULT 1 · PRIVATE STUDENT",
+              color: "#079CF5",
+              body: "Private profiles, guardian links, encrypted schoolwork uploads, and longitudinal evidence. Strictly server-isolated per account.",
             },
             {
-              stage: "Secondary School",
-              age: "Ages 12–17 · Curriculum & Assessment Focus",
-              desc: "Built to anchor revision to teacher-specified methods, rubric criteria, and uploaded classroom materials (synthetic curriculum examples in this sandbox).",
-              icon: BookOpen,
+              tag: "VAULT 2 · RESEARCH (OFF)",
+              color: "#FBE34D",
+              body: "Production research ingestion is hard-disabled. Future minimised research requires separate guardian opt-in and independent PIA.",
             },
             {
-              stage: "University",
-              age: "Ages 18+ · Independent Rigour",
-              desc: "Socratic inquiry, contrasting cases, and proof-level verification without infantilising visuals or generic chatbot shortcuts.",
-              icon: GraduationCap,
+              tag: "VAULT 3 · PROPRIETARY IP",
+              color: "#C4D98B",
+              body: "Pedagogy Library, Educational Visual Tool Registry, and experimental SLM prototypes — zero student PII dependencies.",
             },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.stage}
-                className="bg-white border border-[#E7E2D8] rounded-2xl p-6 space-y-3"
-              >
-                <div className="w-10 h-10 rounded-xl bg-[#EAF2EF] text-[#1E4D45] flex items-center justify-center">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h3 className="font-serif text-xl font-medium text-[#181A19]">
-                  {item.stage}
-                </h3>
-                <p className="text-xs font-mono text-[#B87A3D]">{item.age}</p>
-                <p className="text-sm text-[#575B58] leading-relaxed">
-                  {item.desc}
-                </p>
+          ].map((vault) => (
+            <div key={vault.tag} className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className="w-3 h-3 border border-[#171717] inline-block"
+                  style={{ backgroundColor: vault.color }}
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-mono font-bold text-[#171717]">
+                  {vault.tag}
+                </span>
+                <Lock className="w-3.5 h-3.5 text-[#4A4A46] ml-auto" />
               </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Core Modules Matrix */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-        <div className="bg-white border border-[#E7E2D8] rounded-2xl p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E7E2D8]">
-            <div>
-              <p className="text-xs font-mono uppercase tracking-wider text-[#1E4D45] mb-1">
-                Modular Architecture
+              <p className="text-xs text-[#4A4A46] leading-relaxed">
+                {vault.body}
               </p>
-              <h2 className="font-serif text-2xl font-medium text-[#181A19]">
-                Seven Separated Core Systems
-              </h2>
             </div>
-            <p className="text-xs text-[#575B58] max-w-md">
-              Phase 1 establishes documented interfaces, server-side guards, and
-              deterministic placeholders while clearly distinguishing future
-              capabilities.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-6">
-            {CORE_PRODUCT_MODULES.map((mod) => (
-              <div
-                key={mod.module}
-                className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E7E2D8] flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="text-xs font-mono font-semibold text-[#181A19]">
-                      {mod.module}
-                    </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#EAF2EF] text-[#1E4D45]">
-                      {"vault" in mod ? mod.vault : "CROSS_CUTTING"}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#575B58] leading-relaxed">
-                    {mod.implemented[0]}
-                  </p>
-                </div>
-                <p className="text-[11px] text-[#8A5A20] border-t border-[#E7E2D8] pt-2">
-                  Next phase: {mod.notYetImplemented[0]}
-                </p>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </section>
     </AppShell>

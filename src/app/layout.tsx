@@ -1,16 +1,43 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Newsreader, JetBrains_Mono } from "next/font/google";
+import {
+  Bodoni_Moda,
+  Bricolage_Grotesque,
+  Instrument_Serif,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+  Space_Grotesk,
+} from "next/font/google";
 import "./globals.css";
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+  display: "swap",
+});
+
+const bodoniModa = Bodoni_Moda({
+  subsets: ["latin"],
+  variable: "--font-bodoni-moda",
+  display: "swap",
+});
+
+const bricolageGrotesque = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-plus-jakarta",
-  display: "swap",
-});
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-newsreader",
   display: "swap",
 });
 
@@ -21,9 +48,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Studdzi — Adaptive Curriculum-Bounded Education Platform",
+  title: "studdzi — Personal Tutor Experience (Phase 6B Synthetic Sandbox)",
   description:
-    "Phase 1 Technical Foundation for Studdzi: a curriculum-restricted, child-safe, personalised educational platform built with a three-vault privacy architecture.",
+    "Intelligent playfulness meets curriculum-bounded adaptive tutoring for Mathematics and English. Synthetic demonstration sandbox only.",
 };
 
 export default function RootLayout({
@@ -34,9 +61,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+      className={`${instrumentSerif.variable} ${bodoniModa.variable} ${bricolageGrotesque.variable} ${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#FAF8F4] text-[#181A19] antialiased selection:bg-[#1E4D45]/15">
+      <body className="min-h-screen bg-[#F5F1E8] text-[#171717] antialiased selection:bg-[#FBE34D] selection:text-[#171717]">
         {children}
       </body>
     </html>

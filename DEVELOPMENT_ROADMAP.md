@@ -59,6 +59,12 @@
 - Remediated Phase 5B math vision fixtures (`MM6A-03/06/08`, 1.00 recall across low/high/tiled, 0 truncations) and layered prompt-extraction defence (15/15 untouched Maths/English 8–13 safety suite, 0 missed, 0/6 benign false positives; $0.063298 spend).
 - Implemented provider-independent managed identity adapter, 14-step fail-closed guardian consent workflow, physical three-vault topology & inter-vault contracts, AES-256-GCM private object storage adapter, fail-closed malware/quarantine pipeline, self-service data export & verified deletion, operational kill switches, cost model, founder decision pack, and amended Phase 6B product experience plan.
 
-## Phase 6B — Age-Adaptive Product Experience, Voice/Text Parity & External Reviews (Planned · Awaiting Approval)
+## Phase 6B — Personal Tutor Experience, Brand Identity, Voice Intelligence & Interactive Learning (Completed · Synthetic Sandbox)
 
-- Build age-adaptive Maths + English student & guardian UX for ages 8–9, 10–11, and 12–13 (interactive math notation/graphs/working canvas, English rubric drafting studio, provider-independent voice/text parity prototype on synthetic data), collect blinded NZ Maths & English educator reviews, and execute founder-approved cloud provisioning + legal/safeguarding sign-off before any supervised pilot.
+- Built "Intelligent playfulness" modular design system (provisional palette, 3 free SIL OFL type voices, 3 lowercase wordmarks, original conceptual still-life SVG placeholders, expandable subject identities, built-in `A+ Text` and `Reduced Motion` controls).
+- Built private ADMIN-only Founder Design Review & Six-Journey Sandbox (`/founder-demo`) comparing 3 homepage explorations (Editorial, Graphic, Conceptual), Approach A vs Approach B tutor identities, and all 6 reproducible fictional NZ Years 4–9 (ages 8–13) Maths & English journeys across Student, Guardian, and Administrator perspectives.
+- Implemented versioned `tutor-personality-v1.0.0`, modular `DeterministicSyntheticVoiceAdapter` with mandatory pre-playback input/output safety screening and live-voice hard lock, schema-validated `Educational Visual Tool Registry` (14 Maths + 8 English types), Interactive Maths & English Studios, 4-step Camera Capture Guide on `/resources`, 6-stage non-competitive `/progress`, privacy-bounded `/guardian`, and 8-entry `Experimental Pedagogy Research Register` ($0.00 Phase 6B API spend).
+
+## Phase 6C — Founder Brand Lock, External Reviews & Approved Cloud Provisioning (Planned · Awaiting Approval)
+
+- Finalise founder-approved brand direction & original photography, complete independent NZ Privacy Act legal, PIA, specialist child-safeguarding, WCAG AA accessibility, and NZ Maths & English educator reviews, and provision founder-approved cloud infrastructure before any supervised pilot (`PHASE_6C_IMPLEMENTATION_PLAN.md`).

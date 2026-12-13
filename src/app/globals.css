@@ -1,26 +1,100 @@
 @import "tailwindcss" source("../");
 
 @theme inline {
-  --color-canvas: #FAF8F4;
-  --color-surface: #FFFFFF;
-  --color-surface-muted: #F3EFE7;
-  --color-border-warm: #E7E2D8;
-  --color-ink: #181A19;
-  --color-ink-muted: #575B58;
-  --color-forest: #1E4D45;
-  --color-forest-dark: #163B35;
-  --color-sage-tint: #EAF2EF;
-  --color-ochre: #B87A3D;
-  --color-ochre-tint: #FBF3E4;
+  /* Studdzi Phase 6B Provisional Exploratory Palette */
+  --color-electric-blue: #079CF5;
+  --color-tomato-red: #FF382C;
+  --color-lemon-yellow: #FBE34D;
+  --color-bubblegum-pink: #F5B9D3;
+  --color-turquoise: #43C8C6;
+  --color-apple-green: #C4D98B;
+  --color-paper: #F5F1E8;
+  --color-paper-surface: #FFFDF8;
+  --color-paper-border: #DDD6C7;
+  --color-ink: #171717;
+  --color-ink-muted: #4A4A46;
 
+  /* Backwards-compatible semantic tokens */
+  --color-canvas: #F5F1E8;
+  --color-surface: #FFFDF8;
+  --color-surface-muted: #EDE7DA;
+  --color-border-warm: #DDD6C7;
+  --color-forest: #171717;
+  --color-forest-dark: #000000;
+  --color-sage-tint: #E5F4FE;
+  --color-ochre: #FF382C;
+  --color-ochre-tint: #FEF4C7;
+
+  /* Three Complementary Typographic Voices */
+  --font-editorial: var(--font-instrument-serif), Georgia, serif;
+  --font-bodoni: var(--font-bodoni-moda), Georgia, serif;
+  --font-graphic: var(--font-bricolage), var(--font-space-grotesk), ui-sans-serif, sans-serif;
+  --font-space: var(--font-space-grotesk), ui-sans-serif, sans-serif;
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
+html {
+  font-size: 16px;
+}
+
+html[data-text-scale="large"] {
+  font-size: 18px;
+}
+
+html[data-text-scale="xlarge"] {
+  font-size: 20px;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
 body {
-  background-color: var(--color-canvas);
+  background-color: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-bodoni {
+  font-family: var(--font-bodoni);
+}
+
+.font-graphic {
+  font-family: var(--font-graphic);
+}
+
+.font-space {
+  font-family: var(--font-space);
+}
+
+@keyframes studdzi-subtle-pulse {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.studdzi-gentle-float {
+  animation: studdzi-subtle-pulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studdzi-gentle-float {
+    animation: none !important;
+  }
 }

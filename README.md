@@ -127,6 +127,11 @@ All seeded accounts have `isSynthetic = true` and share the sandbox password `St
 - `PRODUCTION_INFRASTRUCTURE_ARCHITECTURE.md` / `MANAGED_IDENTITY_ARCHITECTURE.md` / `GUARDIAN_CONSENT_WORKFLOW.md` / `PHYSICAL_VAULT_SEPARATION.md` — NZ 8–13 Maths & English pilot infrastructure, identity, consent & 3-vault separation
 - `SECURE_OBJECT_STORAGE.md` / `MALWARE_SCANNING_ARCHITECTURE.md` / `DATA_LIFECYCLE_POLICY.md` / `AI_PROVIDER_PRIVACY_REQUIREMENTS.md` / `INCIDENT_RESPONSE_RUNBOOK.md` — Encrypted storage, fail-closed malware quarantine, data lifecycle, AI privacy & incident response
 - `PHASE_6B_PRODUCT_EXPERIENCE_PLAN.md` — Age-adaptive NZ 8–13 Maths & English voice/text UX plan
+- `PHASE_6B_REPORT.md` / `FOUNDER_DESIGN_REVIEW.md` / `FOUNDER_DEMONSTRATION_GUIDE.md` — Phase 6B completion report, 3 homepage explorations & Replit preview instructions
+- `STUDDZI_BRAND_IDENTITY.md` / `STUDDZI_CREATIVE_DIRECTION.md` / `STUDDZI_PRODUCT_DESIGN_SYSTEM.md` / `BRAND_ASSET_REGISTER.md` — Provisional brand identity, creative direction, design system & asset provenance
+- `STUDENT_EXPERIENCE_ARCHITECTURE.md` / `TUTOR_IDENTITY_CONCEPTS.md` / `TUTOR_PERSONALITY_CONFIGURATION.md` / `VOICE_TUTORING_ARCHITECTURE.md` — Personal tutor UX, identity approaches A/B, personality v1.0.0 & modular voice architecture
+- `INTERACTIVE_MATHS_WORKSPACE.md` / `INTERACTIVE_ENGLISH_WORKSPACE.md` / `EDUCATIONAL_VISUAL_TOOL_REGISTRY.md` / `GUARDIAN_EXPERIENCE.md` — Interactive Maths & English studios, validated visual tool registry & Guardian workspace
+- `ACCESSIBILITY_REVIEW_CHECKLIST.md` / `EXPERIMENTAL_PEDAGOGY_RESEARCH_REGISTER.md` / `PHASE_6C_IMPLEMENTATION_PLAN.md` — Accessibility checklist, experimental pedagogy register & Phase 6C plan
 - `SAFETY_POLICY.md` — Child safety requirements, immutable rules, and placeholder disclaimers
 - `DATA_GOVERNANCE.md` — Three-vault privacy engineering, consents, retention, and deletion
 - `IP_AND_MODEL_OWNERSHIP.md` — SLM independence, Vault 3 ownership, and training restrictions

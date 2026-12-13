@@ -36,3 +36,12 @@ Studdzi separates two distinct intelligence layers so the business builds defens
 | Studdzi-trained synthetic prototype parameters | `models/slm-statistical-prototype-0.5.0/model-artifact.json` (SHA-256 `c51ad6608eb8dd669abc96a0a5db3bed01d36b2b4dafe74dec5e03f04ca93db3`) | Trained offline on 100% synthetic data; Vault 3 `ExperimentalModelRecord` (`SYNTHETIC_EXPERIMENTAL_ONLY`) |
 | Synthetic training & evaluation datasets | `training/train_slm_v050.py`, `fixtures/` | 100% synthetic; never mixed with real student data |
 | Future approved research datasets | Vault 2 (`MinimisedResearchOutcome`, currently 0 rows) | Hard-disabled; requires legal, PIA, ethics & consent sign-off |
+
+## 5. Phase 6B Brand, Design & Visual Asset Provenance (`BRAND_ASSET_REGISTER.md`)
+| Asset Category | Provenance | Approval / Licensing Status |
+| --- | --- | --- |
+| Provisional `studdzi` Wordmarks (A/B/C), Design Tokens & Educational Visual Tool Registry | Studdzi-authored (`src/lib/design/`, `src/components/brand/`, `src/modules/visual-tools/`) | Provisional — awaiting founder sign-off & trademark clearance before commercial launch |
+| Conceptual Still-Life & Tutor Identity SVG Placeholders | Studdzi-authored temporary placeholders (`ConceptualArtworks.tsx`) | Temporary placeholders — zero copyrighted reference artworks reproduced; pending commissioned original photography |
+| Web Fonts (`Instrument Serif`, `Bodoni Moda`, `Bricolage Grotesque`, `Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`) | Open-source third-party (SIL OFL 1.1 via `next/font/google`) | Free commercial use under SIL OFL; Studdzi does not claim exclusive ownership |
+| UI Icons (`lucide-react`) | Open-source third-party (ISC licence) | Permissive open-source; Studdzi does not claim exclusive ownership |
+| Creative Design References (broad graphic principles) | Non-production creative reference only | **Not authorised production assets**; zero reproduction permitted |

@@ -1,8 +1,75 @@
-import { AlertTriangle, Award, Cpu, TrendingUp } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { resolveActiveStudentContext } from "@/lib/ui/active-context";
 import { getStudentDashboardData } from "@/modules/student-intelligence";
-import { studdziLearningModel } from "@/modules/slm";
 import { AppShell, UnauthenticatedGate } from "@/components/AppShell";
+
+type ProgressStageKey =
+  | "introduced"
+  | "practising"
+  | "assisted"
+  | "independent"
+  | "retained"
+  | "review";
+
+interface ProgressStageMeta {
+  key: ProgressStageKey;
+  label: string;
+  colour: string;
+  description: string;
+}
+
+const PROGRESS_STAGES: readonly ProgressStageMeta[] = [
+  {
+    key: "introduced",
+    label: "Topics introduced",
+    colour: "#F5F1E8",
+    description: "You have started exploring the idea.",
+  },
+  {
+    key: "practising",
+    label: "Being practised",
+    colour: "#F5B9D3",
+    description: "Building familiarity step by step.",
+  },
+  {
+    key: "assisted",
+    label: "Understood with assistance",
+    colour: "#FBE34D",
+    description: "Makes sense with a hint or visual guide.",
+  },
+  {
+    key: "independent",
+    label: "Independently demonstrated",
+    colour: "#079CF5",
+    description: "Solved or explained on your own.",
+  },
+  {
+    key: "retained",
+    label: "Retained over time",
+    colour: "#C4D98B",
+    description: "Still solid when revisited later.",
+  },
+  {
+    key: "review",
+    label: "Ready for another review",
+    colour: "#43C8C6",
+    description: "Worth a quick calm refresher soon.",
+  },
+];
+
+function classifyProgressStage(
+  masteryLevel: number,
+  evidenceCount: number,
+  confidenceInterval: number
+): ProgressStageKey {
+  if (evidenceCount === 0) return "introduced";
+  if (confidenceInterval >= 0.28 && masteryLevel >= 0.5) return "review";
+  if (masteryLevel >= 0.85 && evidenceCount >= 3) return "retained";
+  if (masteryLevel >= 0.72) return "independent";
+  if (masteryLevel >= 0.45) return "assisted";
+  return "practising";
+}
 
 export default async function ProgressPage() {
   const { session, studentProfileId } = await resolveActiveStudentContext();
@@ -10,134 +77,154 @@ export default async function ProgressPage() {
   if (!session || !studentProfileId) {
     return (
       <AppShell session={session}>
-        <UnauthenticatedGate screenName="Learning Progress Dashboard" />
+        <UnauthenticatedGate screenName="Learning Progress" />
       </AppShell>
     );
   }
 
-  const [profile, activeModel] = await Promise.all([
-    getStudentDashboardData(session, studentProfileId),
-    studdziLearningModel.getActiveModelVersion(),
-  ]);
+  const profile = await getStudentDashboardData(session, studentProfileId);
+
+  const grouped: Record<
+    ProgressStageKey,
+    Array<{ id: string; subject: string; title: string; focus?: string }>
+  > = {
+    introduced: [],
+    practising: [],
+    assisted: [],
+    independent: [],
+    retained: [],
+    review: [],
+  };
+
+  for (const m of profile.masteryEstimates) {
+    const stage = classifyProgressStage(
+      m.masteryLevel,
+      m.evidenceCount,
+      m.confidenceInterval
+    );
+    const notes = Array.isArray(m.misconceptionNotes)
+      ? (m.misconceptionNotes as string[])
+      : [];
+    grouped[stage].push({
+      id: m.id,
+      subject: m.subject.name,
+      title: m.objective.title,
+      focus: notes[0],
+    });
+  }
 
   return (
     <AppShell session={session}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-[#171717] pb-6">
           <div>
-            <p className="text-xs font-mono uppercase tracking-wider text-[#1E4D45]">
-              Student Intelligence · Vault 1 + Vault 3 SLM Metadata
+            <p className="text-xs font-mono uppercase tracking-wider text-[#4A4A46]">
+              Individual Learning Journey · Zero Peer Rankings
             </p>
-            <h1 className="font-serif text-3xl font-medium text-[#181A19] mt-1">
-              Learning Progress & Mastery Estimates
+            <h1 className="font-editorial text-4xl sm:text-5xl text-[#171717] mt-1">
+              Your Learning Progress
             </h1>
-            <p className="text-sm text-[#575B58] mt-1">
-              Objective-level mastery estimates, active misconceptions to
-              address, and recorded learning outcomes.
+            <p className="text-sm text-[#4A4A46] mt-2 max-w-2xl">
+              See what you&apos;ve explored, what you can do with a hint, what
+              you&apos;ve shown on your own, and what&apos;s worth a quick
+              refresher. These are helpful working estimates — not grades or
+              comparisons with anyone else.
             </p>
           </div>
-          {activeModel && (
-            <div className="px-3.5 py-2 rounded-xl bg-white border border-[#E7E2D8] text-xs font-mono text-[#575B58] flex items-center gap-2">
-              <Cpu className="w-3.5 h-3.5 text-[#1E4D45]" />
-              SLM: {activeModel.version}
-            </div>
-          )}
+          <Link
+            href="/study"
+            className="inline-flex items-center gap-2 px-5 py-3 border-2 border-[#171717] bg-[#171717] text-[#F5F1E8] text-xs font-graphic font-bold hover:bg-[#079CF5] hover:text-[#171717] self-start md:self-auto"
+          >
+            Jump Into Next Topic
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
 
-        {/* Mastery Table */}
-        <section className="bg-white border border-[#E7E2D8] rounded-2xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#E7E2D8] flex items-center justify-between">
-            <h2 className="font-serif text-lg font-medium text-[#181A19] flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#1E4D45]" />
-              Mastery by Curriculum Objective
-            </h2>
-            <span className="text-xs text-[#575B58]">
-              {profile.masteryEstimates.length} tracked objectives
-            </span>
-          </div>
-          <div className="divide-y divide-[#E7E2D8]">
-            {profile.masteryEstimates.map((m) => {
-              const pct = Math.round(m.masteryLevel * 100);
-              const misconceptions = Array.isArray(m.misconceptionNotes)
-                ? (m.misconceptionNotes as string[])
-                : [];
-              return (
-                <div key={m.id} className="p-6 space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <span className="text-[11px] font-mono text-[#575B58]">
-                        {m.subject.code} · {m.objective.code} ·{" "}
-                        {m.objective.strand}
-                      </span>
-                      <h3 className="text-base font-medium text-[#181A19]">
-                        {m.objective.title}
-                      </h3>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-[#575B58]">
-                        {m.evidenceCount} evidence items (±
-                        {Math.round(m.confidenceInterval * 100)}%)
-                      </span>
-                      <span className="px-2.5 py-1 rounded-lg bg-[#EAF2EF] text-[#1E4D45] text-sm font-mono font-semibold">
-                        {pct}%
-                      </span>
-                    </div>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-[#F3EFE7] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[#1E4D45]"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                  {misconceptions.length > 0 && (
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {misconceptions.map((note) => (
-                        <span
-                          key={note}
-                          className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-lg bg-[#FBF3E4] text-[#8A5A20]"
+        {/* Six-Stage Editorial Progress Grid */}
+        <section
+          aria-label="Six learning progression stages"
+          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
+          {PROGRESS_STAGES.map((stage) => {
+            const items = grouped[stage.key];
+            return (
+              <div
+                key={stage.key}
+                className="border-2 border-[#171717] bg-[#FFFDF8] flex flex-col"
+              >
+                <div
+                  className="px-4 py-3 border-b-2 border-[#171717] flex items-center justify-between"
+                  style={{ backgroundColor: stage.colour }}
+                >
+                  <h2 className="font-graphic font-bold text-sm text-[#171717]">
+                    {stage.label}
+                  </h2>
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 bg-[#171717] text-[#F5F1E8]">
+                    {items.length}
+                  </span>
+                </div>
+                <div className="p-4 space-y-3 flex-1">
+                  <p className="text-xs text-[#4A4A46]">{stage.description}</p>
+                  {items.length === 0 ? (
+                    <p className="text-xs italic text-[#4A4A46]/80">
+                      Nothing in this stage right now.
+                    </p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {items.map((item) => (
+                        <li
+                          key={item.id}
+                          className="p-2.5 border border-[#171717]/25 bg-[#F5F1E8] text-xs"
                         >
-                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                          Focus area: {note}
-                        </span>
+                          <p className="font-mono text-[10px] uppercase text-[#4A4A46]">
+                            {item.subject}
+                          </p>
+                          <p className="font-graphic font-bold text-[#171717]">
+                            {item.title}
+                          </p>
+                          {item.focus && (
+                            <p className="text-[11px] text-[#4A4A46] mt-0.5">
+                              Next angle: {item.focus}
+                            </p>
+                          )}
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   )}
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </section>
 
-        {/* Recent Learning Outcomes */}
-        <section className="bg-white border border-[#E7E2D8] rounded-2xl p-6 space-y-4">
-          <h2 className="font-serif text-lg font-medium text-[#181A19] flex items-center gap-2">
-            <Award className="w-4 h-4 text-[#B87A3D]" />
-            Recent Recorded Learning Outcomes
+        {/* Recent Practice Moments */}
+        <section className="border-2 border-[#171717] bg-[#FFFDF8] p-6 space-y-4">
+          <h2 className="font-editorial text-2xl text-[#171717] flex items-center gap-2">
+            <BookOpen className="w-5 h-5" />
+            Recent Practice Moments
           </h2>
           {profile.learningOutcomes.length === 0 ? (
-            <p className="text-xs text-[#575B58]">
-              No learning outcomes recorded yet.
+            <p className="text-xs text-[#4A4A46]">
+              Complete a short study session to see your recent practice notes
+              here.
             </p>
           ) : (
             <div className="grid sm:grid-cols-2 gap-4">
               {profile.learningOutcomes.map((o) => (
                 <div
                   key={o.id}
-                  className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E7E2D8] space-y-1.5"
+                  className="p-4 border border-[#171717] bg-[#F5F1E8] space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#181A19]">
+                    <span className="text-xs font-graphic font-bold text-[#171717]">
                       {o.subject.name}
                     </span>
-                    <span className="text-xs font-mono text-[#1E4D45]">
-                      {Math.round(o.scoreNormalized * 100)}% · {o.confidenceBand}
+                    <span className="text-[11px] font-mono text-[#4A4A46]">
+                      {o.confidenceBand}
                     </span>
                   </div>
-                  <p className="text-xs text-[#575B58]">
-                    {o.objective?.title ?? "General curriculum item"}
-                  </p>
-                  <p className="text-[11px] font-mono text-[#575B58]">
-                    Strategy: {o.strategyKeyUsed} · {o.outcomeType}
+                  <p className="text-sm text-[#171717]">
+                    {o.objective?.title ?? "General curriculum practice"}
                   </p>
                 </div>
               ))}

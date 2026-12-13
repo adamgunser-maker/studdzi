@@ -3,10 +3,9 @@
  *
  * Signs in through the real /auth UI using seeded synthetic demonstration
  * accounts (no authentication bypasses, no real student data, no secrets).
- * Run in CI via: npx playwright test
+ * Covers desktop, tablet, and mobile viewports plus Phase 6B Founder Demo RBAC.
  */
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 import { test, expect } from "@playwright/test";
 
 const DEMO_PASSWORD = "Studdzi-Synthetic-Demo-2026!";
@@ -48,7 +47,6 @@ for (const persona of PERSONAS) {
     await page.waitForURL(`**${persona.expectedPath}`);
     await expect(page.locator("h1")).toContainText(persona.expectedHeading);
 
-    // Verify core screens load cleanly without exposing internal stack traces
     for (const route of ["/subjects", "/assessments", "/resources", "/progress", "/privacy"]) {
       await page.goto(route);
       await expect(page.locator("h1")).toBeVisible();
@@ -56,7 +54,7 @@ for (const persona of PERSONAS) {
   });
 }
 
-test("student completes synthetic tutoring turn and views session review", async ({
+test("student completes synthetic tutoring turn and views interactive Maths & English studios", async ({
   page,
 }) => {
   await page.goto("/auth");
@@ -65,6 +63,38 @@ test("student completes synthetic tutoring turn and views session review", async
   await page.click('button[type="submit"]');
   await page.waitForURL("**/dashboard");
 
-  await page.goto("/study");
-  await expect(page.locator("h1")).toBeVisible();
+  await page.goto("/study?subject=mathematics");
+  await expect(page.locator("h1")).toContainText(/Mathematics Tutor Session/i);
+
+  await page.goto("/study?subject=english");
+  await expect(page.locator("h1")).toContainText(/English Tutor Session/i);
+
+  // Student must be blocked from ADMIN-only Founder Design Review
+  await page.goto("/founder-demo");
+  await expect(page.locator("h1")).toContainText(/Administrator Access Required/i);
+});
+
+test("admin accesses private Founder Design Review across desktop, tablet, and mobile viewports", async ({
+  page,
+}) => {
+  await page.goto("/auth");
+  await page.fill("#email", "admin.synthetic@studdzi.demo");
+  await page.fill("#password", DEMO_PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForURL("**/dashboard");
+
+  for (const vp of [
+    { width: 1280, height: 800 },
+    { width: 834, height: 1112 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(vp);
+    await page.goto("/founder-demo");
+    await expect(page.locator("h1")).toContainText(/Founder Design Review/i);
+    // Verify no horizontal overflow on responsive viewports
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2
+    );
+    expect(hasOverflow).toBe(false);
+  }
 });
