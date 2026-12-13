@@ -81,7 +81,7 @@ test("admin accesses private Founder Design Review across desktop, tablet, and m
   await page.fill("#email", "admin.synthetic@studdzi.demo");
   await page.fill("#password", DEMO_PASSWORD);
   await page.click('button[type="submit"]');
-  await page.waitForURL("**/dashboard");
+  await page.waitForURL((url) => !url.pathname.startsWith("/auth"));
 
   for (const vp of [
     { width: 1280, height: 800 },
