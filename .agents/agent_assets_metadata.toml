@@ -42,3 +42,45 @@ mtime_ms = 1797204285350
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/e1d76ef0-e56a-43c6-a933-dd0aafe17ee5/e2149a96-283b-4a8f-a0ec-fac2f78fd9eb"
 storage_version_token = "1797204820934850"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "TW77pdBfvcm2sfhN-q5UL"
+uri = "file://screenshots/phase6b1-marketing-desktop.jpg"
+type = "image"
+title = "Phase 6B.1 — Marketing Homepage Desktop (1280×800)"
+description = "Full-bleed editorial poster sequence: Electric Blue Hero, Lemon Yellow Maths, Bubblegum Pink English, and Tomato Red Brand Statement."
+logical_id = "318bb2a4-86ba-42a1-84d8-0105b0b10c0a"
+content_hash = "sha256:0f6693e2fb48f8e9a755b7e611389ff683989f7220eba0ed7fe2058f0c6fa7d5"
+size = 159524
+mtime_ms = 1797205662606
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/318bb2a4-86ba-42a1-84d8-0105b0b10c0a/73ef1549-7ec2-4010-a4f8-7d88be9f46ef"
+storage_version_token = "1797205868832874"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "MH3iSJmfOogOWMcY3k-7o"
+uri = "file://screenshots/phase6b1-marketing-tablet.jpg"
+type = "image"
+title = "Phase 6B.1 — Marketing Homepage Tablet (834×1112)"
+description = "Tablet preview showing seamless Electric Blue header, bold studdzi. wordmark, oversized serif headline, and unbordered photography slot."
+logical_id = "ac540b69-3540-44d2-88e8-718aee75bc8c"
+content_hash = "sha256:633fae32c9a755204b2254aceb68a609493ee90d62d8687d8df56d79b83a3ac2"
+size = 43198
+mtime_ms = 1797205664662
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/ac540b69-3540-44d2-88e8-718aee75bc8c/b46d8b0b-897d-4830-8f93-19f152163b38"
+storage_version_token = "1797205869302872"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "Iaj7kKYitUSOTJdl8hNd_"
+uri = "file://screenshots/phase6b1-marketing-mobile.jpg"
+type = "image"
+title = "Phase 6B.1 — Marketing Homepage Mobile (390×844)"
+description = "Mobile stacked composition bringing both the headline and hero photography slot into view immediately with zero overflow."
+logical_id = "623471b0-5a69-46c9-b61a-8fba4115d486"
+content_hash = "sha256:77610406c6c755cb2a47660078374c83575d111040fd3d67ec182735f895c099"
+size = 28878
+mtime_ms = 1797205666190
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/623471b0-5a69-46c9-b61a-8fba4115d486/3bf22740-a009-44d2-bd5d-9471f4a3625a"
+storage_version_token = "1797205869792251"
+content_type = "image/jpeg"
