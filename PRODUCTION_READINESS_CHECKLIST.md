@@ -15,7 +15,9 @@
 | External AI provider under-18 terms & contractual ZDR/DPA | **Not contracted** (`store: false` header only) | Legal counsel + vendor enterprise agreement |
 | Independent child-safeguarding review & escalation protocol | **Deterministic + moderation prototype only** | Specialist child-safeguarding advisor |
 | Security incident response runbook & breach notification | **Drafting required** | Security & legal counsel |
-| Independent educator approval of Pedagogy Library & rubrics | **Packets staged (`PENDING_HUMAN_EDUCATOR_REVIEW`)** | Qualified Primary/Secondary/University educators |
+| Independent educator approval of Pedagogy Library & rubrics | **Packets staged (`PENDING_HUMAN_EDUCATOR_REVIEW`) — expand to NZ Years 4–9 Maths + English (ages 8–9, 10–11, 12–13)** | Qualified NZ Primary/Intermediate/Junior-Secondary Maths & English educators |
 | Formal Privacy Impact Assessment & Differential Privacy for Vault 2 research | **Synthetic sandbox only (Production Vault 2 hard-disabled)** | Independent privacy engineer + legal counsel |
 | Ethics & educator review board for real-student educational research protocols | **Not established** (`SYNTHETIC_SANDBOX_ONLY`) | Independent ethics & education review board |
 | Independent validation of statistical SLM on consented real-student cohorts | **Synthetic prototype only (`slm-statistical-prototype-0.5.0`, barred from active tutoring)** | Educators + statistician + safeguarding reviewer |
+| Managed identity provider (Clerk / alt) & real parental ID verification | **Provider-independent adapters implemented (synthetic); zero paid accounts provisioned** | Founder provider approval + NZ Privacy Act legal counsel |
+| Physical 3-vault PostgreSQL separation, private encrypted S3 & production malware scanning | **Adapters & fail-closed quarantine pipeline implemented (synthetic); cloud unprovisioned** | Founder infrastructure approval + independent PIA |

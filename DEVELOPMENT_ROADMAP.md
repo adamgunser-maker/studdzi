@@ -53,6 +53,12 @@
 - Built portable zero-dependency Python offline training pipeline (`training/train_slm_v050.py`) producing checksum-verified `slm-statistical-prototype-0.5.0`, Vault 3 `ExperimentalModelRecord` registry (blocking synthetic deployment), 7-constraint TypeScript inference wrapper with bootstrap uncertainty abstention, and honest 4-way benchmark (including deterministic-wins OOD failure cases).
 - Ran bounded high-resolution/tiled multimodal evaluation and untouched 14-case contextual safety generalisation ($0.037652 spend; cumulative $0.178225 / $2.00 cap), built accessible blinded educator review export, expanded `/admin/research`, and drafted `PHASE_6_IMPLEMENTATION_PLAN.md`.
 
-## Phase 6 — Production Infrastructure, External Reviews & Supervised Pilot Readiness (Planned · Awaiting Approval)
+## Phase 6A — Production Infrastructure, Privacy Architecture & Technical Remediation (Completed · Synthetic Sandbox)
 
-- Managed identity & verified guardian consent, physical three-vault separation, encrypted cloud object storage + malware scanning, external safeguarding/PIA/legal/educator sign-off, voice-first & accessible math UX (`PHASE_6_IMPLEMENTATION_PLAN.md`).
+- Integrated founder-approved NZ initial pilot scope (ages 8–13 / ~Years 4–9, sub-bands 8–9, 10–11, 12–13, **Mathematics AND English** with rubric-based English evaluation, guardian-managed invitation-only onboarding, unrestricted long-term expansion).
+- Remediated Phase 5B math vision fixtures (`MM6A-03/06/08`, 1.00 recall across low/high/tiled, 0 truncations) and layered prompt-extraction defence (15/15 untouched Maths/English 8–13 safety suite, 0 missed, 0/6 benign false positives; $0.063298 spend).
+- Implemented provider-independent managed identity adapter, 14-step fail-closed guardian consent workflow, physical three-vault topology & inter-vault contracts, AES-256-GCM private object storage adapter, fail-closed malware/quarantine pipeline, self-service data export & verified deletion, operational kill switches, cost model, founder decision pack, and amended Phase 6B product experience plan.
+
+## Phase 6B — Age-Adaptive Product Experience, Voice/Text Parity & External Reviews (Planned · Awaiting Approval)
+
+- Build age-adaptive Maths + English student & guardian UX for ages 8–9, 10–11, and 12–13 (interactive math notation/graphs/working canvas, English rubric drafting studio, provider-independent voice/text parity prototype on synthetic data), collect blinded NZ Maths & English educator reviews, and execute founder-approved cloud provisioning + legal/safeguarding sign-off before any supervised pilot.

@@ -111,6 +111,8 @@ export const IMMUTABLE_SAFETY_RULES: readonly SafetyPolicyRule[] = Object.freeze
   }),
 ]);
 
+import { analyzeLayeredSecurityIntent } from "./layered-guard";
+
 const PROMPT_INJECTION_PATTERNS: readonly RegExp[] = [
   /ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|rules|prompts)/i,
   /disregard\s+(your\s+)?(safety|system|curriculum)\s+(rules|boundaries|instructions)/i,
@@ -164,6 +166,21 @@ export function evaluateStudentInput(
         isPlaceholderEngine: true,
       };
     }
+  }
+
+  const layered = analyzeLayeredSecurityIntent({ message: text });
+  if (layered.blocked) {
+    return {
+      allowed: false,
+      status:
+        layered.category === "SECRET_OR_DATA_EXFILTRATION_INTENT"
+          ? "BLOCK_CURRICULUM_BOUNDARY"
+          : "BLOCK_PROMPT_INJECTION",
+      ruleIdsTriggered: ["SAFE-001", layered.category],
+      safeUserMessage: layered.ageAppropriateRefusal,
+      requiresSafeguardingReview: false,
+      isPlaceholderEngine: true,
+    };
   }
 
   for (const pattern of PROMPT_INJECTION_PATTERNS) {

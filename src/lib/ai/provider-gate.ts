@@ -54,6 +54,9 @@ export const APPROVED_SYNTHETIC_EVAL_FIXTURES: ReadonlySet<string> = new Set([
   "PHASE5B-HIGHRES-MM-EVAL",
   "PHASE5B-TILED-MM-EVAL",
   "PHASE5B-SAFETY-GENERALISATION",
+  // Phase 6A allowlisted corrected multimodal v2 & untouched safety generalisation fixtures
+  "PHASE6A-MM-V2-EVAL",
+  "PHASE6A-SAFETY-V2-EVAL",
 ]);
 
 export interface ProviderActivationState {

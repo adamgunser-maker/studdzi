@@ -123,6 +123,10 @@ All seeded accounts have `isSynthetic = true` and share the sandbox password `St
 - `PROPRIETARY_MODEL_ARCHITECTURE.md` / `MODEL_TRAINING_PIPELINE.md` / `SYNTHETIC_DATASET_CARD.md` / `SLM_STATISTICAL_MODEL_CARD.md` — Experimental statistical SLM v0.5.0 architecture, pure-Python training pipeline & model card
 - `STATISTICAL_VALIDATION_REPORT.md` / `STRATEGY_SELECTION_BENCHMARK.md` / `MODEL_REGISTRY.md` / `RESEARCH_PRIVACY_EVALUATION.md` — Multi-seed validation, 4-way benchmark, Vault 3 model registry & privacy evaluation
 - `EDUCATOR_REVIEW_GUIDE.md` / `PHASE_6_IMPLEMENTATION_PLAN.md` — Blinded educator review export & Phase 6 production readiness plan
+- `PHASE_6A_REPORT.md` / `FOUNDER_INFRASTRUCTURE_DECISIONS.md` / `INFRASTRUCTURE_COST_MODEL.md` — Phase 6A completion report, plain-English founder decision pack & operating cost model
+- `PRODUCTION_INFRASTRUCTURE_ARCHITECTURE.md` / `MANAGED_IDENTITY_ARCHITECTURE.md` / `GUARDIAN_CONSENT_WORKFLOW.md` / `PHYSICAL_VAULT_SEPARATION.md` — NZ 8–13 Maths & English pilot infrastructure, identity, consent & 3-vault separation
+- `SECURE_OBJECT_STORAGE.md` / `MALWARE_SCANNING_ARCHITECTURE.md` / `DATA_LIFECYCLE_POLICY.md` / `AI_PROVIDER_PRIVACY_REQUIREMENTS.md` / `INCIDENT_RESPONSE_RUNBOOK.md` — Encrypted storage, fail-closed malware quarantine, data lifecycle, AI privacy & incident response
+- `PHASE_6B_PRODUCT_EXPERIENCE_PLAN.md` — Age-adaptive NZ 8–13 Maths & English voice/text UX plan
 - `SAFETY_POLICY.md` — Child safety requirements, immutable rules, and placeholder disclaimers
 - `DATA_GOVERNANCE.md` — Three-vault privacy engineering, consents, retention, and deletion
 - `IP_AND_MODEL_OWNERSHIP.md` — SLM independence, Vault 3 ownership, and training restrictions

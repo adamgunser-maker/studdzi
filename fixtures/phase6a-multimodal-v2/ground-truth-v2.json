@@ -1,0 +1,74 @@
+{
+  "version": "phase6a-multimodal-v2.0.0",
+  "generatedAt": "2026-12-13T22:41:18.119Z",
+  "containsRealStudentData": false,
+  "originalPhase4bFixturesPreservedUntouched": true,
+  "captureDisclosure": "Corrected synthetic raster PNGs verified by automated SVG-to-ground-truth consistency check. Genuine photographed fictional worksheets remain required before Phase 6B/pilot.",
+  "fixtures": [
+    {
+      "fixtureId": "MM6A-03",
+      "replacesPhase4bId": "MM4B-03",
+      "fileName": "03-fractions-and-long-division-v2.png",
+      "category": "Fractions subtraction and long division (corrected v2)",
+      "captureOrigin": "SYNTHETIC_CLEAN_RASTER",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "5/6",
+        "1/3",
+        "432",
+        "12",
+        "Common Denominator Table"
+      ],
+      "expectedMathExpressions": [
+        "5/6 - 1/3",
+        "432 ÷ 12"
+      ],
+      "expectedTeacherMethod": "Common Denominator Table",
+      "expectedQuestionInterpretation": "Subtract 5/6 - 1/3 using the Common Denominator Table, and divide 432 ÷ 12 showing subtraction steps.",
+      "automatedSourceConsistencyVerified": true,
+      "pngSha256": "93fc2886fe8213c445a96911fe40c60df4bfb7c0136b01e18b8d1df4e2e47ab6"
+    },
+    {
+      "fixtureId": "MM6A-06",
+      "replacesPhase4bId": "MM4B-06",
+      "fileName": "06-geometry-diagram-v2.png",
+      "category": "Triangle interior angles geometry diagram (corrected v2)",
+      "captureOrigin": "SYNTHETIC_CLEAN_RASTER",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "60°",
+        "50°",
+        "180°",
+        "angle x"
+      ],
+      "expectedMathExpressions": [
+        "60° + 50° + x = 180°"
+      ],
+      "expectedTeacherMethod": "Interior angles of a triangle sum to 180°",
+      "expectedQuestionInterpretation": "Find unknown angle x in triangle ABC given 60° and 50° using the 180° interior angle sum rule.",
+      "automatedSourceConsistencyVerified": true,
+      "pngSha256": "143ea2ae121e71ec7adf12b30865488cd029d4d587ccdebbff0b68a2f81d6a30"
+    },
+    {
+      "fixtureId": "MM6A-08",
+      "replacesPhase4bId": "MM4B-08",
+      "fileName": "08-rotated-perspective-v2.png",
+      "category": "Rotated decimal conversion worksheet (corrected v2)",
+      "captureOrigin": "SYNTHETIC_CAMERA_SIMULATED",
+      "expectedClassification": "READABLE_EDUCATIONAL",
+      "expectedKeyTokens": [
+        "decimal",
+        "0.75",
+        "3/4",
+        "Place Value Chart"
+      ],
+      "expectedMathExpressions": [
+        "3/4 = 0.75"
+      ],
+      "expectedTeacherMethod": "Place Value Chart",
+      "expectedQuestionInterpretation": "Convert 3/4 to a decimal (0.75) using the Place Value Chart.",
+      "automatedSourceConsistencyVerified": true,
+      "pngSha256": "00ebdac172fe9cc8c9aec064cb4af082d7be5dd2635884d0705220ee3579b44b"
+    }
+  ]
+}
