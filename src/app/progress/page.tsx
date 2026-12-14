@@ -1,71 +1,35 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  Calendar,
+  CheckCircle2,
+  Pencil,
+  RefreshCw,
+  Star,
+  Target,
+} from "lucide-react";
 import { resolveActiveStudentContext } from "@/lib/ui/active-context";
 import { getStudentDashboardData } from "@/modules/student-intelligence";
 import { AppShell, UnauthenticatedGate } from "@/components/AppShell";
+import { TutorCharacter } from "@/components/brand/TutorCharacter";
 
-type ProgressStageKey =
-  | "introduced"
-  | "practising"
-  | "assisted"
-  | "independent"
+type EvidenceBucket =
   | "retained"
-  | "review";
+  | "independent"
+  | "assisted"
+  | "practising"
+  | "insufficient";
 
-interface ProgressStageMeta {
-  key: ProgressStageKey;
-  label: string;
-  colour: string;
-  description: string;
-}
-
-const PROGRESS_STAGES: readonly ProgressStageMeta[] = [
-  {
-    key: "introduced",
-    label: "Topics introduced",
-    colour: "#F5F1E8",
-    description: "You have started exploring the idea.",
-  },
-  {
-    key: "practising",
-    label: "Being practised",
-    colour: "#F5B9D3",
-    description: "Building familiarity step by step.",
-  },
-  {
-    key: "assisted",
-    label: "Understood with assistance",
-    colour: "#FBE34D",
-    description: "Makes sense with a hint or visual guide.",
-  },
-  {
-    key: "independent",
-    label: "Independently demonstrated",
-    colour: "#079CF5",
-    description: "Solved or explained on your own.",
-  },
-  {
-    key: "retained",
-    label: "Retained over time",
-    colour: "#C4D98B",
-    description: "Still solid when revisited later.",
-  },
-  {
-    key: "review",
-    label: "Ready for another review",
-    colour: "#43C8C6",
-    description: "Worth a quick calm refresher soon.",
-  },
-];
-
-function classifyProgressStage(
+function classifyEvidenceBucket(
   masteryLevel: number,
   evidenceCount: number,
   confidenceInterval: number
-): ProgressStageKey {
-  if (evidenceCount === 0) return "introduced";
-  if (confidenceInterval >= 0.28 && masteryLevel >= 0.5) return "review";
-  if (masteryLevel >= 0.85 && evidenceCount >= 3) return "retained";
+): EvidenceBucket {
+  if (evidenceCount === 0) return "insufficient";
+  if (masteryLevel >= 0.85 && evidenceCount >= 3 && confidenceInterval < 0.28) {
+    return "retained";
+  }
   if (masteryLevel >= 0.72) return "independent";
   if (masteryLevel >= 0.45) return "assisted";
   return "practising";
@@ -77,27 +41,26 @@ export default async function ProgressPage() {
   if (!session || !studentProfileId) {
     return (
       <AppShell session={session}>
-        <UnauthenticatedGate screenName="Learning Progress" />
+        <UnauthenticatedGate screenName="My Progress" />
       </AppShell>
     );
   }
 
   const profile = await getStudentDashboardData(session, studentProfileId);
 
-  const grouped: Record<
-    ProgressStageKey,
+  const buckets: Record<
+    EvidenceBucket,
     Array<{ id: string; subject: string; title: string; focus?: string }>
   > = {
-    introduced: [],
-    practising: [],
-    assisted: [],
-    independent: [],
     retained: [],
-    review: [],
+    independent: [],
+    assisted: [],
+    practising: [],
+    insufficient: [],
   };
 
   for (const m of profile.masteryEstimates) {
-    const stage = classifyProgressStage(
+    const bucket = classifyEvidenceBucket(
       m.masteryLevel,
       m.evidenceCount,
       m.confidenceInterval
@@ -105,7 +68,7 @@ export default async function ProgressPage() {
     const notes = Array.isArray(m.misconceptionNotes)
       ? (m.misconceptionNotes as string[])
       : [];
-    grouped[stage].push({
+    buckets[bucket].push({
       id: m.id,
       subject: m.subject.name,
       title: m.objective.title,
@@ -113,124 +76,290 @@ export default async function ProgressPage() {
     });
   }
 
-  return (
-    <AppShell session={session}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-[#171717] pb-6">
-          <div>
-            <p className="text-xs font-mono uppercase tracking-wider text-[#4A4A46]">
-              Individual Learning Journey · Zero Peer Rankings
-            </p>
-            <h1 className="font-editorial text-4xl sm:text-5xl text-[#171717] mt-1">
-              Your Learning Progress
-            </h1>
-            <p className="text-sm text-[#4A4A46] mt-2 max-w-2xl">
-              See what you&apos;ve explored, what you can do with a hint, what
-              you&apos;ve shown on your own, and what&apos;s worth a quick
-              refresher. These are helpful working estimates — not grades or
-              comparisons with anyone else.
-            </p>
-          </div>
-          <Link
-            href="/study"
-            className="inline-flex items-center gap-2 px-5 py-3 border-2 border-[#171717] bg-[#171717] text-[#F5F1E8] text-xs font-graphic font-bold hover:bg-[#079CF5] hover:text-[#171717] self-start md:self-auto"
-          >
-            Jump Into Next Topic
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
+  const figuredOut = [...buckets.retained, ...buckets.independent];
+  const workingOn = [...buckets.assisted, ...buckets.practising];
+  const nextAssessment = profile.assessments[0] ?? null;
 
-        {/* Six-Stage Editorial Progress Grid */}
-        <section
-          aria-label="Six learning progression stages"
-          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
-        >
-          {PROGRESS_STAGES.map((stage) => {
-            const items = grouped[stage.key];
-            return (
-              <div
-                key={stage.key}
-                className="border-2 border-[#171717] bg-[#FFFDF8] flex flex-col"
-              >
-                <div
-                  className="px-4 py-3 border-b-2 border-[#171717] flex items-center justify-between"
-                  style={{ backgroundColor: stage.colour }}
-                >
-                  <h2 className="font-graphic font-bold text-sm text-[#171717]">
-                    {stage.label}
-                  </h2>
-                  <span className="font-mono text-xs font-bold px-2 py-0.5 bg-[#171717] text-[#F5F1E8]">
-                    {items.length}
-                  </span>
-                </div>
-                <div className="p-4 space-y-3 flex-1">
-                  <p className="text-xs text-[#4A4A46]">{stage.description}</p>
-                  {items.length === 0 ? (
-                    <p className="text-xs italic text-[#4A4A46]/80">
-                      Nothing in this stage right now.
+  const summaryStatement =
+    figuredOut.length > 0
+      ? `You have shown independent or retained understanding on ${figuredOut.length} topic${
+          figuredOut.length === 1 ? "" : "s"
+        }, with ${workingOn.length} topic${
+          workingOn.length === 1 ? "" : "s"
+        } currently in guided practice.`
+      : workingOn.length > 0
+      ? `You are actively building understanding across ${workingOn.length} topic${
+          workingOn.length === 1 ? "" : "s"
+        }. Keep working step by step on paper — every attempt builds real evidence.`
+      : "There isn't enough learning evidence recorded yet. Complete a short Maths or English session to start tracking what's clicking.";
+
+  // Spaced retrieval target for "Check what I remember"
+  const retrievalTarget =
+    buckets.retained[0] ?? buckets.independent[0] ?? workingOn[0] ?? null;
+  const retrievalHref = retrievalTarget?.subject
+    .toLowerCase()
+    .includes("english")
+    ? "/study?subject=english&mode=practice"
+    : "/study?subject=mathematics&mode=practice";
+
+  return (
+    <AppShell session={session} headerBg="#079CF5">
+      {/* TOMATO RED (#FF382C) PROGRESS BANNER */}
+      <section className="w-full bg-[#FF382C] text-[#111111]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-6 sm:py-8 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8">
+          <h1 className="font-editorial text-[3.5rem] sm:text-[4.75rem] lg:text-[5.5rem] leading-[0.9] tracking-[-0.02em] text-[#111111]">
+            My progress.
+          </h1>
+          <div className="hidden sm:block w-px h-14 bg-[#111111]/40" aria-hidden="true" />
+          <p className="text-base sm:text-xl font-medium text-[#111111] max-w-lg leading-snug">
+            A look at what you&apos;ve learned, what&apos;s clicking, and
+            what&apos;s next.
+          </p>
+        </div>
+      </section>
+
+      {/* WARM OFF-WHITE (#F8F5ED) PROGRESS CANVAS — SQUARE PANELS, APPROVED PALETTE ONLY (NO LAVENDER) */}
+      <section className="w-full bg-[#F8F5ED] text-[#111111]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-10 sm:py-12 space-y-10">
+          <div className="grid lg:grid-cols-12 gap-8 items-start">
+            {/* LEFT: Supporting Tutor Character */}
+            <div className="lg:col-span-3 lg:border-r lg:border-[#111111]/25 lg:pr-6 flex flex-col items-center lg:items-start gap-3">
+              <TutorCharacter
+                state={figuredOut.length > 0 ? "encouraging" : "understanding"}
+                size="md"
+              />
+              <p className="text-xs text-[#4A4A46] leading-relaxed text-center lg:text-left">
+                Working estimates based on your recorded practice — never peer
+                rankings or grades.
+              </p>
+            </div>
+
+            {/* RIGHT: Square Colour-Field Summary Panels (Approved Palette Only) */}
+            <div className="lg:col-span-9 space-y-5">
+              {/* Top Panel — Lemon Yellow (#FBE34D) */}
+              <div className="bg-[#FBE34D] text-[#111111] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <h2 className="font-editorial text-3xl sm:text-4xl leading-[0.98] shrink-0">
+                  Look how far
+                  <br />
+                  you&apos;ve come.
+                </h2>
+                <div className="hidden md:block w-px h-14 bg-[#111111]/35 shrink-0" />
+                <p className="text-sm sm:text-base text-[#111111] leading-relaxed flex-1">
+                  {summaryStatement}
+                </p>
+                <Star className="w-8 h-8 shrink-0 hidden sm:block" />
+              </div>
+
+              {/* Three Square Panels — Pink, Turquoise, Electric Blue (NO LAVENDER) */}
+              <div className="grid md:grid-cols-3 gap-5">
+                {/* What you've figured out. — Bubblegum Pink (#F5B9D3) */}
+                <div className="bg-[#F5B9D3] text-[#111111] p-6 space-y-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-editorial text-3xl leading-[0.98]">
+                      What you&apos;ve
+                      <br />
+                      figured out.
+                    </h3>
+                    <CheckCircle2 className="w-6 h-6 shrink-0 mt-1" />
+                  </div>
+                  {figuredOut.length === 0 ? (
+                    <p className="text-sm text-[#111111]/85 leading-relaxed">
+                      Not enough independent evidence yet — keep practising and
+                      topics you solve on your own will appear here.
                     </p>
                   ) : (
-                    <ul className="space-y-2">
-                      {items.map((item) => (
-                        <li
-                          key={item.id}
-                          className="p-2.5 border border-[#171717]/25 bg-[#F5F1E8] text-xs"
-                        >
-                          <p className="font-mono text-[10px] uppercase text-[#4A4A46]">
-                            {item.subject}
-                          </p>
-                          <p className="font-graphic font-bold text-[#171717]">
-                            {item.title}
-                          </p>
-                          {item.focus && (
-                            <p className="text-[11px] text-[#4A4A46] mt-0.5">
-                              Next angle: {item.focus}
-                            </p>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
+                    <p className="text-sm text-[#111111] leading-relaxed">
+                      {figuredOut
+                        .slice(0, 3)
+                        .map((i) => i.title)
+                        .join(", ")}
+                      .
+                    </p>
+                  )}
+                </div>
+
+                {/* What we're working on. — Turquoise (#40C9C6) */}
+                <div className="bg-[#40C9C6] text-[#111111] p-6 space-y-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-editorial text-3xl leading-[0.98]">
+                      What we&apos;re
+                      <br />
+                      working on.
+                    </h3>
+                    <Target className="w-6 h-6 shrink-0 mt-1" />
+                  </div>
+                  {workingOn.length === 0 ? (
+                    <p className="text-sm text-[#111111]/85 leading-relaxed">
+                      No topics currently in guided practice. Pick a Maths or
+                      English topic to begin.
+                    </p>
+                  ) : (
+                    <p className="text-sm text-[#111111] leading-relaxed">
+                      {workingOn
+                        .slice(0, 3)
+                        .map((i) => i.title)
+                        .join(", ")}
+                      .
+                    </p>
+                  )}
+                </div>
+
+                {/* What's coming up. — Electric Blue (#079CF5) */}
+                <div className="bg-[#079CF5] text-[#111111] p-6 space-y-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-editorial text-3xl leading-[0.98]">
+                      What&apos;s
+                      <br />
+                      coming up.
+                    </h3>
+                    <Calendar className="w-6 h-6 shrink-0 mt-1" />
+                  </div>
+                  {nextAssessment ? (
+                    <p className="text-sm text-[#111111] leading-relaxed">
+                      <strong>{nextAssessment.title}</strong> on{" "}
+                      {new Date(nextAssessment.dueDate).toLocaleDateString(
+                        "en-NZ",
+                        { day: "numeric", month: "short" }
+                      )}
+                      . Let&apos;s build a short calm plan to help you feel
+                      ready.
+                    </p>
+                  ) : (
+                    <p className="text-sm text-[#111111]/90 leading-relaxed">
+                      No upcoming assessments added yet. Upload a class sheet
+                      when you have a test coming up.
+                    </p>
                   )}
                 </div>
               </div>
-            );
-          })}
-        </section>
-
-        {/* Recent Practice Moments */}
-        <section className="border-2 border-[#171717] bg-[#FFFDF8] p-6 space-y-4">
-          <h2 className="font-editorial text-2xl text-[#171717] flex items-center gap-2">
-            <BookOpen className="w-5 h-5" />
-            Recent Practice Moments
-          </h2>
-          {profile.learningOutcomes.length === 0 ? (
-            <p className="text-xs text-[#4A4A46]">
-              Complete a short study session to see your recent practice notes
-              here.
-            </p>
-          ) : (
-            <div className="grid sm:grid-cols-2 gap-4">
-              {profile.learningOutcomes.map((o) => (
-                <div
-                  key={o.id}
-                  className="p-4 border border-[#171717] bg-[#F5F1E8] space-y-1"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-graphic font-bold text-[#171717]">
-                      {o.subject.name}
-                    </span>
-                    <span className="text-[11px] font-mono text-[#4A4A46]">
-                      {o.confidenceBand}
-                    </span>
-                  </div>
-                  <p className="text-sm text-[#171717]">
-                    {o.objective?.title ?? "General curriculum practice"}
-                  </p>
-                </div>
-              ))}
             </div>
-          )}
-        </section>
+          </div>
+
+          {/* BOTTOM ACTION STRIP (Matches 09-progress.png) */}
+          <div className="pt-6 border-t border-[#111111]/20 grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm font-medium">
+            <Link
+              href="/subjects"
+              className="inline-flex items-center gap-2.5 py-2 hover:opacity-70"
+            >
+              <BookOpen className="w-4 h-4 shrink-0" />
+              Review past learning
+            </Link>
+            <Link
+              href={retrievalHref}
+              className="inline-flex items-center gap-2.5 py-2 font-bold hover:opacity-70"
+            >
+              <RefreshCw className="w-4 h-4 shrink-0" />
+              Check what I remember
+            </Link>
+            <Link
+              href="/study"
+              className="inline-flex items-center gap-2.5 py-2 hover:opacity-70"
+            >
+              <Pencil className="w-4 h-4 shrink-0" />
+              Practise next
+            </Link>
+            <Link
+              href="/assessments"
+              className="inline-flex items-center gap-2.5 py-2 hover:opacity-70"
+            >
+              <Calendar className="w-4 h-4 shrink-0" />
+              My learning plan
+            </Link>
+          </div>
+
+          {/* HONEST EVIDENCE BREAKDOWN BY CATEGORY */}
+          <div className="pt-8 border-t border-[#111111]/20 space-y-6">
+            <div>
+              <h2 className="font-editorial text-3xl text-[#111111]">
+                Evidence behind your progress
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4A4A46] mt-1">
+                We separate assisted answers from independent work, and track
+                whether ideas stick when revisited later.
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              {(
+                [
+                  {
+                    key: "retained",
+                    label: "Retained over time",
+                    bg: "#FBE34D",
+                  },
+                  {
+                    key: "independent",
+                    label: "Recent independent",
+                    bg: "#079CF5",
+                  },
+                  {
+                    key: "assisted",
+                    label: "Recent assisted",
+                    bg: "#F5B9D3",
+                  },
+                  {
+                    key: "practising",
+                    label: "Needs more practice",
+                    bg: "#40C9C6",
+                  },
+                  {
+                    key: "insufficient",
+                    label: "Not enough evidence yet",
+                    bg: "#EFEAE0",
+                  },
+                ] as const
+              ).map((col) => {
+                const items = buckets[col.key];
+                return (
+                  <div
+                    key={col.key}
+                    className="bg-[#FFFDF8] border border-[#111111]/20 flex flex-col"
+                  >
+                    <div
+                      className="px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-[#111111]"
+                      style={{ backgroundColor: col.bg }}
+                    >
+                      <span>{col.label}</span>
+                      <span>{items.length}</span>
+                    </div>
+                    <div className="p-3.5 space-y-2 text-xs flex-1">
+                      {items.length === 0 ? (
+                        <p className="text-[#4A4A46]">None right now.</p>
+                      ) : (
+                        items.map((item) => (
+                          <div
+                            key={item.id}
+                            className="pb-2 border-b border-[#111111]/10 last:border-b-0"
+                          >
+                            <p className="text-[10px] uppercase tracking-wider text-[#4A4A46]">
+                              {item.subject}
+                            </p>
+                            <p className="font-semibold text-[#111111]">
+                              {item.title}
+                            </p>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* BOTTOM BACK BAR */}
+      <div className="w-full bg-[#111111] text-[#F8F5ED] border-b border-[#F8F5ED]/15">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-3.5 text-xs sm:text-sm font-medium">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 hover:text-[#FBE34D] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to home
+          </Link>
+        </div>
       </div>
     </AppShell>
   );

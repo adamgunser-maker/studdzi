@@ -1,86 +1,101 @@
-/**
- * Studdzi Phase 6B.1 — Reusable Founder-Supplied Photographic Asset Slots
- *
- * The founder will supply original art-directed conceptual still-life photography
- * (.webp, .jpg, .jpeg, or .png) placed in public/brand-assets/.
- * Until supplied, each slot renders a minimal, borderless placeholder integrated
- * directly into its full-bleed colour field (zero cartoon SVG illustrations,
- * zero stock photography, zero paid AI image generation).
- */
-
-export type BrandPhotoSlotId =
+export type PhotoSlotId =
   | "marketing-hero"
   | "marketing-maths"
   | "marketing-english"
+  | "marketing-discovery"
+  | "marketing-understanding"
+  | "marketing-progress"
+  | "student-hero"
   | "student-maths"
   | "student-english";
 
-export interface BrandPhotoSlotSpec {
-  id: BrandPhotoSlotId;
-  /** Workspace-relative public URL when the founder drops the file into public/brand-assets/ */
-  expectedPublicPath: string;
-  acceptedFormats: readonly ("webp" | "jpg" | "jpeg" | "png")[];
+export interface PhotoSlotSpec {
+  id: PhotoSlotId;
+  title: string;
+  assetPath: string;
+  alt: string;
+  surfaceColour: string;
   recommendedAspect: string;
-  backgroundFieldHex: string;
-  artDirectionBrief: string;
-  altText: string;
-  provenanceStatus: "AWAITING_FOUNDER_ORIGINAL_PHOTOGRAPHY";
+  priority?: boolean;
 }
 
-export const FOUNDER_PHOTO_SLOTS: Record<BrandPhotoSlotId, BrandPhotoSlotSpec> = {
+/**
+ * Approved Phase 6B.2 conceptual photography slots supplied in Studdzi-Production-Handover.zip.
+ * All six photographs are optimised WebP versions of the original 1536x1024 studio stills.
+ */
+export const FOUNDER_PHOTO_SLOTS: Record<PhotoSlotId, PhotoSlotSpec> = {
   "marketing-hero": {
     id: "marketing-hero",
-    expectedPublicPath: "/brand-assets/hero-object.webp",
-    acceptedFormats: ["webp", "jpg", "jpeg", "png"],
-    recommendedAspect: "4:5 or 1:1 (min 1400px)",
-    backgroundFieldHex: "#079CF5",
-    artDirectionBrief:
-      "Single large conceptual physical object shot against Electric Blue (#079CF5) with crisp directional studio lighting and clean shadow — representing curiosity and figuring things out.",
-    altText: "Studdzi conceptual still-life hero photograph",
-    provenanceStatus: "AWAITING_FOUNDER_ORIGINAL_PHOTOGRAPHY",
+    title: "Curiosity — Knotted yellow pencil",
+    assetPath: "/brand-assets/hero-object.webp",
+    alt: "A yellow pencil tied in a playful knot on an Electric Blue background",
+    surfaceColour: "#079CF5",
+    recommendedAspect: "3:2",
+    priority: true,
   },
   "marketing-maths": {
     id: "marketing-maths",
-    expectedPublicPath: "/brand-assets/maths-object.webp",
-    acceptedFormats: ["webp", "jpg", "jpeg", "png"],
-    recommendedAspect: "4:3 (min 1400px)",
-    backgroundFieldHex: "#FBE34D",
-    artDirectionBrief:
-      "Single familiar physical object manipulated to show proportion, pattern, or geometry directly on Lemon Yellow (#FBE34D).",
-    altText: "Conceptual still-life photograph representing Mathematics",
-    provenanceStatus: "AWAITING_FOUNDER_ORIGINAL_PHOTOGRAPHY",
+    title: "Mathematics — Segmented orange",
+    assetPath: "/brand-assets/maths-object.webp",
+    alt: "An orange sliced into clear fractional segments on a Lemon Yellow background",
+    surfaceColour: "#FBE34D",
+    recommendedAspect: "3:2",
   },
   "marketing-english": {
     id: "marketing-english",
-    expectedPublicPath: "/brand-assets/english-object.webp",
-    acceptedFormats: ["webp", "jpg", "jpeg", "png"],
-    recommendedAspect: "4:3 (min 1400px)",
-    backgroundFieldHex: "#F5B9D3",
-    artDirectionBrief:
-      "Single tactile book, paper, or physical letterform object shot directly on Bubblegum Pink (#F5B9D3) representing imagination and reading between the lines.",
-    altText: "Conceptual still-life photograph representing English",
-    provenanceStatus: "AWAITING_FOUNDER_ORIGINAL_PHOTOGRAPHY",
+    title: "English — Book taking flight",
+    assetPath: "/brand-assets/english-object.webp",
+    alt: "An open book with pages rising like a bird in flight on a Bubblegum Pink background",
+    surfaceColour: "#F5B9D3",
+    recommendedAspect: "3:2",
+  },
+  "marketing-discovery": {
+    id: "marketing-discovery",
+    title: "Discovery — Pencil-shaving question mark",
+    assetPath: "/brand-assets/discovery.webp",
+    alt: "A question mark formed from wooden pencil shavings on a Tomato Red background",
+    surfaceColour: "#FF382C",
+    recommendedAspect: "3:2",
+  },
+  "marketing-understanding": {
+    id: "marketing-understanding",
+    title: "Understanding — Tangled red cord",
+    assetPath: "/brand-assets/understanding.webp",
+    alt: "A red cord untangling from a knot into a straight line",
+    surfaceColour: "#F8F5ED",
+    recommendedAspect: "3:2",
+  },
+  "marketing-progress": {
+    id: "marketing-progress",
+    title: "Progress — Staircase emerging from a book",
+    assetPath: "/brand-assets/progress.webp",
+    alt: "A miniature staircase rising out of an open book",
+    surfaceColour: "#F8F5ED",
+    recommendedAspect: "3:2",
+  },
+  "student-hero": {
+    id: "student-hero",
+    title: "Student Home — Knotted yellow pencil",
+    assetPath: "/brand-assets/hero-object.webp",
+    alt: "A yellow pencil tied in a knot on Electric Blue",
+    surfaceColour: "#079CF5",
+    recommendedAspect: "3:2",
+    priority: true,
   },
   "student-maths": {
     id: "student-maths",
-    expectedPublicPath: "/brand-assets/student-maths.webp",
-    acceptedFormats: ["webp", "jpg", "jpeg", "png"],
-    recommendedAspect: "16:10 (min 1200px)",
-    backgroundFieldHex: "#FBE34D",
-    artDirectionBrief:
-      "Clean studio still-life object representing fractions or mathematical structure integrated directly into Lemon Yellow (#FBE34D).",
-    altText: "Mathematics workspace conceptual photograph",
-    provenanceStatus: "AWAITING_FOUNDER_ORIGINAL_PHOTOGRAPHY",
+    title: "Student Maths — Segmented orange",
+    assetPath: "/brand-assets/maths-object.webp",
+    alt: "Segmented orange representing fractions and mathematics",
+    surfaceColour: "#FBE34D",
+    recommendedAspect: "3:2",
   },
   "student-english": {
     id: "student-english",
-    expectedPublicPath: "/brand-assets/student-english.webp",
-    acceptedFormats: ["webp", "jpg", "jpeg", "png"],
-    recommendedAspect: "16:10 (min 1200px)",
-    backgroundFieldHex: "#F5B9D3",
-    artDirectionBrief:
-      "Clean studio still-life object representing reading and written voice integrated directly into Bubblegum Pink (#F5B9D3).",
-    altText: "English workspace conceptual photograph",
-    provenanceStatus: "AWAITING_FOUNDER_ORIGINAL_PHOTOGRAPHY",
+    title: "Student English — Book taking flight",
+    assetPath: "/brand-assets/english-object.webp",
+    alt: "Open book with pages shaped like wings representing reading and writing",
+    surfaceColour: "#F5B9D3",
+    recommendedAspect: "3:2",
   },
 };

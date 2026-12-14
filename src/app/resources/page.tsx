@@ -1,7 +1,7 @@
-import { Camera, CheckCircle2, ShieldCheck } from "lucide-react";
 import { resolveActiveStudentContext } from "@/lib/ui/active-context";
 import { getStudentDashboardData } from "@/modules/student-intelligence";
 import { AppShell, UnauthenticatedGate } from "@/components/AppShell";
+import { EditorialUploadClient } from "@/components/workspaces/EditorialUploadClient";
 import { ClassroomWorkspaceClient } from "@/components/ClassroomWorkspaceClient";
 
 export default async function ResourcesPage() {
@@ -10,7 +10,7 @@ export default async function ResourcesPage() {
   if (!session || !studentProfileId) {
     return (
       <AppShell session={session}>
-        <UnauthenticatedGate screenName="Schoolwork Upload & Study Plan" />
+        <UnauthenticatedGate screenName="Schoolwork Upload" />
       </AppShell>
     );
   }
@@ -18,64 +18,44 @@ export default async function ResourcesPage() {
   const profile = await getStudentDashboardData(session, studentProfileId);
 
   return (
-    <AppShell session={session}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <div className="border-b-2 border-[#171717] pb-6 space-y-2">
-          <p className="text-xs font-mono uppercase tracking-wider text-[#4A4A46]">
-            Quarantine-First Private Upload · Fictional Demo Materials Only
-          </p>
-          <h1 className="font-editorial text-4xl sm:text-5xl text-[#171717]">
-            Schoolwork Upload &amp; Study Plan
+    <AppShell session={session} headerBg="#079CF5">
+      {/* TURQUOISE (#40C9C6) UPLOAD BANNER */}
+      <section className="w-full bg-[#40C9C6] text-[#111111]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-6 sm:py-8 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8">
+          <h1 className="font-editorial text-[3.5rem] sm:text-[4.75rem] lg:text-[5.5rem] leading-[0.9] tracking-[-0.02em] text-[#111111]">
+            Upload.
           </h1>
-          <p className="text-sm text-[#4A4A46] max-w-2xl">
-            Add photos of class worksheets or multi-page PDF revision booklets,
-            order your pages, check anything Studdzi wasn&apos;t sure about, and
-            build a calm study plan around your assessment date.
+          <div className="hidden sm:block w-px h-14 bg-[#111111]/40" aria-hidden="true" />
+          <p className="text-base sm:text-xl font-medium text-[#111111] max-w-lg leading-snug">
+            Add your schoolwork so we can help you learn, practise and get ready.
           </p>
         </div>
+      </section>
 
-        {/* Kid-Friendly 4-Step Camera Capture Guide */}
-        <section
-          aria-label="Camera capture guide for schoolwork photos"
-          className="border-2 border-[#171717] bg-[#FBE34D] p-5 sm:p-6 space-y-4"
-        >
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <h2 className="font-graphic font-bold text-base text-[#171717] flex items-center gap-2">
-              <Camera className="w-5 h-5" />
-              Quick Photo Guide (Easy 4-Step Check)
+      {/* Two Differentiated Upload Workflows + Multi-Page Review */}
+      <EditorialUploadClient />
+
+      {/* Preserved Quarantine-First Curriculum Extraction & Study Plan Engine */}
+      <section className="w-full bg-[#F8F5ED] border-t border-[#111111]/15">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-10 space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-editorial text-2xl sm:text-3xl text-[#111111]">
+              Saved materials, extraction review &amp; study plan
             </h2>
-            <span className="text-[11px] font-mono px-2.5 py-1 bg-[#171717] text-[#F5F1E8] inline-flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Every file scanned &amp; checked before reading
+            <span className="text-xs text-[#4A4A46]">
+              Development quarantine active · Production malware scanning pending
             </span>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-[#171717]">
-            {[
-              "1. Lay the page flat on a table in bright light (no big hand shadows).",
-              "2. Fit all four corners of the page inside the camera frame.",
-              "3. Keep teacher instructions and test dates visible so we follow them.",
-              "4. If any number or word looks blurry, we will ask you — we never guess.",
-            ].map((tip) => (
-              <div
-                key={tip}
-                className="p-3 border-2 border-[#171717] bg-[#FFFDF8] flex items-start gap-2"
-              >
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#171717]" />
-                <span>{tip}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <ClassroomWorkspaceClient
-          studentProfileId={profile.id}
-          subjects={profile.subjects.map((s) => ({
-            id: s.id,
-            name: s.name,
-            code: s.code,
-          }))}
-        />
-      </div>
+          <ClassroomWorkspaceClient
+            studentProfileId={profile.id}
+            subjects={profile.subjects.map((s) => ({
+              id: s.id,
+              name: s.name,
+              code: s.code,
+            }))}
+          />
+        </div>
+      </section>
     </AppShell>
   );
 }

@@ -1,0 +1,138 @@
+{
+  "listening": {
+    "animation": "listening.webp",
+    "static": "listening-static.webp",
+    "frame_ms": [
+      180,
+      180,
+      180,
+      180,
+      180,
+      180,
+      180,
+      180,
+      180
+    ],
+    "playback": "event-triggered; no continuous autoplay; waiting replay after 15\u201330 seconds of stillness only",
+    "source": "a_clean_3x3_image_grid_3_columns_3_rows_on_a_l.png"
+  },
+  "thinking": {
+    "animation": "thinking.webp",
+    "static": "thinking-static.webp",
+    "frame_ms": [
+      160,
+      160,
+      200,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250
+    ],
+    "playback": "event-triggered; no continuous autoplay; waiting replay after 15\u201330 seconds of stillness only",
+    "source": "a_3x3_grid_image_3_rows_x_3_columns_with_thin_da.png"
+  },
+  "understanding": {
+    "animation": "understanding.webp",
+    "static": "understanding-static.webp",
+    "frame_ms": [
+      130,
+      130,
+      130,
+      130,
+      130,
+      130,
+      130,
+      130,
+      130
+    ],
+    "playback": "event-triggered; no continuous autoplay; waiting replay after 15\u201330 seconds of stillness only",
+    "source": "a_3x3_grid_nine_panels_on_a_clean_off_white_back.png"
+  },
+  "explaining": {
+    "animation": "explaining.webp",
+    "static": "explaining-static.webp",
+    "frame_ms": [
+      150,
+      150,
+      150,
+      150,
+      150,
+      150,
+      150,
+      150,
+      150
+    ],
+    "playback": "event-triggered; no continuous autoplay; waiting replay after 15\u201330 seconds of stillness only",
+    "source": "a_3x3_grid_of_nine_frames_on_a_creamy_off_white_ba.png"
+  },
+  "encouraging": {
+    "animation": "encouraging.webp",
+    "static": "encouraging-static.webp",
+    "frame_ms": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+    ],
+    "playback": "event-triggered; no continuous autoplay; waiting replay after 15\u201330 seconds of stillness only",
+    "source": "a_clean_3x3_storyboard_grid_thin_light_dividers.png"
+  },
+  "celebrating": {
+    "animation": "celebrating.webp",
+    "static": "celebrating-static.webp",
+    "frame_ms": [
+      110,
+      110,
+      110,
+      110,
+      110,
+      110,
+      110,
+      110,
+      110
+    ],
+    "playback": "event-triggered; no continuous autoplay; waiting replay after 15\u201330 seconds of stillness only",
+    "source": "a_3x3_grid_of_frames_3_columns_3_rows_on_a_cre.png"
+  },
+  "reassuring": {
+    "animation": "reassuring.webp",
+    "static": "reassuring-static.webp",
+    "frame_ms": [
+      180,
+      180,
+      180,
+      180,
+      180,
+      180,
+      180,
+      180,
+      180
+    ],
+    "playback": "event-triggered; no continuous autoplay; waiting replay after 15\u201330 seconds of stillness only",
+    "source": "a_3x3_spritesheet_on_warm_off_white_background_sa.png"
+  },
+  "waiting": {
+    "animation": "waiting.webp",
+    "static": "waiting-static.webp",
+    "frame_ms": [
+      400,
+      350,
+      350,
+      50,
+      70,
+      50,
+      350,
+      350,
+      400
+    ],
+    "playback": "event-triggered; no continuous autoplay; waiting replay after 15\u201330 seconds of stillness only",
+    "source": "a_clean_3x3_grid_spritesheet_similar_style_nine_f.png"
+  }
+}

@@ -3,8 +3,8 @@ import {
   Bodoni_Moda,
   Bricolage_Grotesque,
   Instrument_Serif,
+  Inter,
   JetBrains_Mono,
-  Plus_Jakarta_Sans,
   Space_Grotesk,
 } from "next/font/google";
 import "./globals.css";
@@ -17,27 +17,28 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
-const bodoniModa = Bodoni_Moda({
-  subsets: ["latin"],
-  variable: "--font-bodoni-moda",
-  display: "swap",
-});
-
 const bricolageGrotesque = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-bricolage",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  variable: "--font-inter",
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+// Retained for preserved Phase 6B explorations inside /founder-demo
+const bodoniModa = Bodoni_Moda({
   subsets: ["latin"],
-  variable: "--font-plus-jakarta",
+  variable: "--font-bodoni-moda",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
   display: "swap",
 });
 
@@ -48,9 +49,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "studdzi — Personal Tutor Experience (Phase 6B Synthetic Sandbox)",
+  title: "Studdzi — Personal AI Tutor (Private Development Sandbox)",
   description:
-    "Intelligent playfulness meets curriculum-bounded adaptive tutoring for Mathematics and English. Synthetic demonstration sandbox only.",
+    "Different brains. Different ways. A personal AI tutor that adapts how it teaches to how each student learns. Private development sandbox only.",
 };
 
 export default function RootLayout({
@@ -61,9 +62,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${bodoniModa.variable} ${bricolageGrotesque.variable} ${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${instrumentSerif.variable} ${bricolageGrotesque.variable} ${inter.variable} ${bodoniModa.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#F5F1E8] text-[#171717] antialiased selection:bg-[#FBE34D] selection:text-[#171717]">
+      <body className="min-h-screen bg-[#F8F5ED] text-[#111111] antialiased selection:bg-[#FBE34D] selection:text-[#111111]">
         {children}
       </body>
     </html>

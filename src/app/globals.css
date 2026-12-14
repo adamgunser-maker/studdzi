@@ -1,38 +1,39 @@
 @import "tailwindcss" source("../");
 
 @theme inline {
-  /* Studdzi Phase 6B Provisional Exploratory Palette */
+  /* Studdzi Phase 6B.2 Authoritative Design Tokens */
   --color-electric-blue: #079CF5;
-  --color-tomato-red: #FF382C;
   --color-lemon-yellow: #FBE34D;
   --color-bubblegum-pink: #F5B9D3;
-  --color-turquoise: #43C8C6;
-  --color-apple-green: #C4D98B;
-  --color-paper: #F5F1E8;
+  --color-tomato-red: #FF382C;
+  --color-turquoise: #40C9C6;
+  --color-paper: #F8F5ED;
   --color-paper-surface: #FFFDF8;
   --color-paper-border: #DDD6C7;
-  --color-ink: #171717;
+  --color-ink: #111111;
   --color-ink-muted: #4A4A46;
 
   /* Backwards-compatible semantic tokens */
-  --color-canvas: #F5F1E8;
+  --color-canvas: #F8F5ED;
   --color-surface: #FFFDF8;
-  --color-surface-muted: #EDE7DA;
+  --color-surface-muted: #EFEAE0;
   --color-border-warm: #DDD6C7;
-  --color-forest: #171717;
+  --color-forest: #111111;
   --color-forest-dark: #000000;
   --color-sage-tint: #E5F4FE;
   --color-ochre: #FF382C;
   --color-ochre-tint: #FEF4C7;
 
-  /* Three Complementary Typographic Voices */
+  /* Approved Typography */
   --font-editorial: var(--font-instrument-serif), Georgia, serif;
-  --font-bodoni: var(--font-bodoni-moda), Georgia, serif;
-  --font-graphic: var(--font-bricolage), var(--font-space-grotesk), ui-sans-serif, sans-serif;
-  --font-space: var(--font-space-grotesk), ui-sans-serif, sans-serif;
-  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-graphic: var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-instrument-serif), Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Retained for /founder-demo archived explorations */
+  --font-bodoni: var(--font-bodoni-moda), Georgia, serif;
+  --font-space: var(--font-space-grotesk), ui-sans-serif, sans-serif;
 }
 
 html {
