@@ -67,12 +67,24 @@ export default async function StudyPage({
     session.studentProfileId
   );
 
+  const matchedSubject =
+    profile.subjects.find((s) =>
+      activeSubject === "english"
+        ? s.name.toLowerCase().includes("english")
+        : s.name.toLowerCase().includes("math")
+    ) ?? profile.subjects[0];
+
+  const matchedObjective = matchedSubject?.objectives[0];
+
   return (
     <AppShell session={session} headerBg="#079CF5">
-      {/* Approved Editorial Tutor Workspace (Understand -> Have a go -> Review) */}
+      {/* Approved Editorial Tutor Workspace wired to real Vault 1 persistence */}
       <EditorialTutorWorkspace
         subject={activeSubject}
         initialMode={resolvedParams.mode}
+        subjectId={matchedSubject?.id}
+        objectiveId={matchedObjective?.id}
+        objectiveTitle={matchedObjective?.title}
       />
 
       {/* Preserved Stateful Study Relay Session Engine */}

@@ -27,11 +27,20 @@ import type {
 } from "@/modules/tutor/progressive-hint-engine";
 
 type LearningStage = "understand" | "practice" | "review";
-type MathsVisualTab = "fraction-decimal-pct" | "number-line" | "ratio-bars";
+type MathsVisualTab =
+  | "fraction-decimal-pct"
+  | "number-line"
+  | "place-value"
+  | "ratio-bars"
+  | "coordinates"
+  | "geometry";
 
 interface EditorialTutorWorkspaceProps {
   subject: "mathematics" | "english";
   initialMode?: string;
+  subjectId?: string;
+  objectiveId?: string;
+  objectiveTitle?: string;
 }
 
 const ENGLISH_SENTENCES = [
@@ -67,6 +76,9 @@ const WORKINGS_CATEGORY_LABELS: Record<WorkingsReviewResult["category"], string>
 export function EditorialTutorWorkspace({
   subject,
   initialMode,
+  subjectId,
+  objectiveId,
+  objectiveTitle,
 }: EditorialTutorWorkspaceProps) {
   const isEnglish = subject === "english";
   const questionId = isEnglish
@@ -116,6 +128,14 @@ export function EditorialTutorWorkspace({
   );
   const [submitting, setSubmitting] = useState(false);
   const [explanationAngle, setExplanationAngle] = useState<0 | 1>(0);
+  const [playbackRate, setPlaybackRate] = useState<number>(1.0);
+  const [voiceReply, setVoiceReply] = useState<string | null>(null);
+  const [coordX, setCoordX] = useState(3);
+  const [coordY, setCoordY] = useState(4);
+  const [triangleAngleA, setTriangleAngleA] = useState(60);
+  const [triangleAngleB, setTriangleAngleB] = useState(50);
+  const [showParagraphBuilder, setShowParagraphBuilder] = useState(false);
+  const [draftParagraph, setDraftParagraph] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -194,6 +214,9 @@ export function EditorialTutorWorkspace({
         body: JSON.stringify({
           questionId,
           subject,
+          subjectId,
+          objectiveId,
+          isRetrievalCheck: initialMode === "retrieval",
           submissionModality: modality,
           extractedWorkingsText: text,
           imageConfidence: confidence,
@@ -427,12 +450,15 @@ export function EditorialTutorWorkspace({
                       </h2>
                     </div>
 
-                    {/* Visualisation Switcher */}
+                    {/* Validated Visualisation Switcher */}
                     <div className="flex flex-wrap gap-2">
                       {[
                         { id: "fraction-decimal-pct", label: "Fraction → Decimal → %" },
                         { id: "number-line", label: "Number line" },
-                        { id: "ratio-bars", label: "Ratios & bars" },
+                        { id: "place-value", label: "Place value" },
+                        { id: "ratio-bars", label: "Ratios" },
+                        { id: "coordinates", label: "Coordinates" },
+                        { id: "geometry", label: "Geometry" },
                       ].map((tab) => (
                         <button
                           key={tab.id}
@@ -570,6 +596,143 @@ export function EditorialTutorWorkspace({
                             <span>0.75 (75%)</span>
                             <span>1 (100%)</span>
                           </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {visualTab === "place-value" && (
+                      <div className="space-y-4 py-3">
+                        <p className="text-sm text-[#111111]/85">
+                          Place value breakdown of <strong>{decimalValue.toFixed(3)}</strong> ({numerator}/{denominator}):
+                        </p>
+                        <div className="grid grid-cols-4 gap-2 text-center">
+                          {[
+                            { col: "Ones", val: Math.floor(decimalValue) },
+                            { col: "Tenths", val: Math.floor((decimalValue * 10) % 10) },
+                            { col: "Hundredths", val: Math.floor((decimalValue * 100) % 10) },
+                            { col: "Thousandths", val: Math.floor((decimalValue * 1000) % 10) },
+                          ].map((cell) => (
+                            <div
+                              key={cell.col}
+                              className="border border-[#111111] bg-[#FFFDF8] p-3"
+                            >
+                              <p className="text-[11px] uppercase tracking-wider text-[#4A4A46]">
+                                {cell.col}
+                              </p>
+                              <p className="font-mono text-2xl font-bold text-[#111111] mt-1">
+                                {cell.val}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {visualTab === "coordinates" && (
+                      <div className="space-y-4 py-3">
+                        <p className="text-sm text-[#111111]/85">
+                          Along the corridor (x = <strong>{coordX}</strong>), then up the stairs (y = <strong>{coordY}</strong>): point <strong>({coordX}, {coordY})</strong>.
+                        </p>
+                        <div className="flex flex-wrap items-center gap-6">
+                          <svg
+                            width="180"
+                            height="180"
+                            viewBox="0 0 180 180"
+                            role="img"
+                            aria-label={`Coordinate grid showing point (${coordX}, ${coordY})`}
+                            className="bg-[#FFFDF8] border border-[#111111]"
+                          >
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <g key={n}>
+                                <line x1={n * 30} y1={0} x2={n * 30} y2={180} stroke="#111111" strokeOpacity={0.15} />
+                                <line x1={0} y1={180 - n * 30} x2={180} y2={180 - n * 30} stroke="#111111" strokeOpacity={0.15} />
+                              </g>
+                            ))}
+                            <circle
+                              cx={coordX * 30}
+                              cy={180 - coordY * 30}
+                              r={7}
+                              fill="#FBE34D"
+                              stroke="#111111"
+                              strokeWidth={2.5}
+                            />
+                          </svg>
+                          <div className="space-y-3 text-xs font-semibold">
+                            <label className="flex items-center gap-2">
+                              <span>x (horizontal):</span>
+                              <input
+                                type="range"
+                                min={1}
+                                max={5}
+                                value={coordX}
+                                onChange={(e) => {
+                                  setCoordX(Number(e.target.value));
+                                  void recordDiagramEngagement("Adjusted coordinate x");
+                                }}
+                                className="accent-[#111111]"
+                              />
+                              <span>{coordX}</span>
+                            </label>
+                            <label className="flex items-center gap-2">
+                              <span>y (vertical):</span>
+                              <input
+                                type="range"
+                                min={1}
+                                max={5}
+                                value={coordY}
+                                onChange={(e) => {
+                                  setCoordY(Number(e.target.value));
+                                  void recordDiagramEngagement("Adjusted coordinate y");
+                                }}
+                                className="accent-[#111111]"
+                              />
+                              <span>{coordY}</span>
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {visualTab === "geometry" && (
+                      <div className="space-y-4 py-3">
+                        <p className="text-sm text-[#111111]/85">
+                          Interior angles of a triangle always sum to <strong>180°</strong>:{" "}
+                          {triangleAngleA}° + {triangleAngleB}° +{" "}
+                          <strong>{180 - triangleAngleA - triangleAngleB}°</strong> = 180°.
+                        </p>
+                        <div className="flex flex-wrap gap-6 text-xs font-semibold">
+                          <label className="flex items-center gap-2">
+                            <span>Angle A:</span>
+                            <input
+                              type="range"
+                              min={25}
+                              max={90}
+                              value={triangleAngleA}
+                              onChange={(e) => {
+                                const a = Number(e.target.value);
+                                setTriangleAngleA(a);
+                                if (a + triangleAngleB >= 170) setTriangleAngleB(170 - a);
+                                void recordDiagramEngagement("Explored triangle angles");
+                              }}
+                              className="accent-[#111111]"
+                            />
+                            <span>{triangleAngleA}°</span>
+                          </label>
+                          <label className="flex items-center gap-2">
+                            <span>Angle B:</span>
+                            <input
+                              type="range"
+                              min={25}
+                              max={Math.max(25, 165 - triangleAngleA)}
+                              value={triangleAngleB}
+                              onChange={(e) => {
+                                setTriangleAngleB(Number(e.target.value));
+                                void recordDiagramEngagement("Explored triangle angles");
+                              }}
+                              className="accent-[#111111]"
+                            />
+                            <span>{triangleAngleB}°</span>
+                          </label>
                         </div>
                       </div>
                     )}
@@ -748,6 +911,31 @@ export function EditorialTutorWorkspace({
                             </li>
                           ))}
                         </ul>
+                      </div>
+                    )}
+
+                    {showParagraphBuilder && (
+                      <div className="bg-[#FFFDF8] border border-[#111111]/20 p-4 space-y-3 text-sm">
+                        <p className="text-xs font-bold uppercase tracking-wider">
+                          Sentence &amp; paragraph builder (student-authored)
+                        </p>
+                        <p className="text-xs text-[#4A4A46]">
+                          1) State your idea clearly. 2) Include a short phrase from the passage. 3) Explain the feeling it creates. Studdzi gives feedback without writing your answer for you.
+                        </p>
+                        <textarea
+                          rows={2}
+                          value={draftParagraph}
+                          onChange={(e) => setDraftParagraph(e.target.value)}
+                          placeholder="Draft your own sentence or short paragraph..."
+                          className="w-full border border-[#111111] bg-[#F8F5ED] p-2.5 text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSubmitWorkings("typed", draftParagraph)}
+                          className="px-4 py-2 bg-[#111111] text-[#F8F5ED] text-xs font-semibold cursor-pointer"
+                        >
+                          Check my paragraph evidence
+                        </button>
                       </div>
                     )}
 
@@ -1089,36 +1277,82 @@ export function EditorialTutorWorkspace({
 
               {activeInputPanel === "voice" && (
                 <div className="bg-[#FFFDF8] border border-[#111111] p-5 space-y-3 max-w-2xl">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-[#111111] flex items-center gap-2">
                       <Mic className="w-4 h-4" />
-                      Talk to my tutor (Sandbox preview — live paid voice off)
+                      Talk to my tutor (Mocked voice sandbox · live OpenAI voice off)
                     </span>
+                    <div className="flex items-center gap-2 text-xs">
+                      <label className="flex items-center gap-1">
+                        <span>Pace:</span>
+                        <select
+                          value={playbackRate}
+                          onChange={(e) => setPlaybackRate(Number(e.target.value))}
+                          className="border border-[#111111] bg-[#F8F5ED] px-1.5 py-0.5 font-semibold"
+                        >
+                          <option value={0.85}>0.85×</option>
+                          <option value={1.0}>1.0×</option>
+                          <option value={1.15}>1.15×</option>
+                        </select>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (typeof window !== "undefined" && "speechSynthesis" in window) {
+                            window.speechSynthesis.cancel();
+                          }
+                          setVoiceStatus("Playback interrupted — ready when you are.");
+                          bumpCharacter("waiting");
+                        }}
+                        className="px-2 py-0.5 border border-[#111111] font-semibold cursor-pointer"
+                      >
+                        Stop / interrupt
+                      </button>
+                    </div>
                   </div>
                   <p className="text-xs text-[#4A4A46]">
-                    No always-on microphone. Live paid voice is disabled in this
-                    private sandbox; you can type what you would say aloud below for
-                    full text parity.
+                    No always-on microphone. Controlled modular STT → safety &amp; educational
+                    orchestration → output screening → TTS pipeline. Live OpenAI voice calls
+                    remain blocked pending founder voice budget authorisation.
                   </p>
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={typedWorkings}
                       onChange={(e) => setTypedWorkings(e.target.value)}
-                      placeholder="Say or type what you've figured out so far..."
+                      placeholder="Speak or type what you've figured out so far..."
                       className="flex-1 border border-[#111111] bg-[#F8F5ED] px-3 py-2 text-sm"
                     />
                     <button
                       type="button"
-                      onClick={() => {
-                        setVoiceStatus("Heard and reviewed your explanation.");
-                        void handleSubmitWorkings("voice_transcript", typedWorkings);
+                      onClick={async () => {
+                        bumpCharacter("thinking");
+                        const res = await fetch("/api/voice/turn", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            utterance: typedWorkings,
+                            questionId,
+                            subject,
+                            microphoneAvailable: true,
+                            requestedLiveVoice: false,
+                          }),
+                        });
+                        const data = await res.json();
+                        setVoiceReply(data.tutorReplyText ?? "Let's check that step together.");
+                        setVoiceStatus("Screened safe through modular voice pipeline (mocked $0.00).");
+                        bumpCharacter(data.suggestedCharacterState ?? "explaining");
                       }}
                       className="px-4 py-2 bg-[#111111] text-[#F8F5ED] text-xs font-semibold cursor-pointer"
                     >
-                      Send
+                      Send turn
                     </button>
                   </div>
+                  {voiceReply && (
+                    <div className="p-3 bg-[#F8F5ED] border border-[#111111]/20 text-sm text-[#111111]">
+                      {voiceReply}
+                    </div>
+                  )}
                   {voiceStatus && (
                     <p className="text-xs text-[#111111] flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1239,6 +1473,14 @@ export function EditorialTutorWorkspace({
                 >
                   <MessageSquare className="w-4 h-4" />
                   Break it down
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowParagraphBuilder((v) => !v)}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#111111] hover:opacity-70 cursor-pointer"
+                >
+                  <Pencil className="w-4 h-4" />
+                  Paragraph builder
                 </button>
                 <button
                   type="button"
