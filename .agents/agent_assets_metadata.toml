@@ -84,3 +84,45 @@ mtime_ms = 1797205666190
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/623471b0-5a69-46c9-b61a-8fba4115d486/3bf22740-a009-44d2-bd5d-9471f4a3625a"
 storage_version_token = "1797205869792251"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "3D0Z7MTJuSVUsAt15kq0z"
+uri = "file://screenshots/phase6b2-marketing-desktop.jpg"
+type = "image"
+title = "Phase 6B.2 — Marketing Homepage Desktop (1280×800)"
+description = "Original 02A SVG wordmark, rectangular black CTA, authoritative colour fields, and real conceptual photography."
+logical_id = "fbda70fd-668e-48be-84a2-c53dce10792f"
+content_hash = "sha256:bdbd3e51d48bed4c31a89c9d185736706de1e4b6abe4f0f0eb2e1d749aa3947d"
+size = 176962
+mtime_ms = 1797282287092
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/fbda70fd-668e-48be-84a2-c53dce10792f/3fd1df23-8756-48ce-99d2-ff6aa0242463"
+storage_version_token = "1797282535189107"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "ZZLop1FrJ6yO-NGaqpU6_"
+uri = "file://screenshots/phase6b2-marketing-tablet.jpg"
+type = "image"
+title = "Phase 6B.2 — Marketing Homepage Tablet (834×1112)"
+description = "Tablet viewport showing seamless Electric Blue header, 02A wordmark, and knotted yellow pencil hero photograph."
+logical_id = "29cb513f-8a98-4e93-bf1f-8f1a253284e5"
+content_hash = "sha256:d3e6544e323c5bc397a45f8a6f99248d225926ce89c01213e612a91faa520376"
+size = 60715
+mtime_ms = 1797282264452
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/29cb513f-8a98-4e93-bf1f-8f1a253284e5/408b72f8-adcf-4d31-b1b1-026bdc90e4a4"
+storage_version_token = "1797282535689399"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "5HCeiOBjRxSHt2TiXuzz1"
+uri = "file://screenshots/phase6b2-marketing-mobile.jpg"
+type = "image"
+title = "Phase 6B.2 — Marketing Homepage Mobile (390×844)"
+description = "Mobile stacked editorial poster sequence with knotted yellow pencil, segmented orange, and book taking flight."
+logical_id = "3e6a7378-e452-4204-bb16-71702683d881"
+content_hash = "sha256:bac84453d8e31f34fb4a85c7addd8d680043bf1c8dd6c318fbfd5ed529a27e85"
+size = 101738
+mtime_ms = 1797282266236
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/3e6a7378-e452-4204-bb16-71702683d881/a08f131d-859e-4923-a255-ea9ed27d51d0"
+storage_version_token = "1797282536193800"
+content_type = "image/jpeg"
