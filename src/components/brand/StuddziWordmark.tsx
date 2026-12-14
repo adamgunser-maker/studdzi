@@ -55,7 +55,7 @@ export function StuddziWordmark({
           viewBox="0 0 628 132"
           role="img"
           aria-label="Studdzi"
-          className={`${heightClass} w-auto block`}
+          className={`${heightClass} w-auto max-w-full block`}
           preserveAspectRatio="xMinYMid meet"
         >
           <path fill={inkColor} fillRule="evenodd" d={WORDMARK_02A_PATH} />

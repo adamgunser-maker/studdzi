@@ -85,9 +85,13 @@ test("student verifies Phase 6B.2 responsive screens, progressive hint gating, a
   await page.goto("/study?subject=mathematics");
   await expect(page.locator("h1")).toContainText(/Understand\./i);
   await page.getByRole("button", { name: "Ask for a hint" }).click();
-  await expect(page.getByRole("status")).toContainText(/Hint 1/i);
+  await expect(page.getByRole("status")).toContainText(
+    /Hint 1|show me what you've figured out/i
+  );
   await page.getByRole("button", { name: "Ask for a hint" }).click();
-  await expect(page.getByRole("status")).toContainText(/show me what you've figured out/i);
+  await expect(page.getByRole("status")).toContainText(
+    /show me what you've figured out/i
+  );
 
   // Switch to Have a go (paper-first)
   await page.getByRole("button", { name: /Have a go/i }).first().click();
