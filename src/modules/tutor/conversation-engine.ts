@@ -290,8 +290,8 @@ export async function createHomeworkConversation(input: {
 
   const hasExtracted = Boolean(input.extractedText && input.extractedText.trim().length > 10);
   const introText = hasExtracted
-    ? `I've had a look at "${title}" and lined up what we need to practise — no setup needed on your side. Let's start step by step: ${exercise.prompt}\n\nHave a look at the visual below, or grab your exercise book and pencil to try the first step on paper. What do you notice first?`
-    : `Kia ora! Let's work through ${title} together at your pace.\n\nHere's our first question to explore: ${exercise.prompt}\n\nYou can ask me to explain it another way, try the interactive visual below, or work it out on paper and snap a photo of your workings anytime.`;
+    ? `Got "${title}"! Let's take it one step at a time.\n\nFirst question: ${exercise.prompt}\n\nWant to try the first step on paper, or look at a quick example together?`
+    : `Kia ora! Let's work through ${title} together.\n\nFirst question: ${exercise.prompt}\n\nWant to try the first step on paper, or look at a quick example together?`;
 
   return withVault1RuntimeRole(
     { studentProfileId: input.studentProfileId },
@@ -662,11 +662,12 @@ export async function processConversationTurn(input: {
     }
   }
 
-  // Load lightweight cross-session educational context (other recent conversations & mastery)
+  // Load lightweight cross-session educational context & personalised learner profile (Section 6)
   let crossSessionContext: string | null = null;
+  let studentLearnerContext: string | null = null;
   let currentHintTier = 0;
   try {
-    const [otherConvs, hintSnapForCtx] = await Promise.all([
+    const [otherConvs, profile, masteryRows, hintSnapForCtx] = await Promise.all([
       withVault1RuntimeRole({ studentProfileId }, (tx) =>
         tx.tutorConversation.findMany({
           where: {
@@ -679,6 +680,26 @@ export async function processConversationTurn(input: {
           select: { title: true, subjectKey: true, exerciseIndex: true },
         })
       ),
+      withVault1RuntimeRole({ studentProfileId }, (tx) =>
+        tx.studentProfile.findUnique({
+          where: { id: studentProfileId },
+          select: {
+            educationalStage: true,
+            ageBand: true,
+            curriculumFramework: true,
+            optionalSupportPreferences: true,
+            preferredInteractionMethods: true,
+          },
+        })
+      ),
+      withVault1RuntimeRole({ studentProfileId }, (tx) =>
+        tx.masteryEstimate.findMany({
+          where: { studentProfileId },
+          orderBy: { updatedAt: "desc" },
+          take: 4,
+          select: { learningState: true, masteryLevel: true },
+        })
+      ),
       getPersistentHintSnapshot(studentProfileId, currentExercise.questionId),
     ]);
     currentHintTier = hintSnapForCtx.hintTierDelivered;
@@ -689,6 +710,24 @@ export async function processConversationTurn(input: {
             `${c.subjectKey === "english" ? "English" : "Maths"}: "${c.title}" (${c.exerciseIndex + 1} exercise(s) explored)`
         )
         .join("; ");
+    }
+    if (profile) {
+      const support = Array.isArray(profile.optionalSupportPreferences)
+        ? (profile.optionalSupportPreferences as string[]).join(", ")
+        : "";
+      const masteredCount = masteryRows.filter(
+        (m) => m.masteryLevel >= 0.7
+      ).length;
+      studentLearnerContext = [
+        `Stage: ${profile.educationalStage} (${profile.ageBand})`,
+        `Curriculum: ${profile.curriculumFramework}`,
+        support ? `Support preferences: ${support}` : null,
+        masteryRows.length > 0
+          ? `Recent evidence: ${masteredCount} of ${masteryRows.length} recent topics consolidating/understood`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" | ");
     }
   } catch {
     // Non-blocking context enrichment
@@ -712,6 +751,7 @@ export async function processConversationTurn(input: {
     hintTierDelivered: currentHintTier,
     nextExercisePrompt,
     crossSessionContext,
+    studentLearnerContext,
     handwrittenEvaluationContext,
     recentHistory: historyForIntent,
   });

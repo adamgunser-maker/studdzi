@@ -15,6 +15,7 @@ import {
   TutorCharacter,
   type TutorCharacterState,
 } from "@/components/brand/TutorCharacter";
+import { TutorMessageContent } from "@/components/workspaces/TutorMessageContent";
 import type { EmbeddedToolSpec } from "@/modules/tutor/conversation-engine";
 
 export interface SerialisedMessage {
@@ -710,9 +711,13 @@ export function ConversationalTutorWorkspace({
                     />
                   )}
 
-                  <div className="text-sm sm:text-base leading-relaxed whitespace-pre-line">
-                    {m.content}
-                  </div>
+                  {isStudent ? (
+                    <div className="text-sm sm:text-base leading-relaxed whitespace-pre-line">
+                      {m.content}
+                    </div>
+                  ) : (
+                    <TutorMessageContent content={m.content} />
+                  )}
 
                   {!isStudent && m.embeddedToolJson && (
                     <InlineEducationalTool

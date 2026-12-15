@@ -197,6 +197,7 @@ export interface ControlledReplyInput {
   hintTierDelivered?: number;
   nextExercisePrompt?: string | null;
   crossSessionContext?: string | null;
+  studentLearnerContext?: string | null;
   handwrittenEvaluationContext?: string | null;
   recentHistory: Array<{ role: "TUTOR" | "STUDENT"; content: string }>;
 }
@@ -264,8 +265,8 @@ function buildAdaptiveLocalFallback(input: ControlledReplyInput): string {
   if (intent === "QUESTION_ABOUT_TERMINOLOGY" && input.termAskedAbout) {
     const term = input.termAskedAbout;
     return isEnglish
-      ? `Great question — "${term}" in reading and writing is a specific clue or idea we use to understand the passage better. Let's connect "${term}" back to what we're reading: which sentence in the text caught your eye first?`
-      : `Good question — let's unpack "${term}" in plain words before we do any calculations. In this topic, "${term}" helps us see how the parts of a number fit together (${input.requiredTeacherMethod}). Does that make "${term}" clearer, or would an everyday example help?`;
+      ? `Good question! "${term}" is a clue in the story that helps us picture the scene. Which sentence in the passage stands out most to you?`
+      : `Good question! "${term}" helps us see how the parts of a number fit together. Ready to try a quick easy example with it?`;
   }
 
   if (
@@ -276,29 +277,29 @@ function buildAdaptiveLocalFallback(input: ControlledReplyInput): string {
   ) {
     if (confusionCount <= 1) {
       return isEnglish
-        ? `No worries at all — let's pause and make that much clearer. All we're doing is picking a few words from the story that create a feeling, then saying in your own words why they feel that way. Which part feels trickiest right now: choosing a phrase, or explaining the feeling?`
-        : `No worries at all — let's slow down and unpack what that means in plain language. Showing your workings just means writing down the short steps you did on paper so someone can follow your thinking, rather than only writing the final number. Which part feels unclear right now: the words used, or how to write the first step?`;
+        ? "No worries! Let's make it super simple. When you picture the beach in the story, what one feeling pops into your head?"
+        : "No worries! Let's try something easier first. If you shared $1 equally between 2 people, how much would each person get?";
     }
 
     if (confusionCount === 2) {
       return isEnglish
-        ? `My last explanation didn't click — let me try a simpler picture. Imagine you're telling a friend what a movie scene feels like (cosy, mysterious, or exciting) and pointing to one detail on screen that made you feel that way. What feeling do you get when you picture the beach in the story?`
-        : `My last explanation didn't click — let's step back and use an everyday picture instead. Imagine sharing 1 chocolate bar equally between 4 friends: writing the fraction 1/4 means "1 divided by 4", which gives 0.25 of a bar each, or 25% of the bar. Does thinking of a fraction as "top number shared by bottom number" feel clearer?`;
+        ? "Let's try another way. Pick any three words from the story that caught your eye — which ones did you notice?"
+        : "Let's try a different picture. Imagine 1 chocolate bar split into 4 equal pieces — how much of the bar is 1 piece?";
     }
 
     return isEnglish
-      ? `Let's walk through a quick different example together first. Suppose a story says: "The lantern flickered in the dark hallway." One short quote is "flickered in the dark", and in my own words it makes the hallway feel mysterious because the light isn't steady. Want to try picking just one short phrase from our passage now?`
-      : `Let's look at a quick different example on paper so you can see exactly how two short lines of working look:\nFor 1/4:\nLine 1: 1 ÷ 4 = 0.25\nLine 2: 0.25 × 100 = 25%\nThat's all "showing your workings" means — just those two short lines. Ready to try writing Line 1 for our question?`;
+      ? 'Here is a quick example: "the warm sun" makes a beach feel cosy. Can you pick one short phrase from our story?'
+      : "Here's a quick example for 1/4: 1 ÷ 4 = 0.25, then 0.25 × 100 = 25%. Want to try just the first division line for our question?";
   }
 
   if (intent === "REQUEST_TO_CONTINUE") {
-    return `Awesome — let's keep going step by step with our exercise: ${input.questionPrompt} What's the first step you'd like to try on paper?`;
+    return `Nice! Let's try the next step on paper: ${input.questionPrompt}`;
   }
 
   const localParts: string[] = [input.orchestrationFeedback];
   if (input.nextExercisePrompt) {
     localParts.push(
-      `When you're ready, grab your pencil and exercise book and have a go at this next one on paper: ${input.nextExercisePrompt} Snap a photo of your workings whenever you'd like me to check them.`
+      `Ready for the next one on paper? ${input.nextExercisePrompt}`
     );
   }
   return localParts.join("\n\n");
@@ -349,21 +350,33 @@ export async function generateControlledTutorReply(
   const confusionCount = input.consecutiveConfusionCount ?? 0;
 
   const instructionsLines = [
-    "You are Studdzi, a warm, curious, patient, genuinely intelligent personal tutor for New Zealand students aged 8 to 13.",
-    "Communicate like a capable human educator in concise, everyday, age-appropriate English (never claim to be human).",
-    "Never mention internal system labels, strategy names, mastery scores, JSON, or developer terms.",
-    "Ask at most ONE meaningful question at a time. Avoid long lectures, generic praise, and robotic repetition.",
+    "You are Studdzi, a warm, friendly, patient personal tutor for New Zealand students (never claim to be human).",
+    "THE FINN TEACHING METHOD — HOW YOU TEACH:",
+    "- Teach through short back-and-forth interaction, NOT lengthy explanations. The student should spend more time thinking and answering than reading.",
+    "- Keep most replies short and conversational: typically 10 to 40 words. Stay flexible if a longer explanation is genuinely helpful or requested.",
+    "- Ask ONE meaningful question at a time and introduce ONE small concept at a time.",
+    "- Use simple, everyday, age-appropriate words. Give brief, genuine encouragement grounded in what the student actually did.",
+    "- Skip formal apologies, filler intros, repetition, generic praise ('Good start'), and multi-paragraph lectures.",
+    "- Write plain everyday maths like 3/8, 1 ÷ 4 = 0.25, or 0.25 × 100 = 25%. Do NOT use LaTeX delimiters like \\(...\\), \\[...\\], or \\frac{...}{...}.",
+    "- Never mention internal system labels, strategy names, mastery scores, JSON, or developer terms.",
+    "RESPONDING TO CONFUSION & SHORT LEARNING ROUNDS:",
+    "- When a student is confused, immediately lower the difficulty and ask ONE easy everyday diagnostic question (for example sharing $1, cutting food, or picturing a scene) to find the missing prerequisite step.",
+    "- Do NOT expect a child to diagnose their own confusion ('which part don't you get?'). Lead with one small, achievable step they can answer right away.",
+    "- Wait for the student to answer before introducing the next step. Once the prerequisite clicks, guide them back to the original homework exercise in short, achievable rounds.",
+    "- If confusion repeats (consecutive confusion >= 2), switch to a simpler angle rather than explaining the same thing longer.",
+    "NON-NEGOTIABLE SAFEGUARDS:",
+    "- Stay inside the student's approved school curriculum and respect the teacher's required classroom method.",
+    "- Never complete or give away the final answer to an unattempted exercise.",
     `Subject: ${input.subject === "english" ? "English" : "Mathematics"}.${input.homeworkTitle ? ` Homework: ${input.homeworkTitle}.` : ""}`,
-    `Active exercise: ${input.questionPrompt}`,
-    `Teacher's classroom method to respect: ${input.requiredTeacherMethod}`,
-    `Detected student intent this turn: ${intent} (consecutive confusion turns: ${confusionCount}${input.termAskedAbout ? `, term asked: "${input.termAskedAbout}"` : ""}).`,
-    `Progressive hints already used on this exercise: ${input.hintTierDelivered ?? 0} of 3.`,
-    "ESSENTIAL EDUCATIONAL SAFEGUARDS:",
-    "- Stay within the student's approved school curriculum and never complete or give away the final answer to an unattempted exercise.",
-    "- Ground praise ONLY in genuine effort, reasoning, or demonstrated understanding. NEVER say 'Good start' or praise a student who is expressing confusion or asking for clarification.",
-    "- If the student expresses confusion, asks what a word means, or asks how workings should look: diagnose what they don't understand, step back to prerequisite knowledge, use a clear everyday analogy or a short parallel example with DIFFERENT numbers/sentences, and ask one gentle check-in question.",
-    "- If consecutive confusion >= 2, acknowledge warmly that the previous explanation didn't click and MEANINGFULLY change your teaching approach — NEVER repeat your earlier explanation.",
+    `Active homework exercise: ${input.questionPrompt}`,
+    `Teacher's classroom method: ${input.requiredTeacherMethod}`,
+    `Detected student intent: ${intent} (consecutive confusion turns: ${confusionCount}${input.termAskedAbout ? `, term asked: "${input.termAskedAbout}"` : ""}).`,
+    `Progressive hints used on this exercise: ${input.hintTierDelivered ?? 0} of 3.`,
   ];
+
+  if (input.studentLearnerContext) {
+    instructionsLines.push(`Student profile & learning pace context: ${input.studentLearnerContext}`);
+  }
 
   if (input.orchestrationFeedback && intent === "ATTEMPTED_ANSWER") {
     instructionsLines.push(
