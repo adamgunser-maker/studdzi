@@ -353,6 +353,11 @@ export function ConversationalTutorWorkspace({
   } | null>(null);
   const [sending, setSending] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [lastTurnMode, setLastTurnMode] = useState<{
+    providerMode: string;
+    modelId?: string;
+    fallbackReason?: string | null;
+  } | null>(null);
   const [characterState, setCharacterState] =
     useState<TutorCharacterState>("listening");
   const [triggerKey, setTriggerKey] = useState(0);
@@ -467,6 +472,13 @@ export function ConversationalTutorWorkspace({
       }
 
       setMessages((prev) => [...prev, data.studentMessage, data.tutorMessage]);
+      if (data.providerMode) {
+        setLastTurnMode({
+          providerMode: data.providerMode,
+          modelId: data.modelId,
+          fallbackReason: data.fallbackReason ?? null,
+        });
+      }
       setDraft("");
       setPendingAttachment(null);
       const nextChar = (data.tutorMessage?.characterState ??
@@ -504,9 +516,21 @@ export function ConversationalTutorWorkspace({
               />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#111111]/75">
-                {isEnglish ? "ENGLISH TUTOR" : "MATHS TUTOR"}
-              </p>
+              <div className="flex items-center gap-2 flex-wrap">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#111111]/75">
+                  {isEnglish ? "ENGLISH TUTOR" : "MATHS TUTOR"}
+                </p>
+                {lastTurnMode && (
+                  <span
+                    className="text-[10px] font-semibold px-1.5 py-0.5 border border-[#111111]/30 bg-[#FFFDF8]/80 text-[#111111]"
+                    title={lastTurnMode.fallbackReason ?? undefined}
+                  >
+                    {lastTurnMode.providerMode === "LIVE_OPENAI_TEXT_VISION"
+                      ? `Live · ${lastTurnMode.modelId ?? "gpt-6.1-sol"}`
+                      : `Local fallback${lastTurnMode.fallbackReason ? ` (${lastTurnMode.fallbackReason})` : ""}`}
+                  </span>
+                )}
+              </div>
               <h1 className="font-editorial text-xl sm:text-2xl text-[#111111] truncate leading-tight">
                 {conversation?.title ?? (isEnglish ? "English homework" : "Maths homework")}
               </h1>

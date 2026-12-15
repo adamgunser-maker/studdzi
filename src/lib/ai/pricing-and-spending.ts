@@ -18,6 +18,13 @@ export const SPENDING_LIMITS = Object.freeze({
   maxPhase3bTotalUsd: 2.0,
   maxPhase5bTotalUsd: 0.5,
   maxPhase6aTotalUsd: 0.25,
+  maxPhase6c3AdditionalUsd: 0.5,
+  maxPhase6c3CumulativeCeilingUsd: 0.741523,
+  maxPhase6c3RequestsPerConversation: 40,
+  maxPhase6c3VisionImagesPerConversation: 10,
+  maxPhase6c3InputTokens: 6_000,
+  maxPhase6c3OutputTokens: 450,
+  maxPhase6c3ImageBytes: 1_500_000,
   maxEvalRunUsd: 0.5,
   maxSingleRequestUsd: 0.05,
   maxConcurrency: 1,
@@ -65,8 +72,19 @@ export const VERIFIED_OPENAI_PRICING: Readonly<
     cachedInputPer1MUsd: 0.1,
     supportsVision: true,
     supportsStructuredOutputs: true,
+    pricingSourceUrl: "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+    verifiedDate: "2026-12-15",
+  },
+  "gpt-6.1-terra": {
+    modelId: "gpt-6.1-terra",
+    tier: "BALANCED",
+    inputPer1MUsd: 1.0,
+    outputPer1MUsd: 5.0,
+    cachedInputPer1MUsd: 0.05,
+    supportsVision: true,
+    supportsStructuredOutputs: true,
     pricingSourceUrl: "https://developers.openai.com/api/docs/pricing",
-    verifiedDate: "2026-12-10",
+    verifiedDate: "2026-12-15",
   },
   "gpt-6-luna": {
     modelId: "gpt-6-luna",
@@ -77,7 +95,7 @@ export const VERIFIED_OPENAI_PRICING: Readonly<
     supportsVision: true,
     supportsStructuredOutputs: true,
     pricingSourceUrl: "https://developers.openai.com/api/docs/models/gpt-6-luna",
-    verifiedDate: "2026-12-10",
+    verifiedDate: "2026-12-15",
   },
   "omni-moderation-latest": {
     modelId: "omni-moderation-latest",
@@ -366,4 +384,204 @@ export async function reserveAndExecuteLiveCall<T>(input: {
   } finally {
     activeLiveRequests = Math.max(0, activeLiveRequests - 1);
   }
+}
+
+export const PHASE6C3_RUN_ID = "phase6c3-founder-live-tutor";
+
+export function isFounderEmailAuthorisedForLiveTutor(email?: string | null): boolean {
+  if (!email) return false;
+  const raw = process.env.STUDDZI_LIVE_TEXT_VISION_ALLOWED_EMAILS ?? "";
+  const allowed = raw
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  return allowed.includes(email.trim().toLowerCase());
+}
+
+/**
+ * Phase 6C.3 Server-Side Spending & Governance Gate for Live Founder Tutor Validation:
+ * - Enforces US$0.50 additional allowance (cumulative ceiling US$0.741523) under the
+ *   unchanged US$2.00 educational evaluation cap.
+ * - Never draws from the separate voice budget.
+ * - Enforces founder account allowlist, kill switch (env + DB), per-conversation
+ *   request & image limits, token limits, image byte limit, concurrency = 1,
+ *   and fail-closed behaviour when pricing or usage cannot be reliably established.
+ */
+export async function reserveAndExecutePhase6c3LiveCall<T>(input: {
+  actorEmail?: string | null;
+  conversationId: string;
+  modelId: string;
+  capability: "TUTOR_CONVERSATION" | "HANDWRITING_VISION";
+  estimatedInputTokens: number;
+  maxOutputTokens: number;
+  imageBytes?: number;
+  execute: () => Promise<{
+    result: T;
+    inputTokens: number;
+    outputTokens: number;
+    reasoningTokens: number;
+    latencyMs: number;
+  }>;
+}): Promise<{
+  result: T;
+  ledgerEntryId: string;
+  actualEstimatedCostUsd: number;
+  inputTokens: number;
+  outputTokens: number;
+  reasoningTokens: number;
+  latencyMs: number;
+}> {
+  if (process.env.NODE_ENV === "production") {
+    throw new SpendingLimitExceededError(
+      "PRODUCTION_LIVE_TUTOR_BLOCKED",
+      "Controlled Phase 6C.3 live tutor validation is blocked in production."
+    );
+  }
+
+  if (process.env.STUDDZI_LIVE_TEXT_VISION_KILL_SWITCH === "true") {
+    throw new SpendingLimitExceededError(
+      "EMERGENCY_KILL_SWITCH_ACTIVE",
+      "Live text and vision requests are blocked by the environment emergency kill switch."
+    );
+  }
+
+  if (process.env.STUDDZI_LIVE_TEXT_VISION_APPROVED !== "true") {
+    throw new SpendingLimitExceededError(
+      "LIVE_TUTOR_NOT_APPROVED",
+      "Live text and vision tutoring is disabled by default."
+    );
+  }
+
+  if (!isFounderEmailAuthorisedForLiveTutor(input.actorEmail)) {
+    throw new SpendingLimitExceededError(
+      "FOUNDER_ACCOUNT_REQUIRED",
+      "Live text and vision requests are restricted to the explicitly authorised adult founder account."
+    );
+  }
+
+  if (input.estimatedInputTokens > SPENDING_LIMITS.maxPhase6c3InputTokens) {
+    throw new SpendingLimitExceededError(
+      "INPUT_TOKEN_LIMIT_EXCEEDED",
+      `Estimated input tokens (${input.estimatedInputTokens}) exceed Phase 6C.3 limit (${SPENDING_LIMITS.maxPhase6c3InputTokens}).`
+    );
+  }
+
+  if (input.maxOutputTokens > SPENDING_LIMITS.maxPhase6c3OutputTokens) {
+    throw new SpendingLimitExceededError(
+      "OUTPUT_TOKEN_LIMIT_EXCEEDED",
+      `Requested output tokens (${input.maxOutputTokens}) exceed Phase 6C.3 limit (${SPENDING_LIMITS.maxPhase6c3OutputTokens}).`
+    );
+  }
+
+  if (
+    input.imageBytes !== undefined &&
+    input.imageBytes > SPENDING_LIMITS.maxPhase6c3ImageBytes
+  ) {
+    throw new SpendingLimitExceededError(
+      "IMAGE_SIZE_LIMIT_EXCEEDED",
+      `Uploaded image (${input.imageBytes} bytes) exceeds Phase 6C.3 limit (${SPENDING_LIMITS.maxPhase6c3ImageBytes} bytes).`
+    );
+  }
+
+  const pricing = getVerifiedModelPricing(input.modelId);
+  if (input.capability === "HANDWRITING_VISION" && !pricing.supportsVision) {
+    throw new SpendingLimitExceededError(
+      "VISION_NOT_SUPPORTED",
+      `Model "${input.modelId}" does not have verified multimodal image support.`
+    );
+  }
+
+  const reservedMaxCostUsd = estimateCostUsd({
+    modelId: input.modelId,
+    inputTokens: input.estimatedInputTokens,
+    outputTokens: input.maxOutputTokens,
+  });
+
+  // Check Phase 6C.3 cumulative ceiling ($0.741523), additional allowance ($0.50),
+  // and per-conversation request & vision image limits in Vault 3
+  const { summary, phase6c3Agg, convRequestCount, convVisionCount } =
+    await withVault3IpRole(async (tx) => {
+      const [summaryData, p6c3, reqCount, visCount] = await Promise.all([
+        getPersistentSpendingSummary(PHASE6C3_RUN_ID),
+        tx.aiSpendingLedgerEntry.aggregate({
+          where: {
+            runId: PHASE6C3_RUN_ID,
+            status: { in: ["RESERVED", "RECONCILED"] },
+          },
+          _sum: { actualEstimatedCostUsd: true, reservedMaxCostUsd: true },
+        }),
+        tx.aiSpendingLedgerEntry.count({
+          where: {
+            runId: PHASE6C3_RUN_ID,
+            fixtureId: `conv:${input.conversationId}`,
+            status: { in: ["RESERVED", "RECONCILED"] },
+          },
+        }),
+        tx.aiSpendingLedgerEntry.count({
+          where: {
+            runId: PHASE6C3_RUN_ID,
+            fixtureId: `conv:${input.conversationId}`,
+            capability: "HANDWRITING_VISION",
+            status: { in: ["RESERVED", "RECONCILED"] },
+          },
+        }),
+      ]);
+      return {
+        summary: summaryData,
+        phase6c3Agg: p6c3,
+        convRequestCount: reqCount,
+        convVisionCount: visCount,
+      };
+    });
+
+  if (convRequestCount >= SPENDING_LIMITS.maxPhase6c3RequestsPerConversation) {
+    throw new SpendingLimitExceededError(
+      "CONVERSATION_REQUEST_LIMIT_EXCEEDED",
+      `Conversation live request limit (${SPENDING_LIMITS.maxPhase6c3RequestsPerConversation}) reached.`
+    );
+  }
+
+  if (
+    input.capability === "HANDWRITING_VISION" &&
+    convVisionCount >= SPENDING_LIMITS.maxPhase6c3VisionImagesPerConversation
+  ) {
+    throw new SpendingLimitExceededError(
+      "CONVERSATION_IMAGE_LIMIT_EXCEEDED",
+      `Conversation handwriting image limit (${SPENDING_LIMITS.maxPhase6c3VisionImagesPerConversation}) reached.`
+    );
+  }
+
+  const phase6c3SpentUsd = Number(
+    (phase6c3Agg._sum.actualEstimatedCostUsd ?? 0).toFixed(6)
+  );
+  if (
+    phase6c3SpentUsd + reservedMaxCostUsd >
+    SPENDING_LIMITS.maxPhase6c3AdditionalUsd
+  ) {
+    throw new SpendingLimitExceededError(
+      "PHASE6C3_ALLOWANCE_EXCEEDED",
+      `Phase 6C.3 founder spend ($${phase6c3SpentUsd.toFixed(6)}) + reservation ($${reservedMaxCostUsd.toFixed(6)}) exceeds US$${SPENDING_LIMITS.maxPhase6c3AdditionalUsd.toFixed(2)} allowance.`
+    );
+  }
+
+  if (
+    summary.cumulativeSpentUsd + reservedMaxCostUsd >
+    SPENDING_LIMITS.maxPhase6c3CumulativeCeilingUsd
+  ) {
+    throw new SpendingLimitExceededError(
+      "PHASE6C3_CUMULATIVE_CEILING_EXCEEDED",
+      `Cumulative educational spend ($${summary.cumulativeSpentUsd.toFixed(6)}) + reservation ($${reservedMaxCostUsd.toFixed(6)}) exceeds US$${SPENDING_LIMITS.maxPhase6c3CumulativeCeilingUsd.toFixed(6)} Phase 6C.3 ceiling.`
+    );
+  }
+
+  return reserveAndExecuteLiveCall({
+    runId: PHASE6C3_RUN_ID,
+    providerId: "openai-phase6c3-live-tutor",
+    modelId: input.modelId,
+    capability: input.capability,
+    fixtureId: `conv:${input.conversationId}`,
+    estimatedInputTokens: input.estimatedInputTokens,
+    maxOutputTokens: input.maxOutputTokens,
+    execute: input.execute,
+  });
 }

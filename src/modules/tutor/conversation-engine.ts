@@ -367,18 +367,35 @@ export async function processConversationTurn(input: {
     }
   }
 
-  // 2. Multimodal Handwritten Workings Photo Inspection (Checkpoint G)
+  // 2. Multimodal Handwritten Workings Photo Inspection (Checkpoint G / Phase 6C.3)
   let photoClarificationPrompt: string | null = null;
+  let handwrittenEvaluationContext: string | null = null;
+  let visionProviderMode: "LIVE_OPENAI_VISION" | "LOCAL_SAFE_FALLBACK" | null =
+    null;
+  let visionFallbackReason: string | null = null;
   if (input.attachmentKind === "workings_photo") {
     const analysis = await analyseHandwrittenWorkingsPhoto({
+      actorEmail: input.session.email,
+      conversationId: conversation.id,
       imageDataUrl: input.attachmentDataUrl,
       optionalStudentNote: effectiveMessage,
       questionPrompt: currentExercise.prompt,
+      requiredTeacherMethod: currentExercise.requiredTeacherMethod,
     });
+    visionProviderMode = analysis.providerMode;
+    visionFallbackReason = analysis.fallbackReason ?? null;
     if (analysis.clarificationRequired) {
       photoClarificationPrompt = analysis.clarificationPrompt;
     } else if (analysis.extractedText) {
       effectiveMessage = analysis.extractedText;
+      const parts = [`Transcribed handwritten working: "${analysis.extractedText}"`];
+      if (analysis.reasoningSummary) {
+        parts.push(`Reasoning observed: ${analysis.reasoningSummary}`);
+      }
+      if (analysis.identifiedError) {
+        parts.push(`Specific error spotted: ${analysis.identifiedError}`);
+      }
+      handwrittenEvaluationContext = parts.join(" | ");
     }
     if (!effectiveMessage) {
       effectiveMessage = `Uploaded a photo of my paper workings (${input.attachmentName ?? "workings"}).`;
@@ -449,22 +466,44 @@ export async function processConversationTurn(input: {
     return { studentMessage: studentMsg, tutorMessage: tutorMsg, conversation };
   }
 
-  // If student uploaded a new homework document mid-chat, acknowledge naturally
+  // If student uploaded a new homework document mid-chat, acknowledge naturally (via live adapter when enabled)
   if (extraHomeworkContext) {
-    const reply = `Got it — I've looked over "${input.attachmentName ?? "your homework"}" and noted the key topics behind the scenes. Let's keep going right here: ${currentExercise.prompt}\n\nTry the first step on paper or ask me to break it down.`;
+    const hwReply = await generateControlledTutorReply({
+      actorEmail: input.session.email,
+      conversationId: conversation.id,
+      subject: subjectKey,
+      homeworkTitle: input.attachmentName ?? conversation.title,
+      studentMessage: `${effectiveMessage}\n\n[Extracted homework excerpt for tutor background reference: ${extraHomeworkContext.slice(0, 600)}]`,
+      questionPrompt: currentExercise.prompt,
+      requiredTeacherMethod: currentExercise.requiredTeacherMethod,
+      orchestrationFeedback: `Acknowledge that you've looked over "${input.attachmentName ?? "their homework"}" behind the scenes, connect it to "${currentExercise.prompt}", and invite them to try the first step on paper or ask a question.`,
+      selectedStrategyName: "Guided Practice",
+      strategyAdapted: false,
+      recentHistory: conversation.messages.map((m) => ({
+        role: m.role as "TUTOR" | "STUDENT",
+        content: m.content,
+      })),
+    });
     const tutorMsg = await withVault1RuntimeRole({ studentProfileId }, (tx) =>
       tx.tutorMessage.create({
         data: {
           conversationId: conversation.id,
           studentProfileId,
           role: "TUTOR",
-          content: reply,
+          content: hwReply.replyText,
           embeddedToolJson: currentExercise.defaultTool as unknown as Prisma.InputJsonValue,
           characterState: "explaining",
         },
       })
     );
-    return { studentMessage: studentMsg, tutorMessage: tutorMsg, conversation };
+    return {
+      studentMessage: studentMsg,
+      tutorMessage: tutorMsg,
+      conversation,
+      providerMode: hwReply.providerMode,
+      modelId: hwReply.modelId,
+      fallbackReason: hwReply.fallbackReason ?? null,
+    };
   }
 
   const lower = effectiveMessage.toLowerCase();
@@ -563,17 +602,55 @@ export async function processConversationTurn(input: {
     }
   }
 
+  // Load lightweight cross-session educational context (other recent conversations & mastery)
+  let crossSessionContext: string | null = null;
+  let currentHintTier = 0;
+  try {
+    const [otherConvs, hintSnapForCtx] = await Promise.all([
+      withVault1RuntimeRole({ studentProfileId }, (tx) =>
+        tx.tutorConversation.findMany({
+          where: {
+            studentProfileId,
+            deletedAt: null,
+            id: { not: conversation.id },
+          },
+          orderBy: { updatedAt: "desc" },
+          take: 3,
+          select: { title: true, subjectKey: true, exerciseIndex: true },
+        })
+      ),
+      getPersistentHintSnapshot(studentProfileId, currentExercise.questionId),
+    ]);
+    currentHintTier = hintSnapForCtx.hintTierDelivered;
+    if (otherConvs.length > 0) {
+      crossSessionContext = otherConvs
+        .map(
+          (c) =>
+            `${c.subjectKey === "english" ? "English" : "Maths"}: "${c.title}" (${c.exerciseIndex + 1} exercise(s) explored)`
+        )
+        .join("; ");
+    }
+  } catch {
+    // Non-blocking context enrichment
+  }
+
   // 5. Controlled Natural Conversational Reply (strictly bounded by orchestration)
   const controlled = await generateControlledTutorReply({
+    actorEmail: input.session.email,
+    conversationId: conversation.id,
     subject: subjectKey,
+    homeworkTitle: conversation.title,
     studentMessage: effectiveMessage,
     questionPrompt: currentExercise.prompt,
     requiredTeacherMethod: currentExercise.requiredTeacherMethod,
     orchestrationFeedback,
     selectedStrategyName,
     strategyAdapted,
+    hintTierDelivered: currentHintTier,
     nextExercisePrompt,
-    recentHistory: conversation.messages.slice(-6).map((m) => ({
+    crossSessionContext,
+    handwrittenEvaluationContext,
+    recentHistory: conversation.messages.map((m) => ({
       role: m.role as "TUTOR" | "STUDENT",
       content: m.content,
     })),
@@ -623,5 +700,9 @@ export async function processConversationTurn(input: {
     tutorMessage: tutorMsg,
     conversation: updatedConv,
     providerMode: controlled.providerMode,
+    modelId: controlled.modelId,
+    fallbackReason: controlled.fallbackReason ?? null,
+    visionProviderMode,
+    visionFallbackReason,
   };
 }
