@@ -1,12 +1,13 @@
 {
   "ledgerVersion": 1,
   "approvedVoiceBudgetUsd": 1,
-  "totalMeasuredSpendUsd": 0.011753,
+  "totalMeasuredSpendUsd": 0.014153,
   "totalEstimatedReservedUsd": 0,
   "killSwitchActive": false,
   "activeConcurrency": 0,
   "sessionRequestCounts": {
-    "founder-audition-session-1": 9
+    "founder-audition-session-1": 9,
+    "sandbox-voice-session": 2
   },
   "auditLog": [
     {
@@ -258,6 +259,62 @@
       "audioDurationSeconds": 16.42,
       "estimatedCostUsd": 0.000821,
       "measuredCostUsd": 0.000821,
+      "costBasis": "MEASURED",
+      "outcome": "ALLOWED"
+    },
+    {
+      "id": "va-1797296984939-vrrdi",
+      "timestamp": "2026-12-15T01:09:44.939Z",
+      "actorAccountId": "cmxffaeqt0008d7k1xhowaxvo",
+      "sessionId": "sandbox-voice-session",
+      "operation": "STT",
+      "provider": "openai-modular",
+      "modelId": "gpt-4o-mini-transcribe",
+      "audioDurationSeconds": 8,
+      "estimatedCostUsd": 0.0004,
+      "measuredCostUsd": null,
+      "costBasis": "ESTIMATED",
+      "outcome": "ALLOWED"
+    },
+    {
+      "id": "va-1797296984939-fu81w",
+      "timestamp": "2026-12-15T01:09:44.939Z",
+      "actorAccountId": "cmxffaeqt0008d7k1xhowaxvo",
+      "sessionId": "sandbox-voice-session",
+      "operation": "STT",
+      "provider": "openai-modular",
+      "modelId": "gpt-4o-mini-transcribe",
+      "audioDurationSeconds": 0,
+      "estimatedCostUsd": 0.0004,
+      "measuredCostUsd": 0,
+      "costBasis": "MEASURED",
+      "outcome": "ALLOWED"
+    },
+    {
+      "id": "va-1797296985022-eo9ox",
+      "timestamp": "2026-12-15T01:09:45.022Z",
+      "actorAccountId": "cmxffaeqt0008d7k1xhowaxvo",
+      "sessionId": "sandbox-voice-session",
+      "operation": "TTS",
+      "provider": "openai-modular",
+      "modelId": "gpt-4o-mini-tts",
+      "audioDurationSeconds": 9,
+      "estimatedCostUsd": 0.00225,
+      "measuredCostUsd": null,
+      "costBasis": "ESTIMATED",
+      "outcome": "ALLOWED"
+    },
+    {
+      "id": "va-1797296987388-nob55",
+      "timestamp": "2026-12-15T01:09:47.388Z",
+      "actorAccountId": "cmxffaeqt0008d7k1xhowaxvo",
+      "sessionId": "sandbox-voice-session",
+      "operation": "TTS",
+      "provider": "openai-modular",
+      "modelId": "gpt-4o-mini-tts",
+      "audioDurationSeconds": 9.6,
+      "estimatedCostUsd": 0.00225,
+      "measuredCostUsd": 0.0024,
       "costBasis": "MEASURED",
       "outcome": "ALLOWED"
     }

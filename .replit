@@ -36,6 +36,3 @@ externalPort = 80
 [userenv]
 
 [userenv.development]
-STUDDZI_LIVE_VOICE_ALLOWED_EMAILS = "maya.synthetic@studdzi.demo"
-STUDDZI_LIVE_VOICE_APPROVED = "true"
-STUDDZI_VOICE_APPROVED_BUDGET_USD = "0.261753"
