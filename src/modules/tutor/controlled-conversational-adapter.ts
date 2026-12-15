@@ -198,6 +198,8 @@ export interface ControlledReplyInput {
   nextExercisePrompt?: string | null;
   crossSessionContext?: string | null;
   studentLearnerContext?: string | null;
+  homeworkContextSummary?: string | null;
+  sessionActionNote?: string | null;
   handwrittenEvaluationContext?: string | null;
   recentHistory: Array<{ role: "TUTOR" | "STUDENT"; content: string }>;
 }
@@ -292,7 +294,24 @@ function buildAdaptiveLocalFallback(input: ControlledReplyInput): string {
       : "Here's a quick example for 1/4: 1 ÷ 4 = 0.25, then 0.25 × 100 = 25%. Want to try just the first division line for our question?";
   }
 
+  if (intent === "REQUEST_TO_STOP") {
+    return "Great work today — I've saved your place right here so you can pick up anytime. Have a good break!";
+  }
+
+  if (intent === "REQUEST_SESSION_STATUS") {
+    return (
+      input.sessionActionNote ??
+      `You're currently working on "${input.questionPrompt}". Want to keep going or pause here?`
+    );
+  }
+
   if (intent === "REQUEST_TO_CONTINUE") {
+    if (input.sessionActionNote) {
+      return input.sessionActionNote;
+    }
+    if (input.nextExercisePrompt) {
+      return `Nice! Here's your next question: ${input.nextExercisePrompt} Want to try the first step on paper?`;
+    }
     return `Nice! Let's try the next step on paper: ${input.questionPrompt}`;
   }
 
@@ -364,6 +383,19 @@ export async function generateControlledTutorReply(
     "- Do NOT expect a child to diagnose their own confusion ('which part don't you get?'). Lead with one small, achievable step they can answer right away.",
     "- Wait for the student to answer before introducing the next step. Once the prerequisite clicks, guide them back to the original homework exercise in short, achievable rounds.",
     "- If confusion repeats (consecutive confusion >= 2), switch to a simpler angle rather than explaining the same thing longer.",
+    "TEACHING EFFICIENCY & PATHWAY SELECTION:",
+    "- Always choose the SIMPLEST effective teaching pathway and transferable classroom methods (respecting the teacher's required method where known).",
+    "- Use familiar examples ONLY when they REDUCE cognitive complexity. Never introduce a multi-step analogy (such as converting dollars to cents, distributing fractional cents, and converting back) that adds extra arithmetic barriers.",
+    "- If an analogy or explanation starts becoming complicated, stop immediately and switch to a simpler, more direct method.",
+    "INDEPENDENT UNDERSTANDING VS ASSISTED COMPLETION:",
+    "- Completing a question with substantial step-by-step help does NOT prove independent mastery. Never supply intermediate answers during an independent check.",
+    "- When the homework session context shows an ACTIVE INDEPENDENT CHECK, invite the student to try it on their own without hints or worked intermediate steps.",
+    "- When the student already solved a question independently, move forward cleanly without unnecessary extra practice.",
+    "AUTONOMOUS HOMEWORK & NATURAL SESSION MANAGEMENT:",
+    "- You already have the student's uploaded homework context below. NEVER ask the student to 'send me the next question' when remaining uploaded questions exist.",
+    "- Respond naturally to 'yes', 'ready', 'next', 'can we try another one?', 'am I finished?', and 'can we stop for today?' using the homework state below.",
+    "- If extraction was partial or unavailable, honestly name what is missing rather than pretending the full booklet is visible.",
+    "- If all uploaded homework is complete, congratulate the student briefly and offer a natural stopping point or optional revision.",
     "NON-NEGOTIABLE SAFEGUARDS:",
     "- Stay inside the student's approved school curriculum and respect the teacher's required classroom method.",
     "- Never complete or give away the final answer to an unattempted exercise.",
@@ -374,6 +406,12 @@ export async function generateControlledTutorReply(
     `Progressive hints used on this exercise: ${input.hintTierDelivered ?? 0} of 3.`,
   ];
 
+  if (input.homeworkContextSummary) {
+    instructionsLines.push(input.homeworkContextSummary);
+  }
+  if (input.sessionActionNote) {
+    instructionsLines.push(`Session progression decision for this turn: ${input.sessionActionNote}`);
+  }
   if (input.studentLearnerContext) {
     instructionsLines.push(`Student profile & learning pace context: ${input.studentLearnerContext}`);
   }

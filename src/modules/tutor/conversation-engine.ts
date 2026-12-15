@@ -15,6 +15,13 @@ import {
   generateControlledTutorReply,
 } from "@/modules/tutor/controlled-conversational-adapter";
 import { classifyStudentIntent } from "@/modules/tutor/conversational-intent";
+import {
+  buildHomeworkContextForModel,
+  buildHomeworkSessionState,
+  recordItemCompletionAndAdvance,
+  selectNextQuestionOnStudentReadiness,
+  type HomeworkSessionState,
+} from "@/modules/tutor/homework-session-manager";
 import { validateVisualToolRequest } from "@/modules/visual-tools/tool-registry";
 import { documentExtractor } from "@/modules/classroom-intelligence/document-extractor";
 import type { DetectedFileFormat } from "@/modules/classroom-intelligence/file-validation";
@@ -153,20 +160,29 @@ function buildValidatedToolForContext(
   subjectKey: "mathematics" | "english",
   studentText: string,
   misconceptionDetected: boolean,
-  exercise: ExerciseStepSpec
+  exercise: ExerciseStepSpec,
+  isIndependentCheck = false
 ): EmbeddedToolSpec | null {
+  // Never display answer-revealing or distracting diagrams during an independent check!
+  if (isIndependentCheck) return null;
+
   const lower = studentText.toLowerCase();
   if (subjectKey === "english") {
-    if (
-      misconceptionDetected ||
-      /\b(passage|read|quote|evidence|word|vocab|beach|ava|show)\b/.test(lower)
-    ) {
+    if (/\b(passage|read|quote|evidence|word|vocab|beach|ava|show)\b/.test(lower)) {
       return exercise.defaultTool;
     }
     return null;
   }
 
-  // Strictly validate Maths diagrams before introducing them inside chat
+  // Section 5 (Intelligent visual tools): Only introduce a Maths diagram when the
+  // student explicitly asks for a visual/diagram/picture OR has a genuine conceptual
+  // misconception where a visual model reduces complexity.
+  const explicitlyAskedForVisual =
+    /\b(diagram|visual|picture|show me|number line|grid|bar model|fraction bar)\b/.test(lower);
+  if (!explicitlyAskedForVisual && !misconceptionDetected) {
+    return null;
+  }
+
   if (/\b(number line|between|half|quarter)\b/.test(lower) || misconceptionDetected) {
     const check = validateVisualToolRequest({
       type: "number-line",
@@ -281,17 +297,41 @@ export async function createHomeworkConversation(input: {
   attachmentName?: string;
   attachmentPreviewDataUrl?: string;
 }) {
-  const exercise = getExerciseForSubject(input.subjectKey, 0);
+  const starterQueue =
+    input.subjectKey === "english" ? ENGLISH_PROGRESSION_QUEUE : MATHS_PROGRESSION_QUEUE;
+  const fallbackExercise = getExerciseForSubject(input.subjectKey, 0);
   const title =
     input.homeworkTitle?.trim() ||
     (input.subjectKey === "english"
       ? "English — The Lost Photograph"
       : "Maths — Fractions & Percentages");
 
-  const hasExtracted = Boolean(input.extractedText && input.extractedText.trim().length > 10);
-  const introText = hasExtracted
-    ? `Got "${title}"! Let's take it one step at a time.\n\nFirst question: ${exercise.prompt}\n\nWant to try the first step on paper, or look at a quick example together?`
-    : `Kia ora! Let's work through ${title} together.\n\nFirst question: ${exercise.prompt}\n\nWant to try the first step on paper, or look at a quick example together?`;
+  const homeworkSession = buildHomeworkSessionState({
+    subjectKey: input.subjectKey,
+    homeworkTitle: title,
+    extractedText: input.extractedText,
+    hasAttachment: Boolean(input.attachmentName),
+    starterQueue,
+  });
+  const firstItem = homeworkSession.items[0];
+  const firstPrompt = firstItem?.prompt ?? fallbackExercise.prompt;
+  const firstQuestionId = firstItem?.id ?? fallbackExercise.questionId;
+
+  const hasUploadedDoc = Boolean(input.extractedText && input.extractedText.trim().length > 10);
+  const introText =
+    homeworkSession.extractionStatus === "PARTIAL" && homeworkSession.extractionNote
+      ? `I've received "${title}", though I couldn't read every question cleanly yet. Tell me which question you'd like to start with, or paste the first one here!`
+      : hasUploadedDoc
+        ? `Got "${title}" (${homeworkSession.items.length} ${homeworkSession.items.length === 1 ? "question" : "questions"} ready)! Let's start with ${firstItem?.title ?? "Question 1"}:\n\n${firstPrompt}\n\nWant to try the first step on paper?`
+        : `Kia ora! Let's work through ${title} together.\n\nFirst question: ${firstPrompt}\n\nWant to try the first step on paper?`;
+
+  // Section 5 (Intelligent visual tools): Do NOT automatically attach complex Maths
+  // interactive tools on the initial greeting before knowing if the student needs one.
+  // For English reading comprehension using the built-in passage, include the passage so the student can read it.
+  const initialTool =
+    input.subjectKey === "english" && !hasUploadedDoc
+      ? (fallbackExercise.defaultTool as unknown as Prisma.InputJsonValue)
+      : undefined;
 
   return withVault1RuntimeRole(
     { studentProfileId: input.studentProfileId },
@@ -305,8 +345,10 @@ export async function createHomeworkConversation(input: {
           title,
           status: "ACTIVE",
           internalStage: "understand",
-          currentQuestionId: exercise.questionId,
+          currentQuestionId: firstQuestionId,
           exerciseIndex: 0,
+          extractedHomeworkText: input.extractedText ?? null,
+          homeworkSessionJson: homeworkSession as unknown as Prisma.InputJsonValue,
         },
       });
 
@@ -330,8 +372,8 @@ export async function createHomeworkConversation(input: {
           studentProfileId: input.studentProfileId,
           role: "TUTOR",
           content: introText,
-          embeddedToolJson: exercise.defaultTool as unknown as Prisma.InputJsonValue,
-          characterState: "welcoming",
+          embeddedToolJson: initialTool,
+          characterState: "listening",
         },
       });
 
@@ -364,7 +406,39 @@ export async function processConversationTurn(input: {
   const subjectKey = (
     conversation.subjectKey === "english" ? "english" : "mathematics"
   ) as "mathematics" | "english";
-  const currentExercise = getExerciseForSubject(subjectKey, conversation.exerciseIndex);
+  const starterQueue =
+    subjectKey === "english" ? ENGLISH_PROGRESSION_QUEUE : MATHS_PROGRESSION_QUEUE;
+
+  // Hydrate persistent HomeworkSessionState from Vault 1 (or lazily construct for pre-6C.6 conversations)
+  let homeworkSession: HomeworkSessionState =
+    conversation.homeworkSessionJson &&
+    typeof conversation.homeworkSessionJson === "object" &&
+    Array.isArray((conversation.homeworkSessionJson as unknown as HomeworkSessionState).items)
+      ? structuredClone(conversation.homeworkSessionJson as unknown as HomeworkSessionState)
+      : buildHomeworkSessionState({
+          subjectKey,
+          homeworkTitle: conversation.title,
+          extractedText: conversation.extractedHomeworkText,
+          hasAttachment: false,
+          starterQueue,
+        });
+
+  const activeHwItem =
+    homeworkSession.items[homeworkSession.currentItemIndex] ??
+    homeworkSession.items[0];
+  const fallbackExercise = getExerciseForSubject(subjectKey, conversation.exerciseIndex);
+  const currentExercise: ExerciseStepSpec = activeHwItem
+    ? {
+        questionId: activeHwItem.id,
+        title: activeHwItem.title,
+        prompt:
+          activeHwItem.awaitingFreshCheck && activeHwItem.freshCheckPrompt
+            ? activeHwItem.freshCheckPrompt
+            : activeHwItem.prompt,
+        requiredTeacherMethod: activeHwItem.requiredTeacherMethod,
+        defaultTool: fallbackExercise.defaultTool,
+      }
+    : fallbackExercise;
 
   let effectiveMessage = input.studentMessage.trim();
   let extraHomeworkContext = "";
@@ -540,17 +614,54 @@ export async function processConversationTurn(input: {
   let selectedStrategyName = "Guided Practice";
   let strategyAdapted = false;
   let misconceptionDetected = false;
-  let nextExerciseIndex = conversation.exerciseIndex;
+  let nextExerciseIndex = homeworkSession.currentItemIndex;
   let nextQuestionId = currentExercise.questionId;
   let nextExercisePrompt: string | null = null;
+  let sessionActionNote: string | null = null;
   let nextInternalStage = conversation.internalStage;
   let characterState = "explaining";
   let updatedRelayId = conversation.relayId ?? undefined;
+  let isIndependentCheckTurn = Boolean(activeHwItem?.awaitingFreshCheck);
 
-  // 4. Route by Conversational Intent (Phase 6C.4)
-  // Confusion, terminology questions, prerequisite requests, and help requests
-  // NEVER trigger workings evaluation, meaningless praise, or mastery recording.
-  if (intentResult.intent === "REQUEST_FOR_HINT") {
+  // 4. Route by Conversational Intent & Autonomous Homework Session Management (Phase 6C.6)
+  if (intentResult.intent === "REQUEST_TO_STOP") {
+    characterState = "encouraging";
+    sessionActionNote =
+      "The student asked to stop for today. Acknowledge their effort warmly in 1–2 short sentences and reassure them their place in this homework is saved for next time.";
+  } else if (intentResult.intent === "REQUEST_SESSION_STATUS") {
+    const doneCount = homeworkSession.items.filter((i) => i.status === "COMPLETED").length;
+    const totalCount = homeworkSession.items.length;
+    const remainingCount = Math.max(0, totalCount - doneCount);
+    characterState = "listening";
+    sessionActionNote =
+      remainingCount === 0
+        ? `You've finished all ${totalCount} ${totalCount === 1 ? "item" : "items"} in "${homeworkSession.homeworkTitle}"! Would you like to stop here or try a quick revision check?`
+        : `You've completed ${doneCount} of ${totalCount} items in "${homeworkSession.homeworkTitle}" (${remainingCount} left). Ready to keep going or pause for today?`;
+  } else if (intentResult.intent === "REQUEST_TO_CONTINUE") {
+    const step = selectNextQuestionOnStudentReadiness(homeworkSession, subjectKey);
+    homeworkSession = step.updatedState;
+    nextExerciseIndex = homeworkSession.currentItemIndex;
+    const nextItem = homeworkSession.items[homeworkSession.currentItemIndex];
+    nextQuestionId = nextItem?.id ?? currentExercise.questionId;
+
+    if (step.action === "FRESH_CHECK" && step.promptToIntroduce) {
+      isIndependentCheckTurn = true;
+      nextExercisePrompt = step.promptToIntroduce;
+      characterState = "encouraging";
+      sessionActionNote = `Before moving on, introduce this fresh independent check cleanly (no hints or intermediate answers): ${step.promptToIntroduce}`;
+    } else if (step.action === "NEXT_QUESTION" && step.promptToIntroduce) {
+      nextExercisePrompt = step.promptToIntroduce;
+      characterState = "explaining";
+      sessionActionNote = `Introduce the next uploaded homework question (${step.itemTitle ?? "Next Question"}): ${step.promptToIntroduce}`;
+    } else {
+      characterState = "celebrating";
+      sessionActionNote = `All ${homeworkSession.items.length} questions in "${homeworkSession.homeworkTitle}" are finished! Celebrate briefly and offer a natural stopping point or optional revision.`;
+    }
+  } else if (intentResult.intent === "REQUEST_FOR_HINT") {
+    if (activeHwItem) {
+      activeHwItem.hintsUsed += 1;
+      activeHwItem.assistedTurns += 1;
+    }
     const hint = await requestPersistentProgressiveHint({
       studentProfileId,
       questionId: currentExercise.questionId,
@@ -562,8 +673,10 @@ export async function processConversationTurn(input: {
     characterState = "reassuring";
     strategyAdapted = true;
   } else if (!intentResult.isAttemptedAnswer) {
-    // Confusion, terminology question, prerequisite step-back, alternative explanation, help, or continue
-    strategyAdapted = intentResult.intent !== "REQUEST_TO_CONTINUE";
+    if (activeHwItem) {
+      activeHwItem.assistedTurns += 1;
+    }
+    strategyAdapted = true;
     characterState =
       intentResult.intent === "EXPRESSION_OF_CONFUSION" ||
       intentResult.intent === "REQUEST_FOR_PREREQUISITE"
@@ -575,7 +688,6 @@ export async function processConversationTurn(input: {
         ? "Concrete Analogy & Prerequisite Scaffolding"
         : "Diagnostic Clarification";
 
-    // Notify adaptive strategy selector of confusion without recording false mastery evidence
     if (
       conversation.subjectId &&
       conversation.objectiveId &&
@@ -629,15 +741,35 @@ export async function processConversationTurn(input: {
     if (review.category === "CORRECT_ANSWER_AND_METHOD") {
       characterState = "encouraging";
       nextInternalStage = "review";
-      nextExerciseIndex = conversation.exerciseIndex + 1;
-      const nextExercise = getExerciseForSubject(subjectKey, nextExerciseIndex);
-      nextQuestionId = nextExercise.questionId;
-      nextExercisePrompt = nextExercise.prompt;
+      const completion = recordItemCompletionAndAdvance(homeworkSession, {
+        subjectKey,
+        hintsUsed: Math.max(hintSnap.totalHintsDelivered, activeHwItem?.hintsUsed ?? 0),
+        assistedTurns: activeHwItem?.assistedTurns ?? 0,
+        wasFreshCheckAttempt: Boolean(activeHwItem?.awaitingFreshCheck),
+      });
+      homeworkSession = completion.updatedState;
+      nextExerciseIndex = homeworkSession.currentItemIndex;
+      const nextItem = homeworkSession.items[homeworkSession.currentItemIndex];
+      nextQuestionId = nextItem?.id ?? currentExercise.questionId;
+
+      if (completion.stagedFreshCheckPrompt) {
+        isIndependentCheckTurn = true;
+        nextExercisePrompt = completion.stagedFreshCheckPrompt;
+        sessionActionNote = `This item was completed with substantial assistance (${completion.understandingLevel}). Do not mark it mastered yet — introduce this fresh independent check: ${completion.stagedFreshCheckPrompt}`;
+      } else if (completion.nextItemPrompt) {
+        nextExercisePrompt = completion.nextItemPrompt;
+        sessionActionNote = `Understanding recorded as ${completion.understandingLevel}. Introduce the next homework item: ${completion.nextItemPrompt}`;
+      } else if (completion.allHomeworkComplete) {
+        characterState = "celebrating";
+        sessionActionNote = `Understanding recorded as ${completion.understandingLevel}. All uploaded homework items are now complete — celebrate briefly and offer a natural stopping point or optional revision.`;
+      }
     } else if (misconceptionDetected) {
+      if (activeHwItem) activeHwItem.assistedTurns += 1;
       characterState = "reassuring";
       strategyAdapted = true;
       nextInternalStage = "understand";
     } else {
+      if (activeHwItem) activeHwItem.assistedTurns += 1;
       nextInternalStage = "practice";
     }
 
@@ -733,7 +865,8 @@ export async function processConversationTurn(input: {
     // Non-blocking context enrichment
   }
 
-  // 5. Controlled Natural Conversational Reply (strictly bounded by orchestration)
+  // 5. Controlled Natural Conversational Reply (strictly bounded by orchestration + full homework state)
+  const homeworkContextSummary = buildHomeworkContextForModel(homeworkSession);
   const controlled = await generateControlledTutorReply({
     actorEmail: input.session.email,
     conversationId: conversation.id,
@@ -752,19 +885,22 @@ export async function processConversationTurn(input: {
     nextExercisePrompt,
     crossSessionContext,
     studentLearnerContext,
+    homeworkContextSummary,
+    sessionActionNote,
     handwrittenEvaluationContext,
     recentHistory: historyForIntent,
   });
 
-  // 6. Inline Validated Educational Component (introduced automatically when helpful)
+  // 6. Inline Validated Educational Component (introduced ONLY when genuinely helpful; never during independent checks)
   const embeddedTool = buildValidatedToolForContext(
     subjectKey,
     effectiveMessage,
-    misconceptionDetected || intentResult.consecutiveConfusionCount >= 2,
-    getExerciseForSubject(subjectKey, nextExerciseIndex)
+    misconceptionDetected,
+    getExerciseForSubject(subjectKey, nextExerciseIndex),
+    isIndependentCheckTurn
   );
 
-  // Persist tutor message & update conversation state in Vault 1
+  // Persist tutor message & updated autonomous homework session state in Vault 1
   const { tutorMsg, updatedConv } = await withVault1RuntimeRole(
     { studentProfileId },
     async (tx) => {
@@ -788,6 +924,7 @@ export async function processConversationTurn(input: {
           internalStage: nextInternalStage,
           currentQuestionId: nextQuestionId,
           exerciseIndex: nextExerciseIndex,
+          homeworkSessionJson: homeworkSession as unknown as Prisma.InputJsonValue,
         },
       });
 

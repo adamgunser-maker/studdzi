@@ -1047,9 +1047,11 @@ model TutorConversation {
   title             String
   status            String         @default("ACTIVE") // ACTIVE | COMPLETED | ARCHIVED
   internalStage     String         @default("understand") // understand | practice | review (hidden from student)
-  currentQuestionId String         @default("maths-3-8-decimal-pct")
-  exerciseIndex     Int            @default(0)
-  createdAt         DateTime       @default(now())
+  currentQuestionId     String         @default("maths-3-8-decimal-pct")
+  exerciseIndex         Int            @default(0)
+  extractedHomeworkText String?
+  homeworkSessionJson   Json?
+  createdAt             DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
   deletedAt         DateTime?
 

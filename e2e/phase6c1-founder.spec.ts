@@ -27,7 +27,7 @@ for (const subject of ["mathematics", "english"] as const) {
     });
     expect(login.ok()).toBeTruthy();
 
-    // Create a homework conversation via the real Vault 1 API
+    // Create a homework conversation with a 2-question booklet via the real Vault 1 API
     const createRes = await page.request.post("/api/conversations", {
       data: {
         subjectKey: subject,
@@ -35,26 +35,22 @@ for (const subject of ["mathematics", "english"] as const) {
         attachmentName: subject === "english" ? "english-booklet.txt" : "maths-booklet.txt",
         attachmentTextContent:
           subject === "english"
-            ? "Reading comprehension passage: The Lost Photograph."
-            : "Topic: Convert 3/8 to decimal and percentage.",
+            ? "Question 1: How does the writer make the beach in 'The Lost Photograph' feel special?\nQuestion 2: What does the word 'dunes' mean in the passage?"
+            : "1. Write 3/8 as a decimal and as a percentage, showing your division and × 100 steps.\n2. Work out 3/4 + 1/8 using a common denominator.",
       },
     });
     expect(createRes.status()).toBe(201);
     const { conversation } = await createRes.json();
     expect(conversation.id).toBeTruthy();
 
-    // Send an answer turn that triggers automatic progression to the next exercise
+    // Send "yes" / readiness turn and verify autonomous progression to Question 2 from the uploaded booklet
     const turnRes = await page.request.post(`/api/conversations/${conversation.id}/messages`, {
-      data: {
-        content:
-          subject === "english"
-            ? "'People laughing in the sun' makes the beach feel warm and welcoming."
-            : "3 ÷ 8 = 0.375, then 0.375 × 100 = 37.5%",
-      },
+      data: { content: "yes" },
     });
     expect(turnRes.ok(), await turnRes.text()).toBeTruthy();
     const turn = await turnRes.json();
     expect(turn.tutorMessage.content.length).toBeGreaterThan(20);
+    expect(turn.tutorMessage.content).not.toMatch(/send me the next question/i);
     expect(turn.conversation.exerciseIndex).toBeGreaterThanOrEqual(1);
 
     // Open in browser, verify full history persists, reload, and confirm zero voice/strategy clutter

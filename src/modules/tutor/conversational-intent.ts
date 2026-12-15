@@ -16,6 +16,8 @@ export type StudentConversationalIntent =
   | "REQUEST_FOR_HINT"
   | "REQUEST_FOR_HELP"
   | "REQUEST_TO_CONTINUE"
+  | "REQUEST_SESSION_STATUS"
+  | "REQUEST_TO_STOP"
   | "ATTEMPTED_ANSWER"
   | "MISCONCEPTION";
 
@@ -58,7 +60,16 @@ const HELP_PATTERNS = [
 ];
 
 const CONTINUE_PATTERNS = [
-  /^(ok|okay|got\s+it|makes\s+sense|i\s+get\s+it\s+now|ready|next|continue|let'?s\s+go|yep|yes|yeah|cool|thanks)[.!]?$/i,
+  /^(ok|okay|got\s+it|makes\s+sense|i\s+get\s+it\s+now|ready|next|next\s+question|next\s+one|continue|let'?s\s+go|let'?s\s+keep\s+going|yep|yes|yeah|cool|great|thanks|sure|another\s+one)[.!?]?$/i,
+  /\b(can\s+we\s+do\s+more|can\s+we\s+try\s+another\s+one|give\s+me\s+another|next\s+question\s+please|ready\s+for\s+the\s+next)\b/i,
+];
+
+const SESSION_STATUS_PATTERNS = [
+  /\b(am\s+i\s+finished|are\s+we\s+finished|are\s+we\s+done|how\s+many\s+(?:questions?\s+)?left|what'?s\s+left|how\s+much\s+more)\b/i,
+];
+
+const STOP_SESSION_PATTERNS = [
+  /\b(can\s+we\s+stop|stop\s+for\s+today|done\s+for\s+today|finish\s+for\s+(?:today|now)|take\s+a\s+break|that'?s\s+enough\s+for\s+today)\b/i,
 ];
 
 function matchesAny(text: string, patterns: RegExp[]): boolean {
@@ -123,7 +134,29 @@ export function classifyStudentIntent(input: {
     };
   }
 
-  // 1. Pure continue / acknowledgement
+  // 1a. Natural request to stop for today
+  if (matchesAny(text, STOP_SESSION_PATTERNS)) {
+    return {
+      intent: "REQUEST_TO_STOP",
+      isAttemptedAnswer: false,
+      shouldRecordMasteryEvidence: false,
+      consecutiveConfusionCount: 0,
+      termAskedAbout: null,
+    };
+  }
+
+  // 1b. Natural request for session progress ("am I finished?", "how many left?")
+  if (matchesAny(text, SESSION_STATUS_PATTERNS)) {
+    return {
+      intent: "REQUEST_SESSION_STATUS",
+      isAttemptedAnswer: false,
+      shouldRecordMasteryEvidence: false,
+      consecutiveConfusionCount: 0,
+      termAskedAbout: null,
+    };
+  }
+
+  // 1c. Natural readiness / continue ("yes", "ready", "next", "can we try another one?")
   if (matchesAny(text, CONTINUE_PATTERNS)) {
     return {
       intent: "REQUEST_TO_CONTINUE",
