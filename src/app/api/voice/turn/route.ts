@@ -20,7 +20,7 @@ const voiceTurnSchema = z.object({
   subject: z.enum(["mathematics", "english"]).default("mathematics"),
   microphoneAvailable: z.boolean().default(true),
   requestedLiveVoice: z.boolean().default(false),
-  voiceProfileId: z.enum(["sage", "coral", "alloy"]).default("sage"),
+  voiceProfileId: z.enum(["coral", "sage", "alloy"]).default("coral"),
   sessionId: z.string().max(120).default("sandbox-voice-session"),
   priorTranscripts: z.array(z.string().max(500)).max(12).optional(),
 });

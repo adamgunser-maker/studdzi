@@ -216,7 +216,7 @@ export class OpenAiModularVoiceAdapter
     const profileKey = (
       input.voiceProfileId in CONFIGURABLE_OPENAI_VOICE_PROFILES
         ? input.voiceProfileId
-        : "sage"
+        : "coral"
     ) as OpenAiVoiceProfileKey;
     const profile = CONFIGURABLE_OPENAI_VOICE_PROFILES[profileKey];
 

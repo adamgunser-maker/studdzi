@@ -129,7 +129,7 @@ export function EditorialTutorWorkspace({
   const [submitting, setSubmitting] = useState(false);
   const [explanationAngle, setExplanationAngle] = useState<0 | 1>(0);
   const [playbackRate, setPlaybackRate] = useState<number>(1.0);
-  const [voiceProfileId, setVoiceProfileId] = useState<"sage" | "coral" | "alloy">("sage");
+  const [voiceProfileId, setVoiceProfileId] = useState<"coral" | "sage" | "alloy">("coral");
   const [useLiveVoice, setUseLiveVoice] = useState<boolean>(false);
   const [voiceReply, setVoiceReply] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
