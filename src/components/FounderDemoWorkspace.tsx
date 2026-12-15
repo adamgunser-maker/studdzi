@@ -50,6 +50,33 @@ export function FounderDemoWorkspace() {
   );
   const [previewTutorState, setPreviewTutorState] =
     useState<TutorVisualState>("listening");
+  const [resettingEmail, setResettingEmail] = useState<string | null>(null);
+  const [resetFeedback, setResetFeedback] = useState<string | null>(null);
+
+  async function handleResetFictionalStudent(
+    studentEmail: "maya.synthetic@studdzi.demo" | "leo.synthetic@studdzi.demo"
+  ) {
+    if (!window.confirm(
+      "Reset this fictional student's uploads, plans, sessions, and recorded progress? This cannot be undone. Other profiles and spending ledgers will not change."
+    )) return;
+    setResettingEmail(studentEmail);
+    setResetFeedback(null);
+    try {
+      const res = await fetch("/api/founder-demo/reset-student", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentEmail }),
+      });
+      const data = await res.json();
+      setResetFeedback(
+        res.ok
+          ? `${data.message} (Cleared ${data.summary?.clearedResources ?? 0} resources, ${data.summary?.clearedPlans ?? 0} plans, ${data.summary?.clearedRelays ?? 0} relays; reset ${data.summary?.resetMasteryRows ?? 0} mastery estimates.)`
+          : data.error ?? "Unable to reset fictional profile."
+      );
+    } finally {
+      setResettingEmail(null);
+    }
+  }
 
   const journey = getFictionalJourneyById(selectedJourneyId);
   const exploration =
@@ -77,9 +104,60 @@ export function FounderDemoWorkspace() {
           </span>
           <span className="text-xs font-mono text-[#171717] inline-flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4" />
-            All responses simulated · Zero live paid AI · Zero Vault 1 mutation
+            Preview responses simulated · Reset controls change fictional Vault 1 records
           </span>
         </div>
+
+        {/* Phase 6C.1 Resettable Fictional Student Profile & Sample Booklets */}
+        <div className="border-t-2 border-[#171717] pt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#171717]">
+              Phase 6C.1 — Resettable Fictional Founder Testing Profiles (Coral default voice)
+            </p>
+            <p className="text-xs text-[#171717]/80">
+              Reset a fictional test student back to a clean baseline before starting the 15-step Maths or English journey.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={resettingEmail !== null}
+              onClick={() => void handleResetFictionalStudent("maya.synthetic@studdzi.demo")}
+              className="px-3 py-2 bg-[#171717] text-[#F5F1E8] text-xs font-bold cursor-pointer disabled:opacity-50"
+            >
+              {resettingEmail === "maya.synthetic@studdzi.demo"
+                ? "Resetting Maya..."
+                : "Reset Maya (Secondary)"}
+            </button>
+            <button
+              type="button"
+              disabled={resettingEmail !== null}
+              onClick={() => void handleResetFictionalStudent("leo.synthetic@studdzi.demo")}
+              className="px-3 py-2 bg-[#171717] text-[#F5F1E8] text-xs font-bold cursor-pointer disabled:opacity-50"
+            >
+              {resettingEmail === "leo.synthetic@studdzi.demo"
+                ? "Resetting Leo..."
+                : "Reset Leo (Primary)"}
+            </button>
+            <a
+              href="/api/founder-demo/sample-booklet?subject=maths"
+              className="px-3 py-2 border-2 border-[#171717] bg-[#FFFDF8] text-[#171717] text-xs font-bold"
+            >
+              Maths booklet (.txt)
+            </a>
+            <a
+              href="/api/founder-demo/sample-booklet?subject=english"
+              className="px-3 py-2 border-2 border-[#171717] bg-[#FFFDF8] text-[#171717] text-xs font-bold"
+            >
+              English booklet (.txt)
+            </a>
+          </div>
+        </div>
+        {resetFeedback && (
+          <p className="text-xs font-mono bg-[#FFFDF8] border border-[#171717] px-3 py-2 text-[#171717]">
+            {resetFeedback}
+          </p>
+        )}
         <h1 className="font-editorial text-4xl sm:text-5xl text-[#171717] leading-none">
           Founder Design Review &amp; Six-Journey Sandbox
         </h1>

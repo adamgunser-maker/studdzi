@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -41,6 +41,7 @@ interface EditorialTutorWorkspaceProps {
   subjectId?: string;
   objectiveId?: string;
   objectiveTitle?: string;
+  initialVoiceRelayId?: string;
 }
 
 const ENGLISH_SENTENCES = [
@@ -79,6 +80,7 @@ export function EditorialTutorWorkspace({
   subjectId,
   objectiveId,
   objectiveTitle,
+  initialVoiceRelayId,
 }: EditorialTutorWorkspaceProps) {
   const isEnglish = subject === "english";
   const questionId = isEnglish
@@ -132,7 +134,27 @@ export function EditorialTutorWorkspace({
   const [voiceProfileId, setVoiceProfileId] = useState<"coral" | "sage" | "alloy">("coral");
   const [useLiveVoice, setUseLiveVoice] = useState<boolean>(false);
   const [voiceReply, setVoiceReply] = useState<string | null>(null);
+  const [voiceRelayId, setVoiceRelayId] = useState<string | undefined>(initialVoiceRelayId);
+  const [activeStrategy, setActiveStrategy] = useState<string | null>(null);
+  const [strategyAdapted, setStrategyAdapted] = useState<boolean>(false);
+  const [isRecordingMic, setIsRecordingMic] = useState<boolean>(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const recordStartedAtRef = useRef<number>(0);
+  const recordingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const turnVersionRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => () => {
+    turnVersionRef.current += 1;
+    if (recordingTimerRef.current) clearTimeout(recordingTimerRef.current);
+    const recorder = mediaRecorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      recorder.onstop = null;
+      recorder.stop();
+    }
+    recorder?.stream.getTracks().forEach((track) => track.stop());
+    audioRef.current?.pause();
+  }, []);
   const [coordX, setCoordX] = useState(3);
   const [coordY, setCoordY] = useState(4);
   const [triangleAngleA, setTriangleAngleA] = useState(60);
@@ -166,6 +188,171 @@ export function EditorialTutorWorkspace({
       });
     } catch {
       // Non-blocking engagement signal
+    }
+  }
+
+  async function sendVoiceTurn(opts?: {
+    audioBase64?: string;
+    audioMimeType?: string;
+    audioDurationSeconds?: number;
+    overrideUtterance?: string;
+    action?: "ANSWER" | "HINT" | "EXPLAIN_ANOTHER_WAY" | "RETRIEVAL_CHECK";
+  }) {
+    const version = ++turnVersionRef.current;
+    bumpCharacter("thinking");
+    try {
+    const res = await fetch("/api/voice/turn", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        utterance: opts?.overrideUtterance ?? typedWorkings,
+        audioBase64: opts?.audioBase64,
+        audioMimeType: opts?.audioMimeType,
+        audioDurationSeconds: opts?.audioDurationSeconds,
+        questionId,
+        subject,
+        subjectId,
+        objectiveId,
+        relayId: voiceRelayId,
+        action: opts?.action ?? "ANSWER",
+        voiceProfileId,
+        microphoneAvailable: true,
+        requestedLiveVoice: useLiveVoice,
+      }),
+    });
+    const data = await res.json();
+    if (turnVersionRef.current !== version) return;
+    if (!res.ok) {
+      setVoiceStatus(data.error ?? "Live voice is blocked.");
+      bumpCharacter("reassuring");
+      return;
+    }
+
+    if (data.studentTranscript && opts?.audioBase64) {
+      setTypedWorkings(data.studentTranscript);
+    }
+
+    setVoiceReply(data.tutorReplyText ?? "Let's check that step together.");
+
+    if (data.orchestration) {
+      if (data.orchestration.relayId) {
+        setVoiceRelayId(data.orchestration.relayId);
+      }
+      if (data.orchestration.selectedStrategy) {
+        setActiveStrategy(data.orchestration.selectedStrategy);
+      }
+      setStrategyAdapted(Boolean(data.orchestration.strategyAdapted));
+
+      const suggested = data.orchestration.suggestedVisualTool as string | null;
+      if (suggested && subject === "mathematics") {
+        if (
+          suggested === "fraction-decimal-pct" ||
+          suggested === "number-line" ||
+          suggested === "place-value" ||
+          suggested === "ratio-bars" ||
+          suggested === "coordinates" ||
+          suggested === "geometry"
+        ) {
+          setVisualTab(suggested);
+        }
+      } else if (suggested && subject === "english") {
+        if (suggested === "vocabulary") setShowVocabulary(true);
+        if (suggested === "another_view") setShowAnotherView(true);
+        if (suggested === "paragraph") setShowParagraphBuilder(true);
+      }
+    }
+
+    if (data.ttsResult?.audioBase64) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      const audio = new Audio(
+        `data:${data.ttsResult.audioMimeType ?? "audio/mpeg"};base64,${data.ttsResult.audioBase64}`
+      );
+      audio.playbackRate = playbackRate;
+      audioRef.current = audio;
+      void audio.play();
+      setVoiceStatus(
+        `Coral spoke live via OpenAI (${voiceProfileId}) · spent $${data.voiceLedgerSummary?.measuredSpendUsd ?? 0} of $${data.voiceLedgerSummary?.approvedBudgetUsd ?? 1} cap.`
+      );
+    } else {
+      setVoiceStatus(
+        "Orchestrated & screened safe through modular voice pipeline (mocked $0.00)."
+      );
+    }
+    bumpCharacter(data.suggestedCharacterState ?? "explaining");
+    } catch {
+      if (turnVersionRef.current === version) {
+        setVoiceStatus("Connection failed. Your text is still available; please try again.");
+        bumpCharacter("understanding");
+      }
+    }
+  }
+
+  async function toggleMicRecording() {
+    if (isRecordingMic && mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
+      setIsRecordingMic(false);
+      return;
+    }
+    if (!useLiveVoice) {
+      setVoiceStatus("Microphone transcription requires approved live voice testing. Use typed text for the zero-cost mock.");
+      return;
+    }
+    turnVersionRef.current += 1;
+    audioRef.current?.pause();
+
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia
+    ) {
+      setVoiceStatus("Microphone unavailable in this browser — type your message below instead.");
+      bumpCharacter("understanding");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      recordedChunksRef.current = [];
+      recordStartedAtRef.current = Date.now();
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) recordedChunksRef.current.push(ev.data);
+      };
+      recorder.onstop = async () => {
+        if (recordingTimerRef.current) clearTimeout(recordingTimerRef.current);
+        setIsRecordingMic(false);
+        stream.getTracks().forEach((t) => t.stop());
+        const durationSec = Math.max(
+          1,
+          Math.min(40, (Date.now() - recordStartedAtRef.current) / 1000)
+        );
+        const blob = new Blob(recordedChunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        const arrayBuf = await blob.arrayBuffer();
+        const bytes = new Uint8Array(arrayBuf);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        const audioBase64 = btoa(binary);
+        await sendVoiceTurn({
+          audioBase64,
+          audioMimeType: blob.type || "audio/webm",
+          audioDurationSeconds: Number(durationSec.toFixed(1)),
+        });
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      recordingTimerRef.current = setTimeout(() => {
+        if (recorder.state !== "inactive") recorder.stop();
+      }, 40_000);
+      setIsRecordingMic(true);
+      setVoiceStatus("Listening... click 'Stop & send audio' when you finish speaking.");
+      bumpCharacter("listening");
+    } catch {
+      setVoiceStatus("Microphone permission declined — you can still type to Coral below.");
+      bumpCharacter("understanding");
     }
   }
 
@@ -1320,6 +1507,7 @@ export function EditorialTutorWorkspace({
                         type="button"
                         onClick={() => {
                           if (audioRef.current) {
+                            turnVersionRef.current += 1;
                             audioRef.current.pause();
                             audioRef.current.currentTime = 0;
                           }
@@ -1348,60 +1536,50 @@ export function EditorialTutorWorkspace({
                       Enable live OpenAI voice (founder test)
                     </label>
                   </div>
-                  <div className="flex gap-2">
+                  <p className="text-xs text-[#4A4A46]">
+                    {initialVoiceRelayId ? "Resumed saved learning relay. " : ""}
+                    Fictional adult-founder testing only. Responses use limited deterministic educational rules, not an unrestricted conversational AI.
+                    Mock mode returns text without spoken audio. Live audio remains blocked pending approval.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void toggleMicRecording()}
+                      className={`px-3 py-2 border border-[#111111] text-xs font-semibold cursor-pointer ${
+                        isRecordingMic
+                          ? "bg-[#FF3B2F] text-[#F8F5ED]"
+                          : "bg-[#FBE34D] text-[#111111]"
+                      }`}
+                    >
+                      {isRecordingMic ? "Stop & send audio" : "Speak to Coral"}
+                    </button>
                     <input
                       type="text"
                       value={typedWorkings}
                       onChange={(e) => setTypedWorkings(e.target.value)}
                       placeholder="Speak or type what you've figured out so far..."
-                      className="flex-1 border border-[#111111] bg-[#F8F5ED] px-3 py-2 text-sm"
+                      className="flex-1 min-w-[180px] border border-[#111111] bg-[#F8F5ED] px-3 py-2 text-sm"
                     />
                     <button
                       type="button"
-                      onClick={async () => {
-                        bumpCharacter("thinking");
-                        const res = await fetch("/api/voice/turn", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            utterance: typedWorkings,
-                            questionId,
-                            subject,
-                            voiceProfileId,
-                            microphoneAvailable: true,
-                            requestedLiveVoice: useLiveVoice,
-                          }),
-                        });
-                        const data = await res.json();
-                        if (!res.ok) {
-                          setVoiceStatus(data.error ?? "Live voice is blocked.");
-                          bumpCharacter("reassuring");
-                          return;
-                        }
-                        setVoiceReply(data.tutorReplyText ?? "Let's check that step together.");
-                        if (data.ttsResult?.audioBase64) {
-                          if (audioRef.current) {
-                            audioRef.current.pause();
-                          }
-                          const audio = new Audio(
-                            `data:${data.ttsResult.audioMimeType ?? "audio/mpeg"};base64,${data.ttsResult.audioBase64}`
-                          );
-                          audio.playbackRate = playbackRate;
-                          audioRef.current = audio;
-                          void audio.play();
-                          setVoiceStatus(
-                            `Played live OpenAI ${voiceProfileId} voice (spent $${data.voiceLedgerSummary?.measuredSpendUsd ?? 0} of $${data.voiceLedgerSummary?.approvedBudgetUsd ?? 1} cap).`
-                          );
-                        } else {
-                          setVoiceStatus("Screened safe through modular voice pipeline (mocked $0.00).");
-                        }
-                        bumpCharacter(data.suggestedCharacterState ?? "explaining");
-                      }}
+                      onClick={() => void sendVoiceTurn()}
                       className="px-4 py-2 bg-[#111111] text-[#F8F5ED] text-xs font-semibold cursor-pointer"
                     >
                       Send turn
                     </button>
                   </div>
+                  {activeStrategy && (
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="px-2 py-0.5 bg-[#FBE34D] border border-[#111111] font-semibold text-[#111111]">
+                        Orchestration strategy: {activeStrategy.replace(/-/g, " ")}
+                      </span>
+                      {strategyAdapted && (
+                        <span className="px-2 py-0.5 bg-[#40C9C6] border border-[#111111] font-semibold text-[#111111]">
+                          Adapted strategy &amp; visual aid
+                        </span>
+                      )}
+                    </div>
+                  )}
                   {voiceReply && (
                     <div className="p-3 bg-[#F8F5ED] border border-[#111111]/20 text-sm text-[#111111]">
                       {voiceReply}

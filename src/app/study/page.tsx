@@ -5,6 +5,7 @@ import { SYNTHETIC_PRACTICE_QUESTIONS } from "@/modules/tutor/answer-evaluator";
 import { AppShell, UnauthenticatedGate } from "@/components/AppShell";
 import { EditorialTutorWorkspace } from "@/components/workspaces/EditorialTutorWorkspace";
 import { TutorWorkspaceClient } from "@/components/TutorWorkspaceClient";
+import { withVault1RuntimeRole } from "@/lib/vaults/db-roles";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,14 @@ export default async function StudyPage({
     ) ?? profile.subjects[0];
 
   const matchedObjective = matchedSubject?.objectives[0];
+  const latestRelay = matchedSubject && matchedObjective
+    ? await withVault1RuntimeRole({ studentProfileId: profile.id }, (tx) =>
+      tx.studyRelay.findFirst({
+        where: { studentProfileId: profile.id, subjectId: matchedSubject.id, objectiveId: matchedObjective.id },
+        orderBy: { createdAt: "desc" },
+        select: { id: true },
+      }))
+    : null;
 
   return (
     <AppShell session={session} headerBg="#079CF5">
@@ -85,6 +94,7 @@ export default async function StudyPage({
         subjectId={matchedSubject?.id}
         objectiveId={matchedObjective?.id}
         objectiveTitle={matchedObjective?.title}
+        initialVoiceRelayId={latestRelay?.id}
       />
 
       {/* Preserved Stateful Study Relay Session Engine */}

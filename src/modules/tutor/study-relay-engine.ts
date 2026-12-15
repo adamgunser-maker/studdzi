@@ -19,6 +19,7 @@ import {
   evaluateStudentAnswer,
   findPracticeQuestion,
 } from "./answer-evaluator";
+import { evaluateReferenceAnswer } from "./reference-answer-evaluator";
 
 export interface RelayStudentFeedback {
   madeSense?: boolean;
@@ -163,7 +164,12 @@ export async function runAdaptiveStudyRelayStep(
   const evaluation =
     (input.action === "ANSWER" || input.action === "RETRIEVAL_CHECK") &&
     input.studentAnswer
-      ? evaluateStudentAnswer({
+      ? evaluateReferenceAnswer({
+          studentProfileId: input.studentProfileId,
+          questionId: input.questionId,
+          studentAnswer: input.studentAnswer,
+          hintsUsed: input.hintsUsedOnItem ?? 0,
+        }) ?? evaluateStudentAnswer({
           question,
           studentAnswer: input.studentAnswer,
           hintsUsed: input.hintsUsedOnItem ?? 0,

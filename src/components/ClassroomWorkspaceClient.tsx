@@ -1004,6 +1004,12 @@ export function ClassroomWorkspaceClient({
                         <p className="text-[11px] text-[#575B58] leading-relaxed">
                           {s.priorityReason}
                         </p>
+                        <a
+                          href={`/study?subject=${subjects.find((subject) => subject.id === subjectId)?.name.toLowerCase().includes("english") ? "english" : "mathematics"}`}
+                          className="inline-block pt-2 text-xs font-semibold underline"
+                        >
+                          Start learning
+                        </a>
                       </div>
                     ))}
                   </div>

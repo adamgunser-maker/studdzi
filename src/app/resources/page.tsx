@@ -42,8 +42,20 @@ export default async function ResourcesPage() {
             <h2 className="font-editorial text-2xl sm:text-3xl text-[#111111]">
               Saved materials, extraction review &amp; study plan
             </h2>
-            <span className="text-xs text-[#4A4A46]">
-              Development quarantine active · Production malware scanning pending
+            <span className="text-xs text-[#4A4A46] flex flex-wrap items-center gap-3">
+              <span>Development quarantine active · Production malware scanning pending</span>
+              <a
+                href="/api/founder-demo/sample-booklet?subject=maths"
+                className="underline font-semibold text-[#111111]"
+              >
+                Sample Maths booklet (.txt)
+              </a>
+              <a
+                href="/api/founder-demo/sample-booklet?subject=english"
+                className="underline font-semibold text-[#111111]"
+              >
+                Sample English booklet (.txt)
+              </a>
             </span>
           </div>
           <ClassroomWorkspaceClient
