@@ -90,6 +90,49 @@ export default async function GuardianPage() {
           </div>
         </div>
 
+        {/* Parent-Facing Educational Management Hub (moved out of student navigation) */}
+        <section className="border-2 border-[#171717] bg-[#FFFDF8] p-6 space-y-3">
+          <div className="space-y-1">
+            <p className="text-xs font-mono uppercase tracking-wider text-[#4A4A46]">
+              Parent Educational Management
+            </p>
+            <h2 className="font-editorial text-2xl sm:text-3xl text-[#171717]">
+              Resources, study plans, assessments &amp; curriculum settings
+            </h2>
+            <p className="text-xs text-[#4A4A46] max-w-3xl">
+              To keep the student experience focused on a calm tutoring conversation,
+              detailed resource review, study plans, upcoming assessments, and
+              teacher-specific curriculum settings live here for parents and guardians.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Link
+              href="/resources"
+              className="px-4 py-2.5 bg-[#171717] text-[#F5F1E8] text-xs font-bold hover:opacity-85"
+            >
+              Uploaded resources &amp; study plans
+            </Link>
+            <Link
+              href="/assessments"
+              className="px-4 py-2.5 border-2 border-[#171717] bg-[#FBE34D] text-[#171717] text-xs font-bold"
+            >
+              Upcoming assessments
+            </Link>
+            <Link
+              href="/subjects"
+              className="px-4 py-2.5 border-2 border-[#171717] bg-[#F8F5ED] text-[#171717] text-xs font-bold"
+            >
+              Curriculum &amp; teacher methods
+            </Link>
+            <Link
+              href="/privacy"
+              className="px-4 py-2.5 border-2 border-[#171717] bg-[#F8F5ED] text-[#171717] text-xs font-bold"
+            >
+              Privacy &amp; consent settings
+            </Link>
+          </div>
+        </section>
+
         <div className="grid lg:grid-cols-2 gap-6">
           {links.map((link) => {
             const student = link.studentProfile;

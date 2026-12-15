@@ -18,10 +18,9 @@ interface AppShellProps {
 
 const STUDENT_NAV_ITEMS = [
   { href: "/dashboard", label: "Home" },
-  { href: "/study", label: "Tutor" },
-  { href: "/subjects", label: "My study" },
-  { href: "/resources", label: "Upload" },
-  { href: "/progress", label: "Progress" },
+  { href: "/study?subject=mathematics", label: "Maths" },
+  { href: "/study?subject=english", label: "English" },
+  { href: "/progress", label: "My progress" },
 ];
 
 export function AppShell({

@@ -81,39 +81,31 @@ test("student verifies Phase 6B.2 responsive screens, progressive hint gating, a
 
   await page.setViewportSize({ width: 1280, height: 800 });
 
-  // Maths Understand & Have a go + server-enforced progressive hint gating
-  await page.goto("/study?subject=mathematics");
-  await expect(page.locator("h1")).toContainText(/Understand\./i);
-  await page.getByRole("button", { name: "Ask for a hint" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    /Hint 1|show me what you've figured out/i
-  );
-  await page.getByRole("button", { name: "Ask for a hint" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    /show me what you've figured out/i
-  );
+  // Simplified Student Home shows Maths & English with Upload homework + Continue homework (no voice/strategy clutter)
+  await expect(page.getByRole("link", { name: /Upload homework/i }).first()).toBeVisible();
 
-  // Switch to Have a go (paper-first)
-  await page.getByRole("button", { name: /Have a go/i }).first().click();
-  await expect(page.locator("h1")).toContainText(/Have a go\./i);
-  await expect(page.getByRole("button", { name: /Photograph my workings/i })).toBeVisible();
+  // Simplified Maths Continuous Conversational Tutor
+  await page.goto("/study?subject=mathematics&action=upload");
+  await expect(page.locator("h1")).toContainText(/Maths homework/i);
+  await page.getByRole("button", { name: /Start without uploading/i }).click();
+  await expect(page.getByText(/3\/8/i).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /Photograph paper workings/i })).toBeVisible();
 
-  // English Read & explore + interactive passage highlighting
-  await page.goto("/study?subject=english");
-  await expect(page.locator("h1")).toContainText(/Read & explore\./i);
-  await expect(page.getByText(/The Lost Photograph/i)).toBeVisible();
+  // Simplified English Continuous Conversational Tutor
+  await page.goto("/study?subject=english&action=upload");
+  await expect(page.locator("h1")).toContainText(/English homework/i);
+  await page.getByRole("button", { name: /Start without uploading/i }).click();
+  await expect(page.getByText(/The Lost Photograph/i).first()).toBeVisible();
 
-  // Turquoise Upload screen (two workflows)
+  // Parent-accessible Upload screen (preserved underlying infrastructure)
   await page.goto("/resources");
   await expect(page.locator("h1")).toContainText(/Upload\./i);
-  await expect(page.getByRole("button", { name: /Upload to learn/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Upload my workings/i })).toBeVisible();
 
-  // Tomato Red Progress screen (square approved-palette panels)
+  // Simplified Student Progress screen (approachable evidence, no internal metrics)
   await page.goto("/progress");
   await expect(page.locator("h1")).toContainText(/My progress\./i);
   await expect(page.getByText(/Look how far/i)).toBeVisible();
-  await expect(page.getByRole("link", { name: /Check what I remember/i })).toBeVisible();
+  await expect(page.getByText(/Homework you've worked on/i)).toBeVisible();
 
   // Reduced-motion toggle works cleanly
   await page.getByRole("button", { name: /Motion:/i }).click();

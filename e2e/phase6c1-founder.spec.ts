@@ -5,56 +5,63 @@ const demoPassword = "Studdzi-Synthetic-Demo-2026!";
 test("founder tools reject anonymous access", async ({ request }) => {
   expect((await request.get("/api/founder-demo/sample-booklet")).status()).toBe(401);
   expect((await request.post("/api/founder-demo/reset-student", { data: {} })).status()).toBe(401);
+  expect((await request.get("/api/conversations")).status()).toBe(401);
 });
 
-test("guardian cannot reset a student or use the founder voice route", async ({ request }) => {
-  expect((await request.post("/api/auth/signin", {
+test("guardian accesses parent portal management links and cannot reset students", async ({ page }) => {
+  expect((await page.request.post("/api/auth/signin", {
     data: { email: "claire.guardian@studdzi.demo", password: demoPassword },
   })).ok()).toBeTruthy();
-  expect((await request.post("/api/founder-demo/reset-student", {
+  expect((await page.request.post("/api/founder-demo/reset-student", {
     data: { studentEmail: "maya.synthetic@studdzi.demo" },
   })).status()).toBe(403);
-  expect((await request.post("/api/voice/turn", {
-    data: { utterance: "hello", requestedLiveVoice: false },
-  })).status()).toBe(403);
+  await page.goto("/guardian");
+  await expect(page.getByText(/Parent Educational Management/i)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Uploaded resources & study plans/i })).toBeVisible();
 });
 
-for (const subject of ["mathematics", "english"]) {
-  test(`founder ${subject} mock turn persists real relay evidence and resumes`, async ({ page }) => {
+for (const subject of ["mathematics", "english"] as const) {
+  test(`Phase 6C.2 ${subject} continuous conversation persists across reload and progresses automatically`, async ({ page }) => {
     const login = await page.request.post("/api/auth/signin", {
       data: { email: "maya.synthetic@studdzi.demo", password: demoPassword },
     });
     expect(login.ok()).toBeTruthy();
-    const { session } = await login.json();
-    const profileResponse = await page.request.get(`/api/students/${session.studentProfileId}`);
-    const { profile } = await profileResponse.json();
-    const selectedSubject = profile.subjects.find((s: { name: string }) =>
-      s.name.toLowerCase().includes(subject === "english" ? "english" : "math"));
-    expect(selectedSubject).toBeTruthy();
-    const booklet = await page.request.get(`/api/founder-demo/sample-booklet?subject=${subject === "english" ? "english" : "maths"}`);
-    expect(booklet.ok()).toBeTruthy();
-    expect(await booklet.text()).toContain("FICTIONAL");
-    const result = await page.request.post("/api/voice/turn", {
+
+    // Create a homework conversation via the real Vault 1 API
+    const createRes = await page.request.post("/api/conversations", {
       data: {
-        utterance: subject === "english"
-          ? "'People laughing in the sun' makes the beach feel warm and welcoming."
-          : "3 ÷ 8 = 0.375, then 0.375 × 100 = 37.5%",
-        questionId: subject === "english" ? "english-lost-photograph" : "maths-3-8-decimal-pct",
-        subject,
-        subjectId: selectedSubject.id,
-        objectiveId: selectedSubject.objectives[0].id,
-        requestedLiveVoice: false,
+        subjectKey: subject,
+        homeworkTitle: subject === "english" ? "Lost Photograph Homework" : "Fractions Homework",
+        attachmentName: subject === "english" ? "english-booklet.txt" : "maths-booklet.txt",
+        attachmentTextContent:
+          subject === "english"
+            ? "Reading comprehension passage: The Lost Photograph."
+            : "Topic: Convert 3/8 to decimal and percentage.",
       },
     });
-    expect(result.ok(), await result.text()).toBeTruthy();
-    const turn = await result.json();
-    expect(turn.isSimulated).toBe(true);
-    expect(turn.orchestration.connectedToVault1Relay).toBe(true);
-    expect(turn.orchestration.selectedStrategy).toBeTruthy();
-    expect(turn.orchestration.resultingLearningState).toBeTruthy();
-    await page.goto(`/study?subject=${subject}`);
-    await page.getByRole("button", { name: subject === "english" ? "Discuss with my tutor" : "Talk to my tutor", exact: true }).click();
-    await expect(page.getByText(/Resumed saved learning relay/)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Speak to Coral", exact: true })).toBeVisible();
+    expect(createRes.status()).toBe(201);
+    const { conversation } = await createRes.json();
+    expect(conversation.id).toBeTruthy();
+
+    // Send an answer turn that triggers automatic progression to the next exercise
+    const turnRes = await page.request.post(`/api/conversations/${conversation.id}/messages`, {
+      data: {
+        content:
+          subject === "english"
+            ? "'People laughing in the sun' makes the beach feel warm and welcoming."
+            : "3 ÷ 8 = 0.375, then 0.375 × 100 = 37.5%",
+      },
+    });
+    expect(turnRes.ok(), await turnRes.text()).toBeTruthy();
+    const turn = await turnRes.json();
+    expect(turn.tutorMessage.content.length).toBeGreaterThan(20);
+    expect(turn.conversation.exerciseIndex).toBeGreaterThanOrEqual(1);
+
+    // Open in browser, verify full history persists, reload, and confirm zero voice/strategy clutter
+    await page.goto(`/study?subject=${subject}&conversationId=${conversation.id}`);
+    await expect(page.getByText(turn.studentMessage.content)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(turn.studentMessage.content)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Speak to Coral/i })).toHaveCount(0);
   });
 }

@@ -123,6 +123,15 @@ export async function POST(request: NextRequest) {
     const delSessions = await tx.studySession.deleteMany({
       where: { studentProfileId },
     });
+    await tx.tutorMessage.deleteMany({
+      where: { studentProfileId },
+    });
+    await tx.tutorConversation.deleteMany({
+      where: { studentProfileId },
+    });
+    await tx.progressiveHintState.deleteMany({
+      where: { studentProfileId },
+    });
 
     const resetMastery = await tx.masteryEstimate.updateMany({
       where: { studentProfileId },
