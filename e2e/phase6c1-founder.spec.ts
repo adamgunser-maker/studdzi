@@ -22,7 +22,7 @@ test("guardian cannot reset a student or use the founder voice route", async ({ 
 for (const subject of ["mathematics", "english"]) {
   test(`founder ${subject} mock turn persists real relay evidence and resumes`, async ({ page }) => {
     const login = await page.request.post("/api/auth/signin", {
-      data: { email: "leo.synthetic@studdzi.demo", password: demoPassword },
+      data: { email: "maya.synthetic@studdzi.demo", password: demoPassword },
     });
     expect(login.ok()).toBeTruthy();
     const { session } = await login.json();
