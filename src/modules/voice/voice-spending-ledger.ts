@@ -101,8 +101,10 @@ export function getDefaultVoiceLimitConfig(): VoiceLimitConfig {
     maxConcurrentStreams: 2,
     maxSingleAudioSeconds: 45,
     founderAuthorised:
+      process.env.NODE_ENV !== "production" &&
       process.env.STUDDZI_LIVE_VOICE_APPROVED === "true" &&
-      approvedVoiceBudgetUsd > 0,
+      approvedVoiceBudgetUsd > 0 &&
+      approvedVoiceBudgetUsd <= 1.0,
     killSwitchActive: process.env.STUDDZI_VOICE_KILL_SWITCH === "true",
   };
 }

@@ -102,8 +102,14 @@ describe("Phase 6B — Tutor Identity & Personality Boundaries", () => {
 
 describe("Phase 6B — Voice-First Modular Architecture & Security", () => {
   it("blocks unauthorised live paid voice activation", () => {
-    expect(() => assertLiveVoiceAllowed(true)).toThrow(LiveVoiceDisabledError);
-    expect(() => assertLiveVoiceAllowed(false)).not.toThrow();
+    const prev = process.env.STUDDZI_LIVE_VOICE_APPROVED;
+    delete process.env.STUDDZI_LIVE_VOICE_APPROVED;
+    try {
+      expect(() => assertLiveVoiceAllowed(true)).toThrow(LiveVoiceDisabledError);
+      expect(() => assertLiveVoiceAllowed(false)).not.toThrow();
+    } finally {
+      if (prev !== undefined) process.env.STUDDZI_LIVE_VOICE_APPROVED = prev;
+    }
   });
 
   it("screens voice-derived transcripts against prompt injection and safeguarding risks", async () => {

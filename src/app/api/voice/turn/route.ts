@@ -87,12 +87,20 @@ export async function POST(request: NextRequest) {
 
   const data = parsed.data;
   const limitCfg = getDefaultVoiceLimitConfig();
+  const allowedLiveEmails = (process.env.STUDDZI_LIVE_VOICE_ALLOWED_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  const sessionAuthorisedForLiveVoice =
+    process.env.NODE_ENV !== "production" &&
+    limitCfg.founderAuthorised &&
+    allowedLiveEmails.includes(session.email.toLowerCase());
 
-  if (data.requestedLiveVoice && !limitCfg.founderAuthorised) {
+  if (data.requestedLiveVoice && !sessionAuthorisedForLiveVoice) {
     return NextResponse.json(
       {
         error:
-          "FOUNDER_VOICE_AUTHORISATION_REQUIRED: Live paid voice calls are blocked until a separate voice testing budget is authorised.",
+          "FOUNDER_VOICE_AUTHORISATION_REQUIRED: Live paid voice calls are restricted to explicitly authorised founder testing sessions in development.",
         liveVoiceAuthorised: false,
         costGuidance: RECOMMENDED_FOUNDER_VOICE_TEST_BUDGET,
       },
