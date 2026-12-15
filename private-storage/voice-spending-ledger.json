@@ -1,0 +1,69 @@
+{
+  "ledgerVersion": 1,
+  "approvedVoiceBudgetUsd": 1,
+  "totalMeasuredSpendUsd": 0,
+  "totalEstimatedReservedUsd": 0,
+  "killSwitchActive": false,
+  "activeConcurrency": 0,
+  "sessionRequestCounts": {
+    "founder-audition-session-1": 2
+  },
+  "auditLog": [
+    {
+      "id": "va-1797292912880-czuo5",
+      "timestamp": "2026-12-15T00:01:52.880Z",
+      "actorAccountId": "founder-voice-audition",
+      "sessionId": "founder-audition-session-1",
+      "operation": "STT",
+      "provider": "openai-modular",
+      "modelId": "gpt-4o-mini-transcribe",
+      "audioDurationSeconds": 8,
+      "estimatedCostUsd": 0.0004,
+      "measuredCostUsd": null,
+      "costBasis": "ESTIMATED",
+      "outcome": "ALLOWED"
+    },
+    {
+      "id": "va-1797292912882-gbp6i",
+      "timestamp": "2026-12-15T00:01:52.882Z",
+      "actorAccountId": "founder-voice-audition",
+      "sessionId": "founder-audition-session-1",
+      "operation": "STT",
+      "provider": "openai-modular",
+      "modelId": "gpt-4o-mini-transcribe",
+      "audioDurationSeconds": 0,
+      "estimatedCostUsd": 0.0004,
+      "measuredCostUsd": 0,
+      "costBasis": "MEASURED",
+      "outcome": "ALLOWED"
+    },
+    {
+      "id": "va-1797292912887-yy5xj",
+      "timestamp": "2026-12-15T00:01:52.887Z",
+      "actorAccountId": "founder-voice-audition",
+      "sessionId": "founder-audition-session-1",
+      "operation": "TTS",
+      "provider": "openai-modular",
+      "modelId": "gpt-4o-mini-tts",
+      "audioDurationSeconds": 15,
+      "estimatedCostUsd": 0.00375,
+      "measuredCostUsd": null,
+      "costBasis": "ESTIMATED",
+      "outcome": "ALLOWED"
+    },
+    {
+      "id": "va-1797292914058-8cl21",
+      "timestamp": "2026-12-15T00:01:54.058Z",
+      "actorAccountId": "founder-voice-audition",
+      "sessionId": "founder-audition-session-1",
+      "operation": "TTS",
+      "provider": "openai-modular",
+      "modelId": "gpt-4o-mini-tts",
+      "audioDurationSeconds": 0,
+      "estimatedCostUsd": 0.00375,
+      "measuredCostUsd": 0,
+      "costBasis": "MEASURED",
+      "outcome": "ALLOWED"
+    }
+  ]
+}
