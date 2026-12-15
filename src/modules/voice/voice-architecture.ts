@@ -49,6 +49,8 @@ export interface TtsResult {
   providerId: string;
   screenedSafe: boolean;
   replayAvailable: boolean;
+  audioBase64?: string;
+  audioMimeType?: string;
 }
 
 export interface SpeechToTextAdapter {

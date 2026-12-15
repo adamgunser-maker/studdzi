@@ -32,27 +32,36 @@ describe("Phase 6C Checkpoint H — Separate Persistent Voice Spending Ledger & 
   });
 
   it("hard-blocks live paid voice calls by default without explicit founder authorisation", async () => {
-    const check = ledger.checkPreRequest({
-      actorAccountId: "acct-founder-demo",
-      sessionId: "sess-unauth-1",
-      operation: "STT",
-      modelId: "gpt-4o-mini-transcribe",
-      audioDurationSeconds: 10,
-      sessionElapsedSeconds: 30,
-      requestedLiveVoice: true,
-    });
-    expect(check.allowed).toBe(false);
-    expect(check.reason).toContain("FOUNDER_VOICE_AUTHORISATION_REQUIRED");
+    const prevApproved = process.env.STUDDZI_LIVE_VOICE_APPROVED;
+    const prevBudget = process.env.STUDDZI_VOICE_APPROVED_BUDGET_USD;
+    delete process.env.STUDDZI_LIVE_VOICE_APPROVED;
+    delete process.env.STUDDZI_VOICE_APPROVED_BUDGET_USD;
+    try {
+      const check = ledger.checkPreRequest({
+        actorAccountId: "acct-founder-demo",
+        sessionId: "sess-unauth-1",
+        operation: "STT",
+        modelId: "gpt-4o-mini-transcribe",
+        audioDurationSeconds: 10,
+        sessionElapsedSeconds: 30,
+        requestedLiveVoice: true,
+      });
+      expect(check.allowed).toBe(false);
+      expect(check.reason).toContain("FOUNDER_VOICE_AUTHORISATION_REQUIRED");
 
-    const adapter = new OpenAiModularVoiceAdapter({
-      actorAccountId: "acct-founder-demo",
-      sessionId: "sess-unauth-1",
-      sessionElapsedSeconds: 30,
-      ledger,
-    });
-    await expect(
-      adapter.transcribe({ microphoneAvailable: true, audioDurationSeconds: 8 })
-    ).rejects.toThrow(LiveVoiceDisabledError);
+      const adapter = new OpenAiModularVoiceAdapter({
+        actorAccountId: "acct-founder-demo",
+        sessionId: "sess-unauth-1",
+        sessionElapsedSeconds: 30,
+        ledger,
+      });
+      await expect(
+        adapter.transcribe({ microphoneAvailable: true, audioDurationSeconds: 8 })
+      ).rejects.toThrow(LiveVoiceDisabledError);
+    } finally {
+      if (prevApproved !== undefined) process.env.STUDDZI_LIVE_VOICE_APPROVED = prevApproved;
+      if (prevBudget !== undefined) process.env.STUDDZI_VOICE_APPROVED_BUDGET_USD = prevBudget;
+    }
   });
 
   it("enforces kill switch, audio duration, session duration, request, concurrency, and budget caps", () => {

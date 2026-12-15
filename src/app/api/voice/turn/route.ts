@@ -6,8 +6,10 @@ import {
   executeSafeVoiceTurn,
   LiveVoiceDisabledError,
 } from "@/modules/voice/voice-architecture";
+import { OpenAiModularVoiceAdapter } from "@/modules/voice/openai-voice-adapter";
 import {
   defaultVoiceSpendingLedger,
+  getDefaultVoiceLimitConfig,
   RECOMMENDED_FOUNDER_VOICE_TEST_BUDGET,
 } from "@/modules/voice/voice-spending-ledger";
 import { evaluateWorkingsSubmission } from "@/modules/tutor/progressive-hint-engine";
@@ -18,7 +20,7 @@ const voiceTurnSchema = z.object({
   subject: z.enum(["mathematics", "english"]).default("mathematics"),
   microphoneAvailable: z.boolean().default(true),
   requestedLiveVoice: z.boolean().default(false),
-  voiceProfileId: z.string().max(60).default("sage"),
+  voiceProfileId: z.enum(["sage", "coral", "alloy"]).default("sage"),
   sessionId: z.string().max(120).default("sandbox-voice-session"),
   priorTranscripts: z.array(z.string().max(500)).max(12).optional(),
 });
@@ -42,30 +44,29 @@ export async function POST(request: NextRequest) {
   }
 
   const data = parsed.data;
+  const limitCfg = getDefaultVoiceLimitConfig();
 
-  // Enforce separate voice spending ledger pre-check before any turn
-  const budgetCheck = defaultVoiceSpendingLedger.checkPreRequest({
-    actorAccountId: session.accountId,
-    sessionId: data.sessionId,
-    operation: "STT",
-    modelId: data.requestedLiveVoice
-      ? "gpt-4o-mini-transcribe"
-      : "studdzi-synthetic-voice-v1",
-    audioDurationSeconds: Math.max(2, Math.ceil(data.utterance.length / 15)),
-    sessionElapsedSeconds: 60,
-    requestedLiveVoice: data.requestedLiveVoice,
-  });
-
-  if (!budgetCheck.allowed) {
+  if (data.requestedLiveVoice && !limitCfg.founderAuthorised) {
     return NextResponse.json(
       {
-        error: budgetCheck.reason,
+        error:
+          "FOUNDER_VOICE_AUTHORISATION_REQUIRED: Live paid voice calls are blocked until a separate voice testing budget is authorised.",
         liveVoiceAuthorised: false,
         costGuidance: RECOMMENDED_FOUNDER_VOICE_TEST_BUDGET,
       },
       { status: 403 }
     );
   }
+
+  const adapter = data.requestedLiveVoice
+    ? new OpenAiModularVoiceAdapter({
+        actorAccountId: session.accountId,
+        sessionId: data.sessionId,
+        sessionElapsedSeconds: 60,
+        voiceProfileId: data.voiceProfileId,
+        ledger: defaultVoiceSpendingLedger,
+      })
+    : new DeterministicSyntheticVoiceAdapter();
 
   try {
     const outcome = await executeSafeVoiceTurn({
@@ -74,7 +75,7 @@ export async function POST(request: NextRequest) {
       requestedLiveVoice: data.requestedLiveVoice,
       voiceProfileId: data.voiceProfileId,
       priorTranscripts: data.priorTranscripts,
-      adapter: new DeterministicSyntheticVoiceAdapter(),
+      adapter,
       generateCandidateReply: async (safeTranscript) => {
         if (!session.studentProfileId) {
           return "Let's look at the next step together in your workspace.";
@@ -96,10 +97,22 @@ export async function POST(request: NextRequest) {
       ? "understanding"
       : "explaining";
 
+    const ledgerSnap = defaultVoiceSpendingLedger.readSnapshot();
+
     return NextResponse.json({
       ...outcome,
       suggestedCharacterState,
-      liveVoiceAuthorised: false,
+      liveVoiceAuthorised: limitCfg.founderAuthorised,
+      voiceLedgerSummary: {
+        approvedBudgetUsd: limitCfg.approvedVoiceBudgetUsd,
+        measuredSpendUsd: ledgerSnap.totalMeasuredSpendUsd,
+        remainingUsd: Number(
+          Math.max(
+            0,
+            limitCfg.approvedVoiceBudgetUsd - ledgerSnap.totalMeasuredSpendUsd
+          ).toFixed(6)
+        ),
+      },
     });
   } catch (err) {
     if (err instanceof LiveVoiceDisabledError) {

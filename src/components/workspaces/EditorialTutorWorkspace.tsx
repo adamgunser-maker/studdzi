@@ -129,7 +129,10 @@ export function EditorialTutorWorkspace({
   const [submitting, setSubmitting] = useState(false);
   const [explanationAngle, setExplanationAngle] = useState<0 | 1>(0);
   const [playbackRate, setPlaybackRate] = useState<number>(1.0);
+  const [voiceProfileId, setVoiceProfileId] = useState<"sage" | "coral" | "alloy">("sage");
+  const [useLiveVoice, setUseLiveVoice] = useState<boolean>(false);
   const [voiceReply, setVoiceReply] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [coordX, setCoordX] = useState(3);
   const [coordY, setCoordY] = useState(4);
   const [triangleAngleA, setTriangleAngleA] = useState(60);
@@ -1280,14 +1283,32 @@ export function EditorialTutorWorkspace({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-[#111111] flex items-center gap-2">
                       <Mic className="w-4 h-4" />
-                      Talk to my tutor (Mocked voice sandbox · live OpenAI voice off)
+                      Talk to my tutor ({useLiveVoice ? "Live OpenAI voice · US$1.00 cap" : "Mocked voice · $0.00"})
                     </span>
-                    <div className="flex items-center gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <label className="flex items-center gap-1">
+                        <span>Voice:</span>
+                        <select
+                          value={voiceProfileId}
+                          onChange={(e) =>
+                            setVoiceProfileId(e.target.value as "sage" | "coral" | "alloy")
+                          }
+                          className="border border-[#111111] bg-[#F8F5ED] px-1.5 py-0.5 font-semibold"
+                        >
+                          <option value="sage">Sage</option>
+                          <option value="coral">Coral</option>
+                          <option value="alloy">Alloy</option>
+                        </select>
+                      </label>
                       <label className="flex items-center gap-1">
                         <span>Pace:</span>
                         <select
                           value={playbackRate}
-                          onChange={(e) => setPlaybackRate(Number(e.target.value))}
+                          onChange={(e) => {
+                            const rate = Number(e.target.value);
+                            setPlaybackRate(rate);
+                            if (audioRef.current) audioRef.current.playbackRate = rate;
+                          }}
                           className="border border-[#111111] bg-[#F8F5ED] px-1.5 py-0.5 font-semibold"
                         >
                           <option value={0.85}>0.85×</option>
@@ -1298,6 +1319,10 @@ export function EditorialTutorWorkspace({
                       <button
                         type="button"
                         onClick={() => {
+                          if (audioRef.current) {
+                            audioRef.current.pause();
+                            audioRef.current.currentTime = 0;
+                          }
                           if (typeof window !== "undefined" && "speechSynthesis" in window) {
                             window.speechSynthesis.cancel();
                           }
@@ -1310,11 +1335,19 @@ export function EditorialTutorWorkspace({
                       </button>
                     </div>
                   </div>
-                  <p className="text-xs text-[#4A4A46]">
-                    No always-on microphone. Controlled modular STT → safety &amp; educational
-                    orchestration → output screening → TTS pipeline. Live OpenAI voice calls
-                    remain blocked pending founder voice budget authorisation.
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4A4A46]">
+                    <span>
+                      Controlled modular STT → safety &amp; educational orchestration → output screening → TTS.
+                    </span>
+                    <label className="inline-flex items-center gap-1.5 font-semibold text-[#111111] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={useLiveVoice}
+                        onChange={(e) => setUseLiveVoice(e.target.checked)}
+                      />
+                      Enable live OpenAI voice (founder test)
+                    </label>
+                  </div>
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -1334,13 +1367,34 @@ export function EditorialTutorWorkspace({
                             utterance: typedWorkings,
                             questionId,
                             subject,
+                            voiceProfileId,
                             microphoneAvailable: true,
-                            requestedLiveVoice: false,
+                            requestedLiveVoice: useLiveVoice,
                           }),
                         });
                         const data = await res.json();
+                        if (!res.ok) {
+                          setVoiceStatus(data.error ?? "Live voice is blocked.");
+                          bumpCharacter("reassuring");
+                          return;
+                        }
                         setVoiceReply(data.tutorReplyText ?? "Let's check that step together.");
-                        setVoiceStatus("Screened safe through modular voice pipeline (mocked $0.00).");
+                        if (data.ttsResult?.audioBase64) {
+                          if (audioRef.current) {
+                            audioRef.current.pause();
+                          }
+                          const audio = new Audio(
+                            `data:${data.ttsResult.audioMimeType ?? "audio/mpeg"};base64,${data.ttsResult.audioBase64}`
+                          );
+                          audio.playbackRate = playbackRate;
+                          audioRef.current = audio;
+                          void audio.play();
+                          setVoiceStatus(
+                            `Played live OpenAI ${voiceProfileId} voice (spent $${data.voiceLedgerSummary?.measuredSpendUsd ?? 0} of $${data.voiceLedgerSummary?.approvedBudgetUsd ?? 1} cap).`
+                          );
+                        } else {
+                          setVoiceStatus("Screened safe through modular voice pipeline (mocked $0.00).");
+                        }
                         bumpCharacter(data.suggestedCharacterState ?? "explaining");
                       }}
                       className="px-4 py-2 bg-[#111111] text-[#F8F5ED] text-xs font-semibold cursor-pointer"

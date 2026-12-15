@@ -28,3 +28,4 @@ generated-artifacts/
 next-env.d.ts
 AGENTS.md
 
+/generated-artifacts/
