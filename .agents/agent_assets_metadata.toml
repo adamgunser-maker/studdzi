@@ -126,3 +126,45 @@ mtime_ms = 1797282266236
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/3e6a7378-e452-4204-bb16-71702683d881/a08f131d-859e-4923-a255-ea9ed27d51d0"
 storage_version_token = "1797282536193800"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "5UrN9vcQH2b8SaSroXkVh"
+uri = "file://generated-artifacts/voice-audition/studdzi-audition-sage.mp3"
+type = "audio"
+title = "Studdzi Voice Audition — Sage (Warm, calm adult voice)"
+description = "Live OpenAI gpt-4o-mini-tts synthetic Maths tutoring audition (~16.4s) screened through Studdzi's modular safety pipeline."
+logical_id = "9bd177f8-c23f-45cb-8bf0-fec78bab488b"
+content_hash = "sha256:e2c074385148eaddcc0bcca5a435dd14bbf29fa492a97615aa22d0ac31921d9d"
+size = 262656
+mtime_ms = 1797294207087
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/9bd177f8-c23f-45cb-8bf0-fec78bab488b/2baa7ab2-f7f0-4964-8dba-c3eecfb62371"
+storage_version_token = "1797294227631154"
+content_type = "audio/mpeg"
+
+[[outputs]]
+id = "g-VTg_KHsbUZ14LZVFE9N"
+uri = "file://generated-artifacts/voice-audition/studdzi-audition-coral.mp3"
+type = "audio"
+title = "Studdzi Voice Audition — Coral (Friendly, clear adult voice)"
+description = "Live OpenAI gpt-4o-mini-tts synthetic Maths tutoring audition (~14.3s) screened through Studdzi's modular safety pipeline."
+logical_id = "fe88025a-5682-4839-acaa-ea896185cf58"
+content_hash = "sha256:ddb63bc452c7314f98e77492b195daa8be9415a276985418a2b3ecdb602cf096"
+size = 228864
+mtime_ms = 1797294209999
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/fe88025a-5682-4839-acaa-ea896185cf58/726e3af5-dd50-441b-a5f2-a3ccd5c36555"
+storage_version_token = "1797294228161848"
+content_type = "audio/mpeg"
+
+[[outputs]]
+id = "qlT7sa3sRS0mTUCzwLYhK"
+uri = "file://generated-artifacts/voice-audition/studdzi-audition-alloy.mp3"
+type = "audio"
+title = "Studdzi Voice Audition — Alloy (Neutral, balanced adult voice)"
+description = "Live OpenAI gpt-4o-mini-tts synthetic Maths tutoring audition (~13.0s) screened through Studdzi's modular safety pipeline."
+logical_id = "7fa5586c-e09e-4a2b-ae30-a7351dca1ccc"
+content_hash = "sha256:fbfa5769e2bf2c9b69eac7074ebe951b89dc31394cbcd8f57f3ccdc43540f123"
+size = 208128
+mtime_ms = 1797294212235
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/7fa5586c-e09e-4a2b-ae30-a7351dca1ccc/d6bbe7e8-8df5-4d45-abd4-e8ff910e86ac"
+storage_version_token = "1797294228621033"
+content_type = "audio/mpeg"
