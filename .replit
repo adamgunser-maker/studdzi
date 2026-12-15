@@ -36,3 +36,7 @@ externalPort = 80
 [userenv]
 
 [userenv.development]
+STUDDZI_LIVE_TEXT_VISION_ALLOWED_EMAILS = "maya.synthetic@studdzi.demo"
+STUDDZI_LIVE_TEXT_VISION_APPROVED = "true"
+STUDDZI_LIVE_TEXT_VISION_KILL_SWITCH = "false"
+STUDDZI_LIVE_TUTOR_MODEL = "gpt-6.1-sol"

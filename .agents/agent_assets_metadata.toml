@@ -168,3 +168,45 @@ mtime_ms = 1797294212235
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/7fa5586c-e09e-4a2b-ae30-a7351dca1ccc/d6bbe7e8-8df5-4d45-abd4-e8ff910e86ac"
 storage_version_token = "1797294228621033"
 content_type = "audio/mpeg"
+
+[[outputs]]
+id = "SHLH_Xmk3mJM0hEdhzGYs"
+uri = "file://generated-artifacts/screenshots/phase6c3-auth-dashboard.png"
+type = "image"
+title = "Authenticated Student Homepage (/dashboard)"
+description = "Synthetic student profile (Maya) signed in via /api/auth/signin showing simplified Maths & English actions and My progress."
+logical_id = "2a8f0b74-da5a-4de7-8ff4-755c22806549"
+content_hash = "sha256:8906bd86a3c24f52cc79baaf6efca52f08794faa55e649e73e422bb8d67c2ab0"
+size = 327400
+mtime_ms = 1797301862161
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/2a8f0b74-da5a-4de7-8ff4-755c22806549/9fe80555-c0fa-4b88-9c9b-6a8b00354e03"
+storage_version_token = "1797301912283740"
+content_type = "image/png"
+
+[[outputs]]
+id = "f90jSaUQq5BCePQrKEVqv"
+uri = "file://generated-artifacts/screenshots/phase6c3-auth-study.png"
+type = "image"
+title = "Authenticated Continuous Conversational Tutor (/study)"
+description = "Single continuous scrollable Maths homework chat with compact top TutorCharacter, inline Interactive Fraction Explorer, and simple Attachment/Camera/Text/Send composer."
+logical_id = "bc983df0-0421-46ea-83cc-adec73ba62ef"
+content_hash = "sha256:c33ebc7195e2627cfb1b0b0980ca39a9755ef7918106188088e224c258b6783f"
+size = 95564
+mtime_ms = 1797301865553
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/bc983df0-0421-46ea-83cc-adec73ba62ef/e4688350-3e0c-4dc7-902d-50d54b22c205"
+storage_version_token = "1797301912738117"
+content_type = "image/png"
+
+[[outputs]]
+id = "vprp-xuA6BT5qYueYjozR"
+uri = "file://generated-artifacts/screenshots/phase6c3-auth-progress.png"
+type = "image"
+title = "Authenticated Student Progress (/progress)"
+description = "Simplified student progress view showing Homework worked on, Concepts understood, Continuing to practise, and Meaningful achievements."
+logical_id = "b0b180e3-7bb3-46df-892c-4190746b4843"
+content_hash = "sha256:aaaf7b51bbf9f4590485eb4161c65d137393d36cbd765eeea27e6ddc6a44c30a"
+size = 140768
+mtime_ms = 1797301868221
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c5f2a9aa-c5aa-4209-8c3d-023e83c86771/b0b180e3-7bb3-46df-892c-4190746b4843/89ed95e4-223e-4115-b1fc-51bee0677702"
+storage_version_token = "1797301913192471"
+content_type = "image/png"
