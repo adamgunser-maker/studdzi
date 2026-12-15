@@ -131,13 +131,36 @@ function InlineEducationalTool({
     );
   }
 
+  const toolMode = tool.mode ?? "worked_analogue";
+  const isProtectedFraction =
+    Boolean(tool.protectedExerciseFraction) &&
+    num === tool.protectedExerciseFraction!.numerator &&
+    den === tool.protectedExerciseFraction!.denominator;
+  const hideCalculatedAnswer =
+    toolMode === "guided_practice" ||
+    toolMode === "independent_assessment" ||
+    isProtectedFraction;
+  const modeLabel =
+    toolMode === "teaching_demo"
+      ? "TEACHING DEMO"
+      : toolMode === "worked_analogue"
+        ? "WORKED EXAMPLE"
+        : toolMode === "independent_assessment"
+          ? "INDEPENDENT CHECK"
+          : "GUIDED PRACTICE";
+
   if (tool.kind === "maths-number-line") {
     const val = num / den;
     return (
       <div className="mt-3 bg-[#FFFDF8] border border-[#111111]/25 p-4 space-y-3">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#111111]">
-          {tool.title}
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            {tool.title}
+          </p>
+          <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111]/30 bg-[#F8F5ED]">
+            {modeLabel}
+          </span>
+        </div>
         <div className="relative h-12 flex items-center">
           <div className="w-full h-0.5 bg-[#111111]" />
           <div
@@ -145,7 +168,9 @@ function InlineEducationalTool({
             style={{ left: `${Math.min(100, Math.max(0, val * 100))}%` }}
           >
             <span className="px-2 py-0.5 bg-[#FBE34D] border border-[#111111] text-xs font-bold">
-              {num}/{den} = {val.toFixed(3)}
+              {hideCalculatedAnswer
+                ? `${num}/${den}`
+                : `${num}/${den} = ${val.toFixed(3).replace(/0+$/, "").replace(/\.$/, "")}`}
             </span>
             <span className="w-2.5 h-2.5 bg-[#111111] mt-1" />
           </div>
@@ -231,11 +256,18 @@ function InlineEducationalTool({
     const angleC = Math.max(10, 180 - angleA - angleB);
     return (
       <div className="mt-3 bg-[#FFFDF8] border border-[#111111]/25 p-4 space-y-2 text-xs">
-        <p className="font-bold uppercase tracking-wider text-[#111111]">
-          {tool.title}
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-bold uppercase tracking-wider text-[#111111]">
+            {tool.title}
+          </p>
+          <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111]/30 bg-[#F8F5ED]">
+            {modeLabel}
+          </span>
+        </div>
         <p className="text-sm font-semibold">
-          {angleA}° + {angleB}° + {angleC}° = 180°
+          {hideCalculatedAnswer
+            ? `${angleA}° + ${angleB}° + ? = 180° (work out the missing angle on paper)`
+            : `${angleA}° + ${angleB}° + ${angleC}° = 180°`}
         </p>
         <div className="flex flex-wrap gap-4">
           <label className="flex items-center gap-2">
@@ -270,9 +302,14 @@ function InlineEducationalTool({
   const percent = ((num / den) * 100).toFixed(1).replace(/\.0$/, "");
   return (
     <div className="mt-3 bg-[#FFFDF8] border border-[#111111]/25 p-4 space-y-3">
-      <p className="text-xs font-bold uppercase tracking-wider text-[#111111]">
-        {tool.title}
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+          {tool.title}
+        </p>
+        <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111]/30 bg-[#F8F5ED]">
+          {modeLabel}
+        </span>
+      </div>
       <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${den}, minmax(0, 1fr))` }}>
         {Array.from({ length: den }).map((_, i) => (
           <div
@@ -284,12 +321,20 @@ function InlineEducationalTool({
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-[#111111]">
-        <span>
-          {num}/{den} = {decimal} = {percent}%
-        </span>
-        <span className="text-xs px-2 py-0.5 bg-[#FBE34D]">
-          {num} ÷ {den} = {decimal}
-        </span>
+        {hideCalculatedAnswer ? (
+          <span>
+            {num}/{den} — work out the decimal ({num} ÷ {den}) and percentage on paper!
+          </span>
+        ) : (
+          <>
+            <span>
+              {num}/{den} = {decimal} = {percent}%
+            </span>
+            <span className="text-xs px-2 py-0.5 bg-[#FBE34D]">
+              {num} ÷ {den} = {decimal}
+            </span>
+          </>
+        )}
       </div>
       <div className="flex flex-wrap gap-4 text-xs">
         <label className="flex items-center gap-2">

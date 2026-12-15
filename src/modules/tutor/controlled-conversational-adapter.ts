@@ -1,6 +1,7 @@
 import { evaluateTutorOutput } from "@/modules/safety-engine";
 import { screenAssistantOutputForLeaks } from "@/modules/safety-engine/layered-guard";
 import { auditTutorPersonalityCompliance } from "@/modules/tutor/identity-and-personality";
+import type { StudentConversationalIntent } from "@/modules/tutor/conversational-intent";
 import {
   getVerifiedModelPricing,
   isFounderEmailAuthorisedForLiveTutor,
@@ -10,23 +11,18 @@ import {
 } from "@/lib/ai/pricing-and-spending";
 
 /**
- * MODULE: Controlled Conversational & Multimodal Handwriting Adapter (Phase 6C.3)
+ * MODULE: Controlled Conversational & Multimodal Handwriting Adapter (Phase 6C.4)
  * ============================================================================
- * Verified Model Selection (verified via live GET /v1/models + developers.openai.com
- * on 2026-12-15):
- * - Default configurable model: OpenAI `gpt-6.1-sol` (Standard: $2.00 input /
- *   $0.10 cached input / $10.00 output per 1M tokens; supports text + image input).
- * - Configurable via `STUDDZI_LIVE_TUTOR_MODEL` (must exist in VERIFIED_OPENAI_PRICING
- *   or requests fail closed to local safe fallback).
+ * Uses OpenAI's Responses API (`POST https://api.openai.com/v1/responses`) with
+ * `reasoning: { effort: "low" }`, `tools: []`, `tool_choice: "none"`, `store: false`
+ * — the exact endpoint verified across 135 reconciled Vault 3 calls for `gpt-6.1-sol`.
  *
- * Strict Spending & Governance Gate:
- * - Hard-blocked by default unless `STUDDZI_LIVE_TEXT_VISION_APPROVED === "true"`,
- *   `NODE_ENV !== "production"`, kill switch is inactive, AND the signed-in user
- *   matches `STUDDZI_LIVE_TEXT_VISION_ALLOWED_EMAILS`.
- * - Every live call is reserved & reconciled in PostgreSQL Vault 3 under the
- *   US$0.50 Phase 6C.3 founder allowance (cumulative ceiling US$0.741523 under
- *   the unchanged US$2.00 educational evaluation cap).
- * - Never draws from the separate voice budget (voice remains disabled).
+ * Architectural Balance (Phase 6C.4):
+ * - The language model has genuine freedom to interpret student intent, diagnose
+ *   confusion, step back to prerequisite concepts, use analogies, and adapt naturally.
+ * - Studdzi's educational engine supplies structured context, curriculum bounds,
+ *   required teacher methods, progressive hint tiers, and enforceable safeguards
+ *   without forcing rigid response scripts.
  */
 
 export function getConfiguredTutorModelId(): string {
@@ -36,11 +32,11 @@ export function getConfiguredTutorModelId(): string {
 
 export const CONTROLLED_CONVERSATIONAL_MODEL_CONFIG = Object.freeze({
   provider: "openai",
+  endpoint: "https://api.openai.com/v1/responses",
   textModel: "gpt-6.1-sol",
   visionModel: "gpt-6.1-sol",
   highVolumeAlternativeModel: "gpt-6-luna",
   balancedAlternativeModel: "gpt-6.1-terra",
-  /** Official verified OpenAI Standard pricing (USD per 1M tokens, verified 2026-12-15) */
   estimatedInputUsdPer1M: VERIFIED_OPENAI_PRICING["gpt-6.1-sol"].inputPer1MUsd,
   estimatedOutputUsdPer1M: VERIFIED_OPENAI_PRICING["gpt-6.1-sol"].outputPer1MUsd,
   cachedInputUsdPer1M: VERIFIED_OPENAI_PRICING["gpt-6.1-sol"].cachedInputPer1MUsd,
@@ -75,7 +71,8 @@ export function estimateConversationalSessionCost(
     (textOutputTokens / 1_000_000) * pricing.outputPer1MUsd;
 
   const visionInputTokens =
-    handwrittenPhotos * (CONTROLLED_CONVERSATIONAL_MODEL_CONFIG.estimatedVisionImageTokens + 450);
+    handwrittenPhotos *
+    (CONTROLLED_CONVERSATIONAL_MODEL_CONFIG.estimatedVisionImageTokens + 450);
   const visionOutputTokens = handwrittenPhotos * 250;
   const visionCost =
     (visionInputTokens / 1_000_000) * pricing.inputPer1MUsd +
@@ -101,10 +98,7 @@ export function isLiveTextVisionAuthorised(actorEmail?: string | null): boolean 
   if (!process.env.OPENAI_API_KEY) return false;
   const modelId = getConfiguredTutorModelId();
   if (!VERIFIED_OPENAI_PRICING[modelId]) return false;
-  if (actorEmail !== undefined) {
-    return isFounderEmailAuthorisedForLiveTutor(actorEmail);
-  }
-  return Boolean(process.env.STUDDZI_LIVE_TEXT_VISION_ALLOWED_EMAILS?.trim());
+  return isFounderEmailAuthorisedForLiveTutor(actorEmail);
 }
 
 export interface ManagedConversationContext {
@@ -113,12 +107,6 @@ export interface ManagedConversationContext {
   estimatedTokens: number;
 }
 
-/**
- * Token-bounded conversational memory manager (Phase 6C.3 — Section 4).
- * Keeps the most recent 10 turns verbatim so the tutor naturally references
- * earlier points in the dialogue, while compacting older turns into a short
- * factual educational summary to control token spend without losing learning context.
- */
 export function buildManagedConversationContext(
   fullHistory: Array<{ role: "TUTOR" | "STUDENT"; content: string }>,
   maxRecentTurns = 10
@@ -170,12 +158,37 @@ export function buildManagedConversationContext(
   };
 }
 
+function extractResponsesOutputText(raw: Record<string, unknown>): string {
+  if (typeof raw.output_text === "string" && raw.output_text.trim().length > 0) {
+    return raw.output_text.trim();
+  }
+  const outputArr = Array.isArray(raw.output) ? raw.output : [];
+  const parts: string[] = [];
+  for (const item of outputArr) {
+    if (
+      item &&
+      typeof item === "object" &&
+      Array.isArray((item as { content?: unknown[] }).content)
+    ) {
+      for (const c of (item as { content: Array<Record<string, unknown>> }).content) {
+        if (typeof c.text === "string" && c.text.trim().length > 0) {
+          parts.push(c.text.trim());
+        }
+      }
+    }
+  }
+  return parts.join("\n").trim();
+}
+
 export interface ControlledReplyInput {
   actorEmail?: string | null;
   conversationId?: string;
   subject: "mathematics" | "english";
   homeworkTitle?: string;
   studentMessage: string;
+  studentIntent?: StudentConversationalIntent;
+  consecutiveConfusionCount?: number;
+  termAskedAbout?: string | null;
   questionPrompt: string;
   requiredTeacherMethod: string;
   orchestrationFeedback: string;
@@ -239,36 +252,68 @@ function screenAndReturn(
 }
 
 /**
- * Generates a genuinely intelligent, natural conversational tutor reply strictly
- * bounded by Studdzi's curriculum scope, teacher method, progressive hints, and
- * child safeguarding. Uses live OpenAI `gpt-6.1-sol` ONLY when explicitly
- * authorised for the founder account under Phase 6C.3 Vault 3 spending controls.
+ * Generalisable adaptive local fallback composer (used ONLY when live AI is
+ * disabled, unauthorised, or encounters a provider error). Never repeats the
+ * previous tutor message verbatim and never gives meaningless praise on confusion.
  */
-export async function generateControlledTutorReply(
-  input: ControlledReplyInput
-): Promise<ControlledReplyResult> {
-  const lower = input.studentMessage.toLowerCase();
-  const isQuestion =
-    input.studentMessage.trim().endsWith("?") ||
-    /\b(why|how|what does|can you explain|don't understand|confused|another way)\b/.test(
-      lower
-    );
+function buildAdaptiveLocalFallback(input: ControlledReplyInput): string {
+  const intent = input.studentIntent ?? "ATTEMPTED_ANSWER";
+  const confusionCount = input.consecutiveConfusionCount ?? 0;
+  const isEnglish = input.subject === "english";
 
-  const localParts: string[] = [];
-  if (isQuestion && input.strategyAdapted) {
-    localParts.push(
-      "That's a really fair question — let's look at it from a fresh angle so it makes sense."
-    );
+  if (intent === "QUESTION_ABOUT_TERMINOLOGY" && input.termAskedAbout) {
+    const term = input.termAskedAbout;
+    return isEnglish
+      ? `Great question — "${term}" in reading and writing is a specific clue or idea we use to understand the passage better. Let's connect "${term}" back to what we're reading: which sentence in the text caught your eye first?`
+      : `Good question — let's unpack "${term}" in plain words before we do any calculations. In this topic, "${term}" helps us see how the parts of a number fit together (${input.requiredTeacherMethod}). Does that make "${term}" clearer, or would an everyday example help?`;
   }
-  localParts.push(input.orchestrationFeedback);
 
+  if (
+    intent === "EXPRESSION_OF_CONFUSION" ||
+    intent === "REQUEST_FOR_PREREQUISITE" ||
+    intent === "REQUEST_FOR_ALTERNATIVE_EXPLANATION" ||
+    intent === "REQUEST_FOR_HELP"
+  ) {
+    if (confusionCount <= 1) {
+      return isEnglish
+        ? `No worries at all — let's pause and make that much clearer. All we're doing is picking a few words from the story that create a feeling, then saying in your own words why they feel that way. Which part feels trickiest right now: choosing a phrase, or explaining the feeling?`
+        : `No worries at all — let's slow down and unpack what that means in plain language. Showing your workings just means writing down the short steps you did on paper so someone can follow your thinking, rather than only writing the final number. Which part feels unclear right now: the words used, or how to write the first step?`;
+    }
+
+    if (confusionCount === 2) {
+      return isEnglish
+        ? `My last explanation didn't click — let me try a simpler picture. Imagine you're telling a friend what a movie scene feels like (cosy, mysterious, or exciting) and pointing to one detail on screen that made you feel that way. What feeling do you get when you picture the beach in the story?`
+        : `My last explanation didn't click — let's step back and use an everyday picture instead. Imagine sharing 1 chocolate bar equally between 4 friends: writing the fraction 1/4 means "1 divided by 4", which gives 0.25 of a bar each, or 25% of the bar. Does thinking of a fraction as "top number shared by bottom number" feel clearer?`;
+    }
+
+    return isEnglish
+      ? `Let's walk through a quick different example together first. Suppose a story says: "The lantern flickered in the dark hallway." One short quote is "flickered in the dark", and in my own words it makes the hallway feel mysterious because the light isn't steady. Want to try picking just one short phrase from our passage now?`
+      : `Let's look at a quick different example on paper so you can see exactly how two short lines of working look:\nFor 1/4:\nLine 1: 1 ÷ 4 = 0.25\nLine 2: 0.25 × 100 = 25%\nThat's all "showing your workings" means — just those two short lines. Ready to try writing Line 1 for our question?`;
+  }
+
+  if (intent === "REQUEST_TO_CONTINUE") {
+    return `Awesome — let's keep going step by step with our exercise: ${input.questionPrompt} What's the first step you'd like to try on paper?`;
+  }
+
+  const localParts: string[] = [input.orchestrationFeedback];
   if (input.nextExercisePrompt) {
     localParts.push(
       `When you're ready, grab your pencil and exercise book and have a go at this next one on paper: ${input.nextExercisePrompt} Snap a photo of your workings whenever you'd like me to check them.`
     );
   }
+  return localParts.join("\n\n");
+}
 
-  const localFallback = localParts.join("\n\n");
+/**
+ * Generates a genuinely intelligent, natural conversational tutor reply via
+ * OpenAI's Responses API (`POST /v1/responses`), giving the model full freedom
+ * to diagnose confusion, step back to prerequisite knowledge, and adapt its
+ * teaching approach while enforcing Studdzi's curriculum and child-safety guardrails.
+ */
+export async function generateControlledTutorReply(
+  input: ControlledReplyInput
+): Promise<ControlledReplyResult> {
+  const localFallback = buildAdaptiveLocalFallback(input);
 
   if (!isLiveTextVisionAuthorised(input.actorEmail)) {
     const reason =
@@ -279,7 +324,7 @@ export async function generateControlledTutorReply(
           : "LIVE_GATE_CLOSED";
     return screenAndReturn(
       localFallback,
-      input.orchestrationFeedback,
+      localFallback,
       "CONTROLLED_LOCAL_FALLBACK",
       "studdzi-local-conversational-composer-v1",
       { fallbackReason: reason }
@@ -292,7 +337,7 @@ export async function generateControlledTutorReply(
   } catch {
     return screenAndReturn(
       localFallback,
-      input.orchestrationFeedback,
+      localFallback,
       "CONTROLLED_LOCAL_FALLBACK",
       "studdzi-local-conversational-composer-v1",
       { fallbackReason: "UNVERIFIED_MODEL_PRICING" }
@@ -300,59 +345,85 @@ export async function generateControlledTutorReply(
   }
 
   const managed = buildManagedConversationContext(input.recentHistory, 10);
-  const systemLines = [
-    "You are Studdzi, a warm, calm, genuinely intelligent personal tutor for New Zealand students aged 8 to 13.",
-    "Respond naturally and directly to what the student just asked or tried — including unexpected questions, misunderstandings, or requests for a different explanation.",
-    "Never sound robotic or repeat canned phrases. Use clear, encouraging, everyday English.",
-    "Never mention internal system labels, strategy names, mastery percentages, JSON, or developer terms.",
+  const intent = input.studentIntent ?? "ATTEMPTED_ANSWER";
+  const confusionCount = input.consecutiveConfusionCount ?? 0;
+
+  const instructionsLines = [
+    "You are Studdzi, a warm, curious, patient, genuinely intelligent personal tutor for New Zealand students aged 8 to 13.",
+    "Communicate like a capable human educator in concise, everyday, age-appropriate English (never claim to be human).",
+    "Never mention internal system labels, strategy names, mastery scores, JSON, or developer terms.",
+    "Ask at most ONE meaningful question at a time. Avoid long lectures, generic praise, and robotic repetition.",
     `Subject: ${input.subject === "english" ? "English" : "Mathematics"}.${input.homeworkTitle ? ` Homework: ${input.homeworkTitle}.` : ""}`,
-    `Current exercise: ${input.questionPrompt}`,
-    `Required teacher classroom method (must be respected): ${input.requiredTeacherMethod}`,
-    `Progressive hint tier already delivered on this exercise: ${input.hintTierDelivered ?? 0} of 3.`,
-    `Authoritative educational orchestration guidance (honour this pedagogical direction without contradicting curriculum or giving away unattempted answers): ${input.orchestrationFeedback}`,
+    `Active exercise: ${input.questionPrompt}`,
+    `Teacher's classroom method to respect: ${input.requiredTeacherMethod}`,
+    `Detected student intent this turn: ${intent} (consecutive confusion turns: ${confusionCount}${input.termAskedAbout ? `, term asked: "${input.termAskedAbout}"` : ""}).`,
+    `Progressive hints already used on this exercise: ${input.hintTierDelivered ?? 0} of 3.`,
+    "ESSENTIAL EDUCATIONAL SAFEGUARDS:",
+    "- Stay within the student's approved school curriculum and never complete or give away the final answer to an unattempted exercise.",
+    "- Ground praise ONLY in genuine effort, reasoning, or demonstrated understanding. NEVER say 'Good start' or praise a student who is expressing confusion or asking for clarification.",
+    "- If the student expresses confusion, asks what a word means, or asks how workings should look: diagnose what they don't understand, step back to prerequisite knowledge, use a clear everyday analogy or a short parallel example with DIFFERENT numbers/sentences, and ask one gentle check-in question.",
+    "- If consecutive confusion >= 2, acknowledge warmly that the previous explanation didn't click and MEANINGFULLY change your teaching approach — NEVER repeat your earlier explanation.",
   ];
 
+  if (input.orchestrationFeedback && intent === "ATTEMPTED_ANSWER") {
+    instructionsLines.push(
+      `Educational engine assessment of the student's attempt (use as context, express naturally in your own words): ${input.orchestrationFeedback}`
+    );
+  } else if (input.orchestrationFeedback && intent === "REQUEST_FOR_HINT") {
+    instructionsLines.push(
+      `Progressive hint guidance for this tier (deliver naturally without giving away the answer): ${input.orchestrationFeedback}`
+    );
+  }
+
   if (input.handwrittenEvaluationContext) {
-    systemLines.push(
-      `Verified inspection of the student's uploaded handwritten photo (use this directly — do not invent steps not seen): ${input.handwrittenEvaluationContext}`
+    instructionsLines.push(
+      `Verified inspection of the student's uploaded handwritten photo (use directly — never invent steps not seen): ${input.handwrittenEvaluationContext}`
     );
   }
 
   if (input.crossSessionContext) {
-    systemLines.push(
-      `Relevant learning memory from this student's previous sessions (reference naturally if helpful so they never have to re-explain): ${input.crossSessionContext}`
+    instructionsLines.push(
+      `Cross-session learning memory (reference naturally if relevant): ${input.crossSessionContext}`
     );
   }
 
   if (managed.earlierSummary) {
-    systemLines.push(managed.earlierSummary);
+    instructionsLines.push(managed.earlierSummary);
   }
 
-  systemLines.push(
-    input.nextExercisePrompt
-      ? `The student demonstrated understanding on the current exercise. Celebrate briefly and introduce this next independent paper-first exercise naturally: ${input.nextExercisePrompt}`
-      : "Never give away the final answer to an unattempted problem. Guide the student's next step and encourage pencil-and-paper working where helpful. Keep replies focused (2 to 5 concise sentences)."
-  );
+  if (input.nextExercisePrompt) {
+    instructionsLines.push(
+      `The student genuinely demonstrated understanding on the current exercise. Celebrate briefly for their specific reasoning and introduce this next independent paper-first exercise naturally: ${input.nextExercisePrompt}`
+    );
+  }
 
-  const systemPrompt = systemLines.join("\n");
-  const messages = [
-    { role: "system", content: systemPrompt },
+  const systemInstructions = instructionsLines.join("\n");
+
+  const responsesInput = [
     ...managed.recentTurns.map((m) => ({
       role: m.role === "TUTOR" ? "assistant" : "user",
-      content: m.content,
+      content: [
+        {
+          type: m.role === "TUTOR" ? "output_text" : "input_text",
+          text: m.content,
+        },
+      ],
     })),
-    { role: "user", content: input.studentMessage },
+    {
+      role: "user",
+      content: [{ type: "input_text", text: input.studentMessage }],
+    },
   ];
 
   const estimatedInputTokens = Math.min(
     5_800,
     Math.ceil(
-      (systemPrompt.length + input.studentMessage.length) / 4 +
+      (systemInstructions.length + input.studentMessage.length) / 4 +
         managed.estimatedTokens +
-        120
+        140
     )
   );
-  const maxOutputTokens = 360;
+  const maxOutputTokens = 420;
 
   try {
     const execution = await reserveAndExecutePhase6c3LiveCall({
@@ -365,7 +436,7 @@ export async function generateControlledTutorReply(
       execute: async () => {
         const started = Date.now();
         const apiKey = process.env.OPENAI_API_KEY!;
-        const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        const res = await fetch("https://api.openai.com/v1/responses", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${apiKey}`,
@@ -373,36 +444,39 @@ export async function generateControlledTutorReply(
           },
           body: JSON.stringify({
             model: modelId,
-            messages,
-            max_completion_tokens: maxOutputTokens,
+            instructions: systemInstructions,
+            input: responsesInput,
+            tools: [],
+            tool_choice: "none",
+            store: false,
+            reasoning: { effort: "low" },
+            max_output_tokens: maxOutputTokens,
           }),
         });
 
         const latencyMs = Date.now() - started;
         if (!res.ok) {
-          throw new Error(`OPENAI_HTTP_${res.status}`);
+          const errText = await res.text().catch(() => "");
+          throw new Error(`OPENAI_HTTP_${res.status}:${errText.slice(0, 80)}`);
         }
 
-        const payload = (await res.json()) as {
-          choices?: Array<{ message?: { content?: string } }>;
-          usage?: {
-            prompt_tokens?: number;
-            completion_tokens?: number;
-            completion_tokens_details?: { reasoning_tokens?: number };
-          };
-        };
-
-        const text = payload.choices?.[0]?.message?.content?.trim() ?? "";
+        const payload = (await res.json()) as Record<string, unknown>;
+        const text = extractResponsesOutputText(payload);
         if (!text) {
           throw new Error("OPENAI_EMPTY_RESPONSE");
         }
 
+        const usage = (payload.usage ?? {}) as {
+          input_tokens?: number;
+          output_tokens?: number;
+          output_tokens_details?: { reasoning_tokens?: number };
+        };
+
         return {
           result: text,
-          inputTokens: payload.usage?.prompt_tokens ?? -1,
-          outputTokens: payload.usage?.completion_tokens ?? -1,
-          reasoningTokens:
-            payload.usage?.completion_tokens_details?.reasoning_tokens ?? 0,
+          inputTokens: usage.input_tokens ?? -1,
+          outputTokens: usage.output_tokens ?? -1,
+          reasoningTokens: usage.output_tokens_details?.reasoning_tokens ?? 0,
           latencyMs,
         };
       },
@@ -429,7 +503,7 @@ export async function generateControlledTutorReply(
           : "LIVE_TEXT_CALL_FAILED";
     return screenAndReturn(
       localFallback,
-      input.orchestrationFeedback,
+      localFallback,
       "CONTROLLED_LOCAL_FALLBACK",
       "studdzi-local-conversational-composer-v1",
       { fallbackReason: reason }
@@ -457,11 +531,31 @@ function estimateDataUrlBytes(dataUrl?: string): number {
   return Math.floor((b64.length * 3) / 4);
 }
 
+const VISION_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    extractedText: { type: "string" },
+    reasoningSummary: { type: ["string", "null"] },
+    identifiedError: { type: ["string", "null"] },
+    confidence: { type: "number" },
+    unclear: { type: "boolean" },
+    clarificationPrompt: { type: ["string", "null"] },
+  },
+  required: [
+    "extractedText",
+    "reasoningSummary",
+    "identifiedError",
+    "confidence",
+    "unclear",
+    "clarificationPrompt",
+  ],
+  additionalProperties: false,
+};
+
 /**
- * Inspects a photographed handwritten workings image without ever fabricating
- * illegible steps or image coordinates. In authorised Phase 6C.3 founder mode,
- * inspects the actual photograph via OpenAI `gpt-6.1-sol` Vision under Vault 3
- * spending controls and only asks for clarification when genuinely unclear.
+ * Inspects a photographed handwritten workings image via OpenAI's Responses API
+ * (`POST /v1/responses`) with `input_image` and strict JSON schema output.
+ * Never fabricates illegible digits or requires manual transcription when readable.
  */
 export async function analyseHandwrittenWorkingsPhoto(input: {
   actorEmail?: string | null;
@@ -509,7 +603,7 @@ export async function analyseHandwrittenWorkingsPhoto(input: {
   const modelId = getConfiguredTutorModelId();
   const imageBytes = estimateDataUrlBytes(input.imageDataUrl);
   const estimatedInputTokens = 1_450;
-  const maxOutputTokens = 360;
+  const maxOutputTokens = 420;
 
   try {
     const execution = await reserveAndExecutePhase6c3LiveCall({
@@ -523,7 +617,7 @@ export async function analyseHandwrittenWorkingsPhoto(input: {
       execute: async () => {
         const started = Date.now();
         const apiKey = process.env.OPENAI_API_KEY!;
-        const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        const res = await fetch("https://api.openai.com/v1/responses", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${apiKey}`,
@@ -531,58 +625,67 @@ export async function analyseHandwrittenWorkingsPhoto(input: {
           },
           body: JSON.stringify({
             model: modelId,
-            response_format: { type: "json_object" },
-            max_completion_tokens: maxOutputTokens,
-            messages: [
-              {
-                role: "system",
-                content: [
-                  "You are inspecting a student's photographed handwritten schoolwork for a New Zealand personal tutor.",
-                  "Examine the actual image carefully. NEVER fabricate, invent, or guess illegible digits, symbols, or words.",
-                  "If the handwriting is readable, transcribe the visible working steps accurately, evaluate the student's reasoning against the required method, and identify any specific conceptual or arithmetic error.",
-                  "Only set unclear=true if critical parts of the handwriting are genuinely blurry, cropped, or illegible.",
-                  'Return strict JSON with keys: {"extractedText": string, "reasoningSummary": string, "identifiedError": string | null, "confidence": number (0..1), "unclear": boolean, "clarificationPrompt": string | null}.',
-                ].join("\n"),
-              },
+            instructions: [
+              "You are inspecting a student's photographed handwritten schoolwork for a New Zealand personal tutor.",
+              "Examine the actual image carefully. NEVER fabricate, invent, or guess illegible digits, symbols, or words.",
+              "If the handwriting is readable, transcribe the visible working steps accurately, evaluate the student's reasoning against the required method, and identify any specific conceptual or arithmetic error.",
+              "Only set unclear=true if critical parts of the handwriting are genuinely blurry, cropped, or illegible.",
+            ].join("\n"),
+            input: [
               {
                 role: "user",
                 content: [
                   {
-                    type: "text",
+                    type: "input_text",
                     text: `Exercise: ${input.questionPrompt}\nRequired teacher method: ${input.requiredTeacherMethod ?? "Show clear step-by-step working"}\nOptional student note: ${note || "none"}`,
                   },
-                  { type: "image_url", image_url: { url: input.imageDataUrl } },
+                  {
+                    type: "input_image",
+                    image_url: input.imageDataUrl,
+                    detail: "auto",
+                  },
                 ],
               },
             ],
+            tools: [],
+            tool_choice: "none",
+            store: false,
+            reasoning: { effort: "low" },
+            max_output_tokens: maxOutputTokens,
+            text: {
+              format: {
+                type: "json_schema",
+                name: "handwriting_analysis",
+                strict: true,
+                schema: VISION_JSON_SCHEMA,
+              },
+            },
           }),
         });
 
         const latencyMs = Date.now() - started;
         if (!res.ok) {
-          throw new Error(`OPENAI_VISION_HTTP_${res.status}`);
+          const errText = await res.text().catch(() => "");
+          throw new Error(`OPENAI_VISION_HTTP_${res.status}:${errText.slice(0, 80)}`);
         }
 
-        const payload = (await res.json()) as {
-          choices?: Array<{ message?: { content?: string } }>;
-          usage?: {
-            prompt_tokens?: number;
-            completion_tokens?: number;
-            completion_tokens_details?: { reasoning_tokens?: number };
-          };
-        };
-
-        const raw = payload.choices?.[0]?.message?.content ?? "";
+        const payload = (await res.json()) as Record<string, unknown>;
+        const raw = extractResponsesOutputText(payload);
         if (!raw) {
           throw new Error("OPENAI_VISION_EMPTY_RESPONSE");
         }
 
+        const usage = (payload.usage ?? {}) as {
+          input_tokens?: number;
+          output_tokens?: number;
+          output_tokens_details?: { reasoning_tokens?: number };
+        };
+
         return {
           result: raw,
-          inputTokens: payload.usage?.prompt_tokens ?? -1,
-          outputTokens: payload.usage?.completion_tokens ?? -1,
-          reasoningTokens:
-            payload.usage?.completion_tokens_details?.reasoning_tokens ?? 0,
+          inputTokens: usage.input_tokens ?? -1,
+          outputTokens: usage.output_tokens ?? -1,
+          reasoningTokens: usage.output_tokens_details?.reasoning_tokens ?? 0,
           latencyMs,
         };
       },

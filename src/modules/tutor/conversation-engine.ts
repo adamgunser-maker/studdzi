@@ -14,6 +14,7 @@ import {
   analyseHandwrittenWorkingsPhoto,
   generateControlledTutorReply,
 } from "@/modules/tutor/controlled-conversational-adapter";
+import { classifyStudentIntent } from "@/modules/tutor/conversational-intent";
 import { validateVisualToolRequest } from "@/modules/visual-tools/tool-registry";
 import { documentExtractor } from "@/modules/classroom-intelligence/document-extractor";
 import type { DetectedFileFormat } from "@/modules/classroom-intelligence/file-validation";
@@ -27,6 +28,12 @@ import type { DetectedFileFormat } from "@/modules/classroom-intelligence/file-v
  * the scenes in Vault 1.
  */
 
+export type EmbeddedToolMode =
+  | "teaching_demo"
+  | "worked_analogue"
+  | "guided_practice"
+  | "independent_assessment";
+
 export interface EmbeddedToolSpec {
   kind:
     | "maths-fractions"
@@ -37,8 +44,11 @@ export interface EmbeddedToolSpec {
     | "maths-geometry"
     | "english-passage";
   title: string;
+  mode?: EmbeddedToolMode;
   numerator?: number;
   denominator?: number;
+  /** Prevents accidental answer leakage when exploring the active independent exercise */
+  protectedExerciseFraction?: { numerator: number; denominator: number };
   promptHint?: string;
 }
 
@@ -58,9 +68,12 @@ export const MATHS_PROGRESSION_QUEUE: readonly ExerciseStepSpec[] = Object.freez
     requiredTeacherMethod: "Divide numerator by denominator, then multiply decimal by 100",
     defaultTool: {
       kind: "maths-fractions",
-      title: "Interactive Fraction Explorer",
-      numerator: 3,
-      denominator: 8,
+      title: "Fraction Visual Explorer (Worked Example: 1/4)",
+      mode: "worked_analogue",
+      numerator: 1,
+      denominator: 4,
+      protectedExerciseFraction: { numerator: 3, denominator: 8 },
+      promptHint: "Explore 1/4 here as a worked example, then work out 3/8 on your own paper.",
     },
   },
   {
@@ -70,9 +83,11 @@ export const MATHS_PROGRESSION_QUEUE: readonly ExerciseStepSpec[] = Object.freez
     requiredTeacherMethod: "Common Denominator Equivalence Table",
     defaultTool: {
       kind: "maths-number-line",
-      title: "Equivalent Fractions on a Number Line",
-      numerator: 3,
-      denominator: 4,
+      title: "Equivalent Fractions on a Number Line (Guided Practice)",
+      mode: "guided_practice",
+      numerator: 1,
+      denominator: 2,
+      protectedExerciseFraction: { numerator: 7, denominator: 8 },
     },
   },
   {
@@ -82,7 +97,8 @@ export const MATHS_PROGRESSION_QUEUE: readonly ExerciseStepSpec[] = Object.freez
     requiredTeacherMethod: "10% Benchmark Chunking Method",
     defaultTool: {
       kind: "maths-ratio-bars",
-      title: "Percentage & Ratio Bar Model",
+      title: "Percentage & Ratio Bar Model (Guided Practice)",
+      mode: "guided_practice",
     },
   },
   {
@@ -92,7 +108,8 @@ export const MATHS_PROGRESSION_QUEUE: readonly ExerciseStepSpec[] = Object.freez
     requiredTeacherMethod: "Along-the-Corridor then Up-the-Stairs (x, y)",
     defaultTool: {
       kind: "maths-coordinates",
-      title: "Interactive Coordinate Grid",
+      title: "Interactive Coordinate Grid (Guided Practice)",
+      mode: "guided_practice",
     },
   },
 ]);
@@ -164,9 +181,11 @@ function buildValidatedToolForContext(
     if (check.valid) {
       return {
         kind: "maths-number-line",
-        title: "Interactive Number Line (0 to 1)",
-        numerator: 3,
-        denominator: 8,
+        title: "Interactive Number Line (Guided Practice)",
+        mode: "guided_practice",
+        numerator: 1,
+        denominator: 4,
+        protectedExerciseFraction: exercise.defaultTool.protectedExerciseFraction,
       };
     }
   }
@@ -506,11 +525,16 @@ export async function processConversationTurn(input: {
     };
   }
 
-  const lower = effectiveMessage.toLowerCase();
-  const asksForHint = /\b(hint|clue|stuck|help me start)\b/.test(lower);
-  const asksAnotherWay = /\b(another way|don't get|confused|explain again|visual|diagram)\b/.test(
-    lower
-  );
+  const historyForIntent = conversation.messages.map((m) => ({
+    role: m.role as "TUTOR" | "STUDENT",
+    content: m.content,
+  }));
+  const intentResult = classifyStudentIntent({
+    message: effectiveMessage,
+    subject: subjectKey,
+    hasWorkingsPhoto: input.attachmentKind === "workings_photo",
+    recentHistory: historyForIntent,
+  });
 
   let orchestrationFeedback = "";
   let selectedStrategyName = "Guided Practice";
@@ -523,8 +547,10 @@ export async function processConversationTurn(input: {
   let characterState = "explaining";
   let updatedRelayId = conversation.relayId ?? undefined;
 
-  // 4. Persistent PostgreSQL Progressive Hint Handling (Checkpoint H)
-  if (asksForHint) {
+  // 4. Route by Conversational Intent (Phase 6C.4)
+  // Confusion, terminology questions, prerequisite requests, and help requests
+  // NEVER trigger workings evaluation, meaningless praise, or mastery recording.
+  if (intentResult.intent === "REQUEST_FOR_HINT") {
     const hint = await requestPersistentProgressiveHint({
       studentProfileId,
       questionId: currentExercise.questionId,
@@ -535,8 +561,44 @@ export async function processConversationTurn(input: {
     }
     characterState = "reassuring";
     strategyAdapted = true;
+  } else if (!intentResult.isAttemptedAnswer) {
+    // Confusion, terminology question, prerequisite step-back, alternative explanation, help, or continue
+    strategyAdapted = intentResult.intent !== "REQUEST_TO_CONTINUE";
+    characterState =
+      intentResult.intent === "EXPRESSION_OF_CONFUSION" ||
+      intentResult.intent === "REQUEST_FOR_PREREQUISITE"
+        ? "reassuring"
+        : "understanding";
+    nextInternalStage = "understand";
+    selectedStrategyName =
+      intentResult.consecutiveConfusionCount >= 2
+        ? "Concrete Analogy & Prerequisite Scaffolding"
+        : "Diagnostic Clarification";
+
+    // Notify adaptive strategy selector of confusion without recording false mastery evidence
+    if (
+      conversation.subjectId &&
+      conversation.objectiveId &&
+      intentResult.consecutiveConfusionCount >= 1
+    ) {
+      try {
+        const relay = await runAdaptiveStudyRelayStep(input.session, {
+          studentProfileId,
+          subjectId: conversation.subjectId,
+          objectiveId: conversation.objectiveId,
+          relayId: updatedRelayId,
+          questionId: currentExercise.questionId,
+          action: "EXPLAIN_ANOTHER_WAY",
+          studentFeedback: { madeSense: false },
+        });
+        updatedRelayId = relay.relayId;
+        selectedStrategyName = relay.slmDecision.strategyName;
+      } catch {
+        // Non-blocking strategy adaptation
+      }
+    }
   } else {
-    // Record real engagement in PostgreSQL so future hint requests unlock cleanly
+    // Genuine attempted answer (typed working or photographed paper working)
     await recordPersistentEngagement({
       studentProfileId,
       questionId: currentExercise.questionId,
@@ -567,12 +629,11 @@ export async function processConversationTurn(input: {
     if (review.category === "CORRECT_ANSWER_AND_METHOD") {
       characterState = "encouraging";
       nextInternalStage = "review";
-      // Automatic Fresh-Exercise Progression (Checkpoint H)
       nextExerciseIndex = conversation.exerciseIndex + 1;
       const nextExercise = getExerciseForSubject(subjectKey, nextExerciseIndex);
       nextQuestionId = nextExercise.questionId;
       nextExercisePrompt = nextExercise.prompt;
-    } else if (misconceptionDetected || asksAnotherWay) {
+    } else if (misconceptionDetected) {
       characterState = "reassuring";
       strategyAdapted = true;
       nextInternalStage = "understand";
@@ -580,7 +641,6 @@ export async function processConversationTurn(input: {
       nextInternalStage = "practice";
     }
 
-    // Persist real Vault 1 adaptive relay, MasteryEstimate, LearningOutcome & StrategyDecisionLog
     if (conversation.subjectId && conversation.objectiveId) {
       try {
         const relay = await runAdaptiveStudyRelayStep(input.session, {
@@ -589,7 +649,7 @@ export async function processConversationTurn(input: {
           objectiveId: conversation.objectiveId,
           relayId: updatedRelayId,
           questionId: currentExercise.questionId,
-          action: asksAnotherWay ? "EXPLAIN_ANOTHER_WAY" : "ANSWER",
+          action: "ANSWER",
           studentAnswer: effectiveMessage,
           hintsUsedOnItem: hintSnap.totalHintsDelivered,
           studentFeedback: misconceptionDetected ? { madeSense: false } : undefined,
@@ -641,6 +701,9 @@ export async function processConversationTurn(input: {
     subject: subjectKey,
     homeworkTitle: conversation.title,
     studentMessage: effectiveMessage,
+    studentIntent: misconceptionDetected ? "MISCONCEPTION" : intentResult.intent,
+    consecutiveConfusionCount: intentResult.consecutiveConfusionCount,
+    termAskedAbout: intentResult.termAskedAbout,
     questionPrompt: currentExercise.prompt,
     requiredTeacherMethod: currentExercise.requiredTeacherMethod,
     orchestrationFeedback,
@@ -650,17 +713,14 @@ export async function processConversationTurn(input: {
     nextExercisePrompt,
     crossSessionContext,
     handwrittenEvaluationContext,
-    recentHistory: conversation.messages.map((m) => ({
-      role: m.role as "TUTOR" | "STUDENT",
-      content: m.content,
-    })),
+    recentHistory: historyForIntent,
   });
 
   // 6. Inline Validated Educational Component (introduced automatically when helpful)
   const embeddedTool = buildValidatedToolForContext(
     subjectKey,
     effectiveMessage,
-    misconceptionDetected || asksAnotherWay,
+    misconceptionDetected || intentResult.consecutiveConfusionCount >= 2,
     getExerciseForSubject(subjectKey, nextExerciseIndex)
   );
 

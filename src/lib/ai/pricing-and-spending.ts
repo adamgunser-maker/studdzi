@@ -376,7 +376,9 @@ export async function reserveAndExecuteLiveCall<T>(input: {
         data: {
           status: "FAILED",
           errorCode:
-            err instanceof Error ? err.name.slice(0, 60) : "PROVIDER_CALL_FAILED",
+            err instanceof Error
+              ? `${err.name}:${err.message}`.slice(0, 60)
+              : "PROVIDER_CALL_FAILED",
         },
       })
     );

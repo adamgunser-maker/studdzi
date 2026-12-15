@@ -454,15 +454,17 @@ export function evaluateWorkingsSubmission(
       };
     }
 
+    const hasAnyMathAttempt = hasDecimal || hasPct || hasDivisionStep || /\d/.test(lower);
     return {
       questionId: input.questionId,
       category: "INCOMPLETE_WORKINGS",
       performanceMode,
       assistanceLevel: state.assistanceLevel,
       methodCompliant: hasDivisionStep,
-      clarificationRequired: false,
-      feedbackText:
-        "Good start — make sure your workings show both the decimal (from 3 ÷ 8) and the percentage (decimal × 100).",
+      clarificationRequired: !hasAnyMathAttempt,
+      feedbackText: hasAnyMathAttempt
+        ? "You've made a start on the numbers — next, write out both your division step (3 ÷ 8) and your × 100 step on paper so we can check your reasoning."
+        : "No worries if you're not sure where to begin yet. Tell me which part feels unclear, or we can walk through a quick simpler example like 1/4 first.",
       nextStepSuggestion: "Complete both the decimal and percentage steps",
       verifiedHighlights,
       masteryCapNormalized: 0.35,
